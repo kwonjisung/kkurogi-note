@@ -88,7 +88,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 <div class="wrap">
 <h1>꾸러기 수첩</h1>
 <nav class="tabs" aria-label="메뉴">
-  <a href="#calc">계산기</a><a href="#fees">서비스 비용</a><a href="#pat">PAT</a><a href="#sites">사이트</a>
+  <a href="#calc">매출계산</a><a href="#pat">제품 PAT</a><a href="#fees">서비스 비용</a>
 </nav>
 
 <section id="v-calc">
@@ -105,26 +105,10 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <p><button type="button" class="btn ghost" id="reset">모두 지우기</button></p>
 </section>
 
-<section id="v-fees" hidden>
-  <h2>서비스 비용</h2>
-  <p class="sub" id="feeSrc"></p>
-  <h3>배송비 (무게별, 원)</h3>
-  <div class="card scroll"><table id="tDel"></table></div>
-  <h3>조립비 (PAT 기준)</h3>
-  <div class="card"><table class="stack" id="tAsm"></table></div>
-  <p class="note" id="asmNote"></p>
-  <h3>부가서비스</h3>
-  <div class="card"><table id="tAdd"></table></div>
-  <h3>양중비·사다리차</h3>
-  <div class="card"><table class="stack" id="tLift"></table></div>
-  <ul class="plain" id="liftNotes"></ul>
-  <h3>당일 취소·연기 보전</h3>
-  <ul class="plain" id="cancel"></ul>
-</section>
 
 <section id="v-pat" hidden>
-  <h2>제품별 PAT</h2>
-  <p class="sub">제품을 찾아 계산기에 PAT를 더할 수 있어요.</p>
+  <h2>제품 PAT</h2>
+  <p class="sub">제품을 찾아 매출계산에 PAT를 더할 수 있어요.</p>
   <input class="search" id="q" type="search" placeholder="제품명, 제품번호, 분류 검색" aria-label="PAT 검색">
   <div class="card" id="patList"></div>
   <details><summary>+ 제품 추가</summary>
@@ -144,29 +128,28 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   </details>
 </section>
 
-<section id="v-sites" hidden>
-  <h2>업무 사이트</h2>
-  <p class="sub">이케아·화주사 업무에 쓰는 사이트 모음이에요.</p>
-  <div class="card" id="siteList"></div>
-  <details><summary>+ 사이트 추가</summary>
-    <form class="card form" id="siteForm">
-      <label>이름<input name="name" required placeholder="예: 최적라우팅"></label>
-      <label>주소<input name="url" type="url" required placeholder="https://"></label>
-      <label>용도<input name="memo" placeholder="예: 배송 일정 확인"></label>
-      <button class="btn pri" type="submit">추가</button>
-    </form>
-  </details>
-  <details><summary>데이터 파일로 옮기기</summary>
-    <p class="note">아래 내용을 data/sites.json에 붙여 넣고 커밋하면 모두에게 보여요.</p>
-    <p><button type="button" class="btn" id="copySite">sites.json 내용 복사</button></p>
-    <textarea id="outSite" readonly aria-label="sites.json 내용"></textarea>
-  </details>
+
+<section id="v-fees" hidden>
+  <h2>서비스 비용</h2>
+  <p class="sub" id="feeSrc"></p>
+  <h3>배송비 (무게별, 원)</h3>
+  <div class="card scroll"><table id="tDel"></table></div>
+  <h3>조립비 (PAT 기준)</h3>
+  <div class="card"><table class="stack" id="tAsm"></table></div>
+  <p class="note" id="asmNote"></p>
+  <h3>부가서비스</h3>
+  <div class="card"><table id="tAdd"></table></div>
+  <h3>양중비·사다리차</h3>
+  <div class="card"><table class="stack" id="tLift"></table></div>
+  <ul class="plain" id="liftNotes"></ul>
+  <h3>당일 취소·연기 보전</h3>
+  <ul class="plain" id="cancel"></ul>
 </section>
 </div>
 
 <div class="bar" aria-live="polite"><div>
   <div class="line" id="sumLine">배송 0 · 조립 0 · 부가 0</div>
-  <div class="tot"><span>예상 수수료</span><strong id="total">0원</strong></div>
+  <div class="tot"><span>예상 매출</span><strong id="total">0원</strong></div>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -178,11 +161,11 @@ const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
 const num=n=>Math.round(n).toLocaleString('ko-KR');
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))||null}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1600)};
-let F=null,patFile=[],siteFile=[];
-let patLocal=store.get('kk_pat')||[],siteLocal=store.get('kk_sites')||[];
+let F=null,patFile=[];
+let patLocal=store.get('kk_pat')||[];
 const st=Object.assign({zone:'z7',crew:'one',kg:'',pat:'',q:{}},store.get('kk_calc')||{});
 
-const views=['calc','fees','pat','sites'];
+const views=['calc','pat','fees'];
 function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'calc';
   views.forEach(x=>{$('#v-'+x).hidden=x!==v});
   document.body.classList.toggle('calc',v==='calc');
@@ -228,7 +211,7 @@ function buildFees(){
   $('#tDel').innerHTML=`<thead><tr><th>kg</th>${d.zones.map(z=>`<th class="n">${esc(z.name)} 1인</th><th class="n">${esc(z.name)} 2인</th>`).join('')}</tr></thead><tbody>${d.bands.map((b,i)=>`<tr><td>${b[0]}–${b[1]}</td>${d.zones.map(z=>`<td class="n">${num(z.one[i])}</td><td class="n">${num(z.two[i])}</td>`).join('')}</tr>`).join('')}</tbody>`;
   const a=F.assembly;
   $('#tAsm').innerHTML=`<thead><tr><th>PAT 구간</th><th class="n">조립비</th></tr></thead><tbody>${a.tiers.map(t=>`<tr><td>${t.from}–${t.to}분</td><td class="n">${won(t.fee)}</td></tr>`).join('')}<tr><td>${a.perPatFrom}분 이상</td><td class="n">분당 ${won(a.perPat)}</td></tr></tbody>`;
-  $('#asmNote').textContent=`계약서에는 조립 최소금액 ${won(a.minimum)}, 최소 PAT ${a.minimumPat}분으로 적혀 있어요. 계산기는 38분 이상일 때 PAT×478원과 최소금액 중 큰 값을 써요. 38분 미만에도 최소금액이 적용되는지는 회사에 확인하세요.`;
+  $('#asmNote').textContent=`계약서에는 조립 최소금액 ${won(a.minimum)}, 최소 PAT ${a.minimumPat}분으로 적혀 있어요. 매출계산은 38분 이상일 때 PAT×478원과 최소금액 중 큰 값을 써요. 38분 미만에도 최소금액이 적용되는지는 회사에 확인하세요.`;
   $('#tAdd').innerHTML=`<thead><tr><th>항목</th><th class="n">지급가</th></tr></thead><tbody>${F.addons.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${won(x.fee)}</td></tr>`).join('')}<tr><td>PAT 1분당</td><td class="n">${won(a.perPat)}</td></tr></tbody>`;
   $('#tLift').innerHTML=`<thead><tr><th>층수</th><th>무게</th><th>지급</th><th>비고</th></tr></thead><tbody>${F.liftRules.map(r=>`<tr><td>${esc(r.floor)}</td><td>${esc(r.weight)}</td><td>${esc(r.pay)}</td><td>${esc(r.memo)}</td></tr>`).join('')}</tbody>`;
   $('#liftNotes').innerHTML=F.liftNotes.map(n=>`<li>${esc(n)}</li>`).join('');
@@ -238,7 +221,7 @@ function pats(){return[...patFile.map(x=>({...x,src:'file'})),...patLocal.map((x
 function renderPat(){const q=$('#q').value.trim().toLowerCase();
   const all=pats(),list=all.filter(x=>!q||[x.name,x.no,x.cat,x.memo].join(' ').toLowerCase().includes(q));
   $('#patList').innerHTML=!all.length?`<div class="empty">아직 등록된 제품이 없어요. 아래 '제품 추가'로 넣어 보세요.</div>`:!list.length?`<div class="empty">'${esc(q)}'에 맞는 제품이 없어요.</div>`:
-  list.map(x=>`<div class="item"><div class="t"><b>${esc(x.name)}${x.src==='local'?'<span class="tag">이 기기</span>':''}</b><small>${esc([x.no,x.cat,x.memo].filter(Boolean).join(' · '))}</small></div><span class="pat">${esc(x.pat)}분</span><button type="button" class="btn" data-addpat="${esc(x.pat)}">계산기에 더하기</button>${x.src==='local'?`<button type="button" class="btn ghost" data-delpat="${x.i}">삭제</button>`:''}</div>`).join('');
+  list.map(x=>`<div class="item"><div class="t"><b>${esc(x.name)}${x.src==='local'?'<span class="tag">이 기기</span>':''}</b><small>${esc([x.no,x.cat,x.memo].filter(Boolean).join(' · '))}</small></div><span class="pat">${esc(x.pat)}분</span><button type="button" class="btn" data-addpat="${esc(x.pat)}">매출계산에 더하기</button>${x.src==='local'?`<button type="button" class="btn ghost" data-delpat="${x.i}">삭제</button>`:''}</div>`).join('');
   $('#outPat').value=JSON.stringify(pats().map(({src,i,...r})=>r),null,1)}
 $('#q').addEventListener('input',renderPat);
 $('#patList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -248,22 +231,12 @@ $('#patForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormD
   patLocal.push({name:f.get('name').trim(),no:f.get('no').trim(),pat:Number(f.get('pat')),cat:f.get('cat').trim(),memo:f.get('memo').trim()});
   store.set('kk_pat',patLocal);e.target.reset();renderPat();toast('추가했어요')});
 
-function sites(){return[...siteFile.map(x=>({...x,src:'file'})),...siteLocal.map((x,i)=>({...x,src:'local',i}))]}
-function renderSites(){const all=sites();
-  $('#siteList').innerHTML=!all.length?`<div class="empty">아직 등록된 사이트가 없어요. 아래 '사이트 추가'로 넣어 보세요.</div>`:
-  all.map(x=>{const ok=/^https?:\/\//i.test(x.url||'');return`<div class="item"><div class="t"><b>${esc(x.name)}${x.src==='local'?'<span class="tag">이 기기</span>':''}</b><small>${esc(x.memo||'')}${x.memo?' · ':''}${esc(x.url)}</small></div>${ok?`<a href="${esc(x.url)}" target="_blank" rel="noopener">열기</a>`:''}${x.src==='local'?`<button type="button" class="btn ghost" data-delsite="${x.i}">삭제</button>`:''}</div>`}).join('');
-  $('#outSite').value=JSON.stringify(sites().map(({src,i,...r})=>r),null,1)}
-$('#siteList').addEventListener('click',e=>{const b=e.target.closest('button[data-delsite]');if(!b)return;siteLocal.splice(Number(b.dataset.delsite),1);store.set('kk_sites',siteLocal);renderSites();toast('삭제했어요')});
-$('#siteForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);
-  siteLocal.push({name:f.get('name').trim(),url:f.get('url').trim(),memo:f.get('memo').trim()});store.set('kk_sites',siteLocal);e.target.reset();renderSites();toast('추가했어요')});
-
 async function copy(id){const t=$(id);try{await navigator.clipboard.writeText(t.value);toast('복사했어요')}catch(e){t.focus();t.select();toast('선택됐어요. 길게 눌러 복사하세요')}}
 $('#copyPat').addEventListener('click',()=>copy('#outPat'));
-$('#copySite').addEventListener('click',()=>copy('#outSite'));
 
 const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);return r.json()});
-Promise.all([get('data/fees.json'),get('data/pat.json').catch(()=>[]),get('data/sites.json').catch(()=>[])]).then(([f,p,s])=>{
-  F=f;patFile=Array.isArray(p)?p:[];siteFile=Array.isArray(s)?s:[];buildCalc();buildFees();renderPat();renderSites()
+Promise.all([get('data/fees.json'),get('data/pat.json').catch(()=>[])]).then(([f,p])=>{
+  F=f;patFile=Array.isArray(p)?p:[];buildCalc();buildFees();renderPat()
 }).catch(()=>{$('#v-calc').insertAdjacentHTML('afterbegin','<div class="card empty">비용 데이터(data/fees.json)를 불러오지 못했어요.</div>')});
 }
 </script>
