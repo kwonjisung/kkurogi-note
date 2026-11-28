@@ -37,6 +37,7 @@ section[hidden]{display:none}
 .drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:120px;border:2px dashed var(--line);border-radius:12px;color:var(--mute);font-size:14px;cursor:pointer;text-align:center;padding:16px}
 .drop b{color:var(--acc);font-size:17px}
 .drop.busy{border-color:var(--acc)}
+.drop.over{border-color:var(--acc);background:#2b2118;color:var(--ink)}
 .drop input{position:absolute;width:1px;height:1px;opacity:0}
 .status{font-size:13px;color:var(--mute);margin:8px 2px 0;min-height:20px}
 .status.err{color:#ff6b6b}
@@ -126,7 +127,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   </div>
   <label class="drop card" id="drop">
     <b>최적라우팅 캡처 올리기</b>
-    <span>여러 장을 한 번에 골라도 돼요</span>
+    <span>눌러서 고르거나 사진을 여기로 끌어다 놓으세요 · 여러 장 가능</span>
     <input id="file" type="file" accept="image/*" multiple>
   </label>
   <div class="status" id="status" role="status"></div>
@@ -143,7 +144,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <p class="sub">제품별 1개당 조립시간(PAT)이에요.</p>
   <label class="drop card" id="patDrop">
     <b>상품정보 캡처로 추가</b>
-    <span>제품번호·상품명·PAT를 읽고 분류까지 채워요</span>
+    <span>눌러서 고르거나 끌어다 놓으세요 · 제품번호·상품명·PAT·분류를 채워요</span>
     <input id="patFile" type="file" accept="image/*" multiple>
   </label>
   <div class="status" id="patStatus" role="status"></div>
@@ -389,6 +390,17 @@ async function readPat(files){const s=$('#patStatus'),drop=$('#patDrop');s.class
     }catch(err){s.classList.add('err');s.textContent=`${k+1}번째 캡처를 읽지 못했어요: ${err.message}`;break}}
   drop.classList.remove('busy');if(!s.classList.contains('err'))s.textContent=review.length?'읽은 내용을 확인하고 저장하세요.':'제품을 찾지 못했어요.';renderReview()}
 $('#patFile').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)readPat(fs)});
+
+/* 끌어다 놓기 */
+function dropZone(el,fn){let n=0;
+  el.addEventListener('dragenter',e=>{e.preventDefault();n++;el.classList.add('over')});
+  el.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='copy'});
+  el.addEventListener('dragleave',()=>{if(--n<=0){n=0;el.classList.remove('over')}});
+  el.addEventListener('drop',e=>{e.preventDefault();n=0;el.classList.remove('over');
+    const fs=[...(e.dataTransfer.files||[])].filter(f=>/^image\//.test(f.type));
+    if(fs.length)fn(fs);else toast('이미지 파일만 올릴 수 있어요')});}
+dropZone($('#drop'),readFiles);dropZone($('#patDrop'),readPat);
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.preventDefault());
 
 const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);return r.json()});
 Promise.all([get('data/fees.json'),get('data/pat.json').catch(()=>[])]).then(([f,p])=>{
