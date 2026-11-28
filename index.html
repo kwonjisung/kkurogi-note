@@ -10,10 +10,10 @@
 <style>
 /* VOICE: 심플 다크 — 차 안, 밤 현장에서도 눈이 편한 업무 수첩
    IDEA: 계기판처럼 어두운 화면에 꼭 필요한 숫자만 밝게
-   PICTURE: 계산기 입력 카드와 하단 고정 합계 바
-   COLOUR and TYPE: #121316 바탕, #1c1e23 카드, 주황 #ff8a3d 포인트 하나 / IBM Plex Sans KR
+   PICTURE: 캡처 올리기 → 오더 카드 목록 → 하단 고정 합계 바
+   COLOUR and TYPE: #121316 바탕, #1c1e23 카드, 주황 #ff8a3d 포인트, 확인 필요는 노랑 / IBM Plex Sans KR
    LAYOUT: 제목 → 텍스트 탭 → 카드들, 합계는 화면 아래 고정 */
-:root{color-scheme:dark;--bg:#121316;--card:#1c1e23;--line:#2a2d33;--ink:#f1f2f4;--mute:#9aa0a8;--acc:#ff8a3d}
+:root{color-scheme:dark;--bg:#121316;--card:#1c1e23;--line:#2a2d33;--ink:#f1f2f4;--mute:#9aa0a8;--acc:#ff8a3d;--warn:#ffd23f}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:720px;margin:auto;padding:26px 20px 40px}
@@ -29,34 +29,55 @@ section[hidden]{display:none}
 .card{background:var(--card);border-radius:12px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
 .field{display:flex;flex-direction:column;gap:6px;padding:12px;font-size:12px;color:var(--mute)}
-.field input,.field select{border:0;background:transparent;color:var(--ink);font:600 22px "IBM Plex Sans KR",sans-serif;padding:0;height:34px;width:100%}
-.field select{font-size:17px;font-weight:400}
+.field select{border:0;background:transparent;color:var(--ink);font:17px "IBM Plex Sans KR",sans-serif;padding:0;height:34px;width:100%}
 .field select option{background:var(--card)}
 .seg{display:flex;gap:6px}
 .seg button{flex:1;height:34px;border:0;border-radius:8px;background:var(--line);color:var(--ink);font:14px "IBM Plex Sans KR",sans-serif;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--acc);color:#121316;font-weight:700}
-.rows{padding:2px 14px}
-.r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
-.r:last-child{border-bottom:0}
-.r small{font-size:12px;color:var(--mute);margin-left:6px;white-space:nowrap}
-.step{display:flex;align-items:center;gap:12px}
-.step b{min-width:16px;text-align:center;font-weight:600}
-.step button{width:36px;height:36px;border:0;border-radius:8px;background:var(--line);color:var(--ink);font-size:18px;cursor:pointer}
-.step button.plus{color:var(--acc)}
+.drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:120px;border:2px dashed var(--line);border-radius:12px;color:var(--mute);font-size:14px;cursor:pointer;text-align:center;padding:16px}
+.drop b{color:var(--acc);font-size:17px}
+.drop.busy{border-color:var(--acc)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.status{font-size:13px;color:var(--mute);margin:8px 2px 0;min-height:20px}
+.status.err{color:#ff6b6b}
+.tools{display:flex;justify-content:space-between;align-items:center;margin:20px 0 8px;gap:10px;flex-wrap:wrap}
+.tools h3{margin:0}
+.orders{display:grid;gap:10px}
+.o{background:var(--card);border-radius:12px;padding:12px 14px;border:1px solid transparent}
+.o.chk{border-color:var(--warn)}
+.oh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.oh .seq{color:var(--mute);font-size:13px;min-width:22px}
+.oh .nm{font-weight:600;flex:1 1 120px}
+.oh .fee{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tg{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 6px;color:var(--mute)}
+.addr{font-size:12px;color:var(--mute);margin:2px 0 8px 30px;overflow-wrap:anywhere}
+.lines{margin-left:30px;font-size:14px}
+.ln{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.ln span:first-child{color:var(--mute)}
+.warn{color:var(--warn);font-size:13px;margin:6px 0 0 30px}
+.edit{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0 30px;align-items:center}
+.edit label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}
+.edit input{width:72px;height:36px;border:0;border-radius:8px;background:var(--line);color:var(--ink);padding:0 8px;font-size:16px}
+.edit select{height:36px;border:0;border-radius:8px;background:var(--line);color:var(--ink);padding:0 8px;font-size:14px;max-width:100%}
+.edit .btn{min-height:36px;font-size:13px;padding:0 10px}
+.chip{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 4px 0 10px;border-radius:999px;background:#2b2118;color:var(--acc);font-size:13px}
+.chip button{width:28px;height:28px;border:0;background:transparent;color:var(--acc);font-size:15px;cursor:pointer}
+.x{margin-left:auto;background:transparent;border:0;color:var(--mute);font-size:13px;min-height:36px;cursor:pointer}
 .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:14px 20px calc(18px + env(safe-area-inset-bottom))}
 .bar>div{max-width:680px;margin:auto}
 body:not(.calc) .bar{display:none}
 .bar .line{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .line em{color:var(--warn);font-style:normal}
 .bar .tot{display:flex;justify-content:space-between;align-items:baseline}
 .bar .tot span{font-size:14px;color:var(--mute)}
 .bar .tot strong{font-size:clamp(28px,8vw,34px);font-weight:700;color:var(--acc);white-space:nowrap}
 .note{font-size:12px;color:var(--mute);margin:10px 0 0}
 input,select,button{font-family:inherit}
-button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,textarea:focus-visible,.drop:focus-within{outline:2px solid var(--acc);outline-offset:2px}
 .btn{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--line);color:var(--ink);font-size:15px;cursor:pointer}
 .btn.pri{background:var(--acc);color:#121316;font-weight:700}
-.btn.ghost{background:transparent;color:var(--mute);padding:0}
+.btn.ghost{background:transparent;color:var(--mute);padding:0 4px}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left}
 tr:last-child td{border-bottom:0}
@@ -67,8 +88,15 @@ ul.plain{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}ul.pl
 .item{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .item:last-child{border-bottom:0}
 .item .t{flex:1 1 180px}.item .t b{display:block;font-weight:600}.item .t small{color:var(--mute);overflow-wrap:anywhere}
-.item a{color:var(--acc);font-weight:600;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 .pat{font-size:20px;font-weight:700;white-space:nowrap}
+.rv{margin-top:10px}.rv .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ri{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:start}
+.ri input[type=checkbox]{width:22px;height:22px;margin-top:2px;accent-color:var(--acc)}
+.ri .nm{font-weight:600;font-size:15px}.ri small{color:var(--mute)}
+.ri .more{grid-column:2/4;display:flex;gap:8px;flex-wrap:wrap}
+.ri select,.ri .memo,.memoEdit input{height:38px;border:0;border-radius:8px;background:var(--line);color:var(--ink);padding:0 10px;font-size:15px}
+.ri .memo{flex:1 1 160px}.ri .w{color:var(--warn);font-size:12px;grid-column:2/4}
+.memoEdit{display:flex;gap:8px;width:100%;margin-top:6px}.memoEdit input{flex:1}
 .tag{font-size:11px;color:var(--acc);border:1px solid var(--acc);border-radius:6px;padding:0 5px;margin-left:6px;font-weight:400}
 .empty{padding:26px 16px;text-align:center;color:var(--mute);font-size:14px}
 details{margin-top:12px}
@@ -80,7 +108,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;font-size:14px}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
-@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack tr:last-child{border-bottom:0}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(12px + 6.5em);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute)}.stack td:empty{display:none}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack tr:last-child{border-bottom:0}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(12px + 6.5em);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute)}.stack td:empty{display:none}.addr,.lines,.warn,.edit{margin-left:0}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -95,39 +123,51 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <div class="grid">
     <label class="field card">지역<select id="zone"></select></label>
     <div class="field card">인원<div class="seg" id="crew"><button type="button" data-v="one" aria-pressed="true">1인</button><button type="button" data-v="two" aria-pressed="false">2인</button></div></div>
-    <label class="field card">무게 (kg)<input id="kg" type="number" inputmode="decimal" min="0" placeholder="0"></label>
-    <label class="field card">PAT (분)<input id="patIn" type="number" inputmode="numeric" min="0" placeholder="0"></label>
   </div>
-  <div class="card rows" id="adds"></div>
-  <h3>내역</h3>
-  <div class="card rows" id="brk"></div>
-  <p class="note" id="calcNote"></p>
-  <p><button type="button" class="btn ghost" id="reset">모두 지우기</button></p>
+  <label class="drop card" id="drop">
+    <b>최적라우팅 캡처 올리기</b>
+    <span>여러 장을 한 번에 골라도 돼요</span>
+    <input id="file" type="file" accept="image/*" multiple>
+  </label>
+  <div class="status" id="status" role="status"></div>
+  <div class="tools">
+    <h3 id="cnt">오더 0건</h3>
+    <span><button type="button" class="btn" id="addOrder">+ 직접 추가</button> <button type="button" class="btn ghost" id="clear">새로 시작</button></span>
+  </div>
+  <div class="orders" id="orders"></div>
+  <p class="note">PAT·중량은 AI가 읽은 값이에요. 잘못 읽은 값은 각 오더에서 고칠 수 있어요. 벽고정·양중 같은 부가서비스는 목록 캡처에 나오지 않으니 오더마다 직접 추가하세요.</p>
 </section>
-
 
 <section id="v-pat" hidden>
   <h2>제품 PAT</h2>
-  <p class="sub">제품을 찾아 매출계산에 PAT를 더할 수 있어요.</p>
+  <p class="sub">제품별 1개당 조립시간(PAT)이에요.</p>
+  <label class="drop card" id="patDrop">
+    <b>상품정보 캡처로 추가</b>
+    <span>제품번호·상품명·PAT를 읽고 분류까지 채워요</span>
+    <input id="patFile" type="file" accept="image/*" multiple>
+  </label>
+  <div class="status" id="patStatus" role="status"></div>
+  <div id="patReview"></div>
+  <h3>등록된 제품</h3>
   <input class="search" id="q" type="search" placeholder="제품명, 제품번호, 분류 검색" aria-label="PAT 검색">
   <div class="card" id="patList"></div>
-  <details><summary>+ 제품 추가</summary>
+  <details><summary>+ 직접 입력</summary>
     <form class="card form" id="patForm">
       <label>제품명<input name="name" required placeholder="예: MALM 서랍장 6칸"></label>
       <label>제품번호<input name="no" placeholder="예: 104.035.75"></label>
       <label>PAT (분)<input name="pat" type="number" min="0" inputmode="numeric" required></label>
-      <label>분류<input name="cat" placeholder="예: 서랍장"></label>
+      <label>분류<input name="cat" list="cats" placeholder="예: 서랍장"></label>
       <label>메모<input name="memo" placeholder="예: 벽고정 필수"></label>
       <button class="btn pri" type="submit">추가</button>
     </form>
   </details>
+  <datalist id="cats"></datalist>
   <details><summary>데이터 파일로 옮기기</summary>
-    <p class="note">여기서 추가한 항목은 이 기기에만 저장돼요. 아래 내용을 data/pat.json에 붙여 넣고 커밋하면 모임 전체에 보여요.</p>
+    <p class="note">여기서 추가·수정한 항목은 이 기기에만 저장돼요. 아래 내용을 data/pat.json에 붙여 넣고 커밋하면 모임 전체에 보여요.</p>
     <p><button type="button" class="btn" id="copyPat">pat.json 내용 복사</button></p>
     <textarea id="outPat" readonly aria-label="pat.json 내용"></textarea>
   </details>
 </section>
-
 
 <section id="v-fees" hidden>
   <h2>서비스 비용</h2>
@@ -139,6 +179,8 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <p class="note" id="asmNote"></p>
   <h3>부가서비스</h3>
   <div class="card"><table id="tAdd"></table></div>
+  <h3>서비스 건 확인 (PAT 없는 '서비스')</h3>
+  <ul class="plain" id="svcNote"></ul>
   <h3>양중비·사다리차</h3>
   <div class="card"><table class="stack" id="tLift"></table></div>
   <ul class="plain" id="liftNotes"></ul>
@@ -148,7 +190,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="bar" aria-live="polite"><div>
-  <div class="line" id="sumLine">배송 0 · 조립 0 · 부가 0</div>
+  <div class="line" id="sumLine">오더 0건</div>
   <div class="tot"><span>예상 매출</span><strong id="total">0원</strong></div>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -160,10 +202,12 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
 const num=n=>Math.round(n).toLocaleString('ko-KR');
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))||null}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1600)};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)};
 let F=null,patFile=[];
 let patLocal=store.get('kk_pat')||[];
-const st=Object.assign({zone:'z7',crew:'one',kg:'',pat:'',q:{}},store.get('kk_calc')||{});
+const st=Object.assign({zone:'z7',crew:'one',orders:[]},store.get('kk_day')||{});
+const save=()=>store.set('kk_day',st);
+let uid=Date.now();
 
 const views=['calc','pat','fees'];
 function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'calc';
@@ -172,39 +216,106 @@ function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'cal
   document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'))}
 addEventListener('hashchange',route);route();
 
+/* ---- 요금 계산 ---- */
 function delFee(kg){const d=F.delivery;const z=d.zones.find(z=>z.id===st.zone);
-  if(!(kg>0))return{fee:0,label:'무게 미입력'};
   const i=d.bands.findIndex(b=>kg<=b[1]);
-  if(i<0)return{fee:0,label:'600kg 초과, 표 범위 밖'};
-  return{fee:z[st.crew][i],label:`${z.name} ${st.crew==='one'?'1인':'2인'} · ${d.bands[i][0]}–${d.bands[i][1]}kg`}}
-function asmFee(p){const a=F.assembly;if(!(p>0))return{fee:0,label:'PAT 미입력'};
-  const t=a.tiers.find(t=>p>=t.from&&p<=t.to);
-  if(t&&p<a.perPatFrom)return{fee:t.fee,label:`${p}분 · ${t.from}–${t.to}분 구간`};
-  const raw=p*a.perPat;return{fee:Math.max(a.minimum,raw),label:`${p}분 × ${a.perPat}원${raw<a.minimum?', 최소금액 적용':''}`}}
+  if(i<0)return{fee:0,label:'600kg 초과, 표 범위 밖',warn:true};
+  return{fee:z[st.crew][i],label:`배송 ${d.bands[i][0]}–${d.bands[i][1]}kg`}}
+function asmFee(p){const a=F.assembly;const t=a.tiers.find(t=>p>=t.from&&p<=t.to);
+  if(t&&p<a.perPatFrom)return{fee:t.fee,label:`조립 ${p}분`};
+  return{fee:Math.max(a.minimum,p*a.perPat),label:`조립 ${p}분 × ${a.perPat}`}}
+const has=(o,w)=>(o.tags||[]).some(t=>t.includes(w));
+function price(o){const lines=[],warns=[];
+  const pat=Number(o.pat)||0,kg=Number(o.weight)||0;
+  if(pat>0){const a=asmFee(pat);lines.push([a.label,a.fee])}
+  if(has(o,'배송')||(!pat&&kg>0&&!has(o,'서비스'))){
+    if(kg>0){const d=delFee(kg);lines.push([d.label,d.fee]);if(d.warn)warns.push(d.label)}
+    else warns.push('중량을 못 읽었어요. 중량을 넣어 주세요')}
+  if(has(o,'서비스')&&!pat){const opts=F.serviceCheck.options;const opt=opts.find(x=>x.id===o.svc)||opts.find(x=>x.default);
+    lines.push(['서비스 · '+opt.name,opt.fee]);if(!o.svcOk)warns.push('무슨 서비스인지 확인 필요 (기본: 출장조립)')}
+  F.unpricedTags.forEach(t=>{if(has(o,t))warns.push(`${t} 건 단가는 계약서에 없어요. 확인 필요`)});
+  F.addons.forEach(x=>{const n=(o.adds||{})[x.id]||0;if(n>0)lines.push([`${x.name} ×${n}`,x.fee*n])});
+  if(o.partial)warns.push('캡처에서 잘린 카드예요. 다른 캡처와 겹치는지 확인하세요');
+  if(o.unsure)warns.push('AI가 숫자를 확실히 못 읽었어요. 값을 확인하세요');
+  return{lines,warns,sum:lines.reduce((s,l)=>s+l[1],0)}}
 
-function calc(){const kg=parseFloat(st.kg),p=parseInt(st.pat,10);
-  const d=delFee(kg),a=asmFee(p);let rows=[['배송비',d.fee,d.label],['조립비',a.fee,a.label]];let add=0;
-  F.addons.forEach(x=>{const n=st.q[x.id]||0;if(n>0){rows.push([x.name+' ×'+n,x.fee*n,'']);add+=x.fee*n}});
-  const sum=d.fee+a.fee+add;
-  $('#total').textContent=won(sum);
-  $('#sumLine').textContent=`배송 ${num(d.fee)} · 조립 ${num(a.fee)} · 부가 ${num(add)}`;
-  $('#brk').innerHTML=rows.map(r=>`<div class="r"><span>${esc(r[0])}${r[2]?`<small>${esc(r[2])}</small>`:''}</span><span class="n">${num(r[1])}</span></div>`).join('');
-  $('#calcNote').textContent=p>F.cancel.minPat?`당일 취소·연기 시 보전액: 조립비의 30% = ${won(a.fee*F.cancel.rate)} (CS팀 사전 접수 건)`:'양중비는 층수·무게 조건이 맞을 때만 받아요. 기준은 서비스 비용 탭에 있어요.';
-  store.set('kk_calc',st)}
+/* ---- 오더 목록 ---- */
+function renderOrders(){
+  let total=0,chk=0;
+  const svcOpts=F.serviceCheck.options,def=svcOpts.find(y=>y.default).id,addOpts=F.addons.filter(x=>x.fee>0);
+  $('#orders').innerHTML=!st.orders.length?`<div class="card empty">캡처를 올리면 오더별 매출이 여기에 나와요.</div>`:st.orders.map((o,i)=>{
+    const p=price(o);total+=p.sum;if(p.warns.length)chk++;
+    const svc=has(o,'서비스')&&!(Number(o.pat)>0);
+    return`<article class="o${p.warns.length?' chk':''}" data-i="${i}">
+      <div class="oh"><span class="seq">${esc(o.seq??'')}</span><span class="nm">${esc(o.name||'이름 없음')}</span>${(o.tags||[]).map(t=>`<span class="tg">${esc(t)}</span>`).join('')}<span class="fee">${won(p.sum)}</span></div>
+      ${o.address?`<div class="addr">${esc(o.address)}${o.time?' · '+esc(o.time):''}</div>`:''}
+      <div class="lines">${p.lines.map(l=>`<div class="ln"><span>${esc(l[0])}</span><span class="n">${num(l[1])}</span></div>`).join('')}</div>
+      ${p.warns.map(w=>`<div class="warn">${esc(w)}</div>`).join('')}
+      <div class="edit">
+        <label>PAT<input type="number" inputmode="numeric" min="0" data-f="pat" value="${esc(o.pat||'')}" placeholder="0"></label>
+        <label>kg<input type="number" inputmode="decimal" min="0" data-f="weight" value="${esc(o.weight??'')}" placeholder="0"></label>
+        ${svc?`<select data-f="svc" aria-label="서비스 종류">${svcOpts.map(x=>`<option value="${esc(x.id)}"${(o.svc||def)===x.id?' selected':''}>${esc(x.name)} ${num(x.fee)}</option>`).join('')}</select>${o.svcOk?'':`<button type="button" class="btn" data-act="svcok">확인함</button>`}`:''}
+        <select data-f="add" aria-label="부가서비스 추가"><option value="">+ 부가서비스</option>${addOpts.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} ${num(x.fee)}</option>`).join('')}</select>
+        ${Object.entries(o.adds||{}).filter(([,n])=>n>0).map(([id,n])=>{const x=F.addons.find(a=>a.id===id);return x?`<span class="chip">${esc(x.name)} ×${n}<button type="button" data-act="unadd" data-id="${esc(id)}" aria-label="${esc(x.name)} 하나 빼기">−</button></span>`:''}).join('')}
+        <button type="button" class="x" data-act="del">삭제</button>
+      </div></article>`}).join('');
+  $('#cnt').textContent=`오더 ${st.orders.length}건`;
+  $('#total').textContent=won(total);
+  $('#sumLine').innerHTML=`오더 ${st.orders.length}건`+(chk?` · <em>확인 필요 ${chk}건</em>`:'');
+  save()}
 
+$('#orders').addEventListener('change',e=>{const el=e.target,card=el.closest('.o');if(!card)return;const o=st.orders[card.dataset.i];const f=el.dataset.f;
+  if(f==='pat'){o.pat=Math.max(0,parseInt(el.value,10)||0);o.unsure=false}
+  else if(f==='weight'){o.weight=el.value===''?null:Math.max(0,parseFloat(el.value)||0);o.unsure=false}
+  else if(f==='svc'){o.svc=el.value;o.svcOk=true}
+  else if(f==='add'&&el.value){o.adds=o.adds||{};o.adds[el.value]=(o.adds[el.value]||0)+1}
+  else return;
+  renderOrders()});
+$('#orders').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const i=Number(b.closest('.o').dataset.i),o=st.orders[i];
+  if(b.dataset.act==='del'){st.orders.splice(i,1);toast('삭제했어요')}
+  if(b.dataset.act==='svcok'){o.svcOk=true}
+  if(b.dataset.act==='unadd'){o.adds[b.dataset.id]=Math.max(0,(o.adds[b.dataset.id]||0)-1)}
+  renderOrders()});
+$('#addOrder').addEventListener('click',()=>{st.orders.push({id:uid++,seq:st.orders.length+1,name:'직접 추가',pat:0,weight:null,tags:['배송'],address:'',time:'',adds:{}});renderOrders();toast('오더를 추가했어요. PAT·중량을 넣어 주세요')});
+let clearArmed=0;
+$('#clear').addEventListener('click',e=>{const b=e.currentTarget;if(Date.now()-clearArmed>3000){clearArmed=Date.now();b.textContent='한 번 더 누르면 지워져요';setTimeout(()=>{b.textContent='새로 시작'},3000);return}
+  st.orders=[];clearArmed=0;b.textContent='새로 시작';$('#status').textContent='';renderOrders();toast('모두 지웠어요')});
+
+/* ---- 캡처 읽기 ---- */
+function shrink(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const sc=Math.min(1,1080/img.width);let w=Math.round(img.width*sc),h=Math.round(img.height*sc);
+    if(h>16000){w=Math.round(w*16000/h);h=16000}
+    const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(u);
+    res(c.toDataURL('image/jpeg',0.82).split(',')[1])};
+  img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('이미지를 열 수 없어요'))};img.src=u})}
+const key=o=>`${o.seq}|${(o.name||'').replace(/\s/g,'')}|${o.pat}|${(o.tags||[]).join(',')}`;
+async function readFiles(files){
+  const s=$('#status'),drop=$('#drop');s.classList.remove('err');drop.classList.add('busy');
+  let added=0,dup=0;
+  for(let k=0;k<files.length;k++){
+    s.textContent=`캡처 읽는 중… (${k+1}/${files.length})`;
+    try{const image=await shrink(files[k]);
+      const r=await fetch('/api/read-capture',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image,mime:'image/jpeg',mode:'routing'})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(j.error||`서버 오류 (${r.status})`);
+      const seen=new Set(st.orders.map(key));
+      (j.orders||[]).forEach(o=>{const n={id:uid++,...o,adds:{}};if(seen.has(key(n))){dup++;return}seen.add(key(n));st.orders.push(n);added++});
+    }catch(err){s.classList.add('err');s.textContent=`${k+1}번째 캡처를 읽지 못했어요: ${err.message}`;drop.classList.remove('busy');renderOrders();return}}
+  st.orders.sort((a,b)=>(a.seq??999)-(b.seq??999));
+  drop.classList.remove('busy');s.textContent=`오더 ${added}건을 읽었어요${dup?` (겹친 ${dup}건은 뺐어요)`:''}. 노란 테두리 건을 확인하세요.`;
+  renderOrders()}
+$('#file').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)readFiles(fs)});
+
+/* ---- 지역·인원 ---- */
 function buildCalc(){
   $('#zone').innerHTML=F.delivery.zones.map(z=>`<option value="${esc(z.id)}">${esc(z.name)} ${esc(z.desc)}</option>`).join('');
-  $('#zone').value=st.zone;$('#kg').value=st.kg;$('#patIn').value=st.pat;
+  $('#zone').value=st.zone;
   document.querySelectorAll('#crew button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.crew));
-  $('#adds').innerHTML=F.addons.filter(x=>x.fee>0).map(x=>`<div class="r"><span>${esc(x.name)}<small>${num(x.fee)}</small></span><span class="step"><button type="button" data-a="${esc(x.id)}" data-d="-1" aria-label="${esc(x.name)} 빼기">−</button><b id="q-${esc(x.id)}">${st.q[x.id]||0}</b><button type="button" class="plus" data-a="${esc(x.id)}" data-d="1" aria-label="${esc(x.name)} 더하기">+</button></span></div>`).join('');
-  calc()}
-$('#zone').addEventListener('change',e=>{st.zone=e.target.value;calc()});
-$('#kg').addEventListener('input',e=>{st.kg=e.target.value;calc()});
-$('#patIn').addEventListener('input',e=>{st.pat=e.target.value;calc()});
-$('#crew').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.crew=b.dataset.v;document.querySelectorAll('#crew button').forEach(x=>x.setAttribute('aria-pressed',x===b));calc()});
-$('#adds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.a;st.q[id]=Math.max(0,(st.q[id]||0)+Number(b.dataset.d));$('#q-'+id).textContent=st.q[id];calc()});
-$('#reset').addEventListener('click',()=>{st.kg='';st.pat='';st.q={};buildCalc();toast('지웠어요')});
+  renderOrders()}
+$('#zone').addEventListener('change',e=>{st.zone=e.target.value;renderOrders()});
+$('#crew').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.crew=b.dataset.v;document.querySelectorAll('#crew button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderOrders()});
 
+/* ---- 서비스 비용 ---- */
 function buildFees(){
   $('#feeSrc').textContent=`${F.source} · ${F.note}`;
   const d=F.delivery;
@@ -213,26 +324,71 @@ function buildFees(){
   $('#tAsm').innerHTML=`<thead><tr><th>PAT 구간</th><th class="n">조립비</th></tr></thead><tbody>${a.tiers.map(t=>`<tr><td>${t.from}–${t.to}분</td><td class="n">${won(t.fee)}</td></tr>`).join('')}<tr><td>${a.perPatFrom}분 이상</td><td class="n">분당 ${won(a.perPat)}</td></tr></tbody>`;
   $('#asmNote').textContent=`계약서에는 조립 최소금액 ${won(a.minimum)}, 최소 PAT ${a.minimumPat}분으로 적혀 있어요. 매출계산은 38분 이상일 때 PAT×478원과 최소금액 중 큰 값을 써요. 38분 미만에도 최소금액이 적용되는지는 회사에 확인하세요.`;
   $('#tAdd').innerHTML=`<thead><tr><th>항목</th><th class="n">지급가</th></tr></thead><tbody>${F.addons.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${won(x.fee)}</td></tr>`).join('')}<tr><td>PAT 1분당</td><td class="n">${won(a.perPat)}</td></tr></tbody>`;
+  $('#svcNote').innerHTML=`<li>${esc(F.serviceCheck.note)}</li>`+F.serviceCheck.options.map(x=>`<li>${esc(x.name)}: ${won(x.fee)}${x.default?' (기본)':''}</li>`).join('');
   $('#tLift').innerHTML=`<thead><tr><th>층수</th><th>무게</th><th>지급</th><th>비고</th></tr></thead><tbody>${F.liftRules.map(r=>`<tr><td>${esc(r.floor)}</td><td>${esc(r.weight)}</td><td>${esc(r.pay)}</td><td>${esc(r.memo)}</td></tr>`).join('')}</tbody>`;
   $('#liftNotes').innerHTML=F.liftNotes.map(n=>`<li>${esc(n)}</li>`).join('');
   $('#cancel').innerHTML=F.cancel.notes.map(n=>`<li>${esc(n)}</li>`).join('')}
 
-function pats(){return[...patFile.map(x=>({...x,src:'file'})),...patLocal.map((x,i)=>({...x,src:'local',i}))]}
+/* ---- 제품 PAT ---- */
+const CATS=['선반·수납장','서랍장','옷장','침대','매트리스','책상','의자','소파','식탁·테이블','TV장','신발장','주방·수납','수납 인서트','거울','조명','기타'];
+$('#cats').innerHTML=CATS.map(c=>`<option value="${esc(c)}">`).join('');
+const pkey=x=>x.no?'n:'+x.no:'m:'+(x.name||'').replace(/\s/g,'');
+function pats(){const m=new Map();patFile.forEach(x=>m.set(pkey(x),{...x,src:'file'}));
+  patLocal.forEach(x=>{const k=pkey(x),f=m.get(k);m.set(k,{...x,src:f?'edited':'local'})});return[...m.values()]}
+function upsert(item){const k=pkey(item),i=patLocal.findIndex(x=>pkey(x)===k);const clean={no:item.no||'',name:item.name||'',pat:Number(item.pat)||0,cat:item.cat||'기타',memo:item.memo||''};
+  if(i>=0)patLocal[i]={...patLocal[i],...clean};else patLocal.push(clean);store.set('kk_pat',patLocal)}
+let editing=null;
 function renderPat(){const q=$('#q').value.trim().toLowerCase();
-  const all=pats(),list=all.filter(x=>!q||[x.name,x.no,x.cat,x.memo].join(' ').toLowerCase().includes(q));
-  $('#patList').innerHTML=!all.length?`<div class="empty">아직 등록된 제품이 없어요. 아래 '제품 추가'로 넣어 보세요.</div>`:!list.length?`<div class="empty">'${esc(q)}'에 맞는 제품이 없어요.</div>`:
-  list.map(x=>`<div class="item"><div class="t"><b>${esc(x.name)}${x.src==='local'?'<span class="tag">이 기기</span>':''}</b><small>${esc([x.no,x.cat,x.memo].filter(Boolean).join(' · '))}</small></div><span class="pat">${esc(x.pat)}분</span><button type="button" class="btn" data-addpat="${esc(x.pat)}">매출계산에 더하기</button>${x.src==='local'?`<button type="button" class="btn ghost" data-delpat="${x.i}">삭제</button>`:''}</div>`).join('');
-  $('#outPat').value=JSON.stringify(pats().map(({src,i,...r})=>r),null,1)}
+  const all=pats().sort((a,b)=>(a.cat||'').localeCompare(b.cat||'')||(a.name||'').localeCompare(b.name||''));
+  const list=all.filter(x=>!q||[x.name,x.no,x.cat,x.memo].join(' ').toLowerCase().includes(q));
+  $('#patList').innerHTML=!all.length?`<div class="empty">아직 등록된 제품이 없어요. 상품정보 캡처를 올려 보세요.</div>`:!list.length?`<div class="empty">'${esc(q)}'에 맞는 제품이 없어요.</div>`:
+  list.map(x=>{const k=pkey(x);return`<div class="item" data-k="${esc(k)}"><div class="t"><b>${esc(x.name)}${x.src!=='file'?`<span class="tag">${x.src==='edited'?'수정됨':'이 기기'}</span>`:''}</b><small>${esc([x.no,x.cat].filter(Boolean).join(' · '))}</small>${x.memo?`<small style="display:block;color:var(--ink)">메모: ${esc(x.memo)}</small>`:''}
+    ${editing===k?`<div class="memoEdit"><input id="memoIn" value="${esc(x.memo||'')}" placeholder="메모 입력" aria-label="메모"><button type="button" class="btn pri" data-act="memosave">저장</button></div>`:''}</div>
+    <span class="pat">${esc(x.pat)}분</span><button type="button" class="btn ghost" data-act="memo">메모</button>${x.src==='local'?`<button type="button" class="btn ghost" data-act="del">삭제</button>`:''}</div>`}).join('');
+  if(editing){const el=$('#memoIn');if(el)el.focus()}
+  $('#outPat').value=JSON.stringify(pats().map(({src,...r})=>r),null,1)}
 $('#q').addEventListener('input',renderPat);
-$('#patList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.addpat){st.pat=String((parseInt(st.pat,10)||0)+Number(b.dataset.addpat));$('#patIn').value=st.pat;calc();toast(`PAT 합계 ${st.pat}분`)}
-  if(b.dataset.delpat){patLocal.splice(Number(b.dataset.delpat),1);store.set('kk_pat',patLocal);renderPat();toast('삭제했어요')}});
+$('#patList').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const k=b.closest('.item').dataset.k;const x=pats().find(p=>pkey(p)===k);
+  if(b.dataset.act==='memo'){editing=editing===k?null:k}
+  if(b.dataset.act==='memosave'){upsert({...x,memo:$('#memoIn').value.trim()});editing=null;toast('메모를 저장했어요')}
+  if(b.dataset.act==='del'){patLocal=patLocal.filter(p=>pkey(p)!==k);store.set('kk_pat',patLocal);toast('삭제했어요')}
+  renderPat()});
 $('#patForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);
-  patLocal.push({name:f.get('name').trim(),no:f.get('no').trim(),pat:Number(f.get('pat')),cat:f.get('cat').trim(),memo:f.get('memo').trim()});
-  store.set('kk_pat',patLocal);e.target.reset();renderPat();toast('추가했어요')});
+  upsert({name:f.get('name').trim(),no:f.get('no').trim(),pat:Number(f.get('pat')),cat:f.get('cat').trim(),memo:f.get('memo').trim()});
+  e.target.reset();renderPat();toast('추가했어요')});
+$('#copyPat').addEventListener('click',async()=>{const t=$('#outPat');try{await navigator.clipboard.writeText(t.value);toast('복사했어요')}catch(e){t.focus();t.select();toast('선택됐어요. 길게 눌러 복사하세요')}});
 
-async function copy(id){const t=$(id);try{await navigator.clipboard.writeText(t.value);toast('복사했어요')}catch(e){t.focus();t.select();toast('선택됐어요. 길게 눌러 복사하세요')}}
-$('#copyPat').addEventListener('click',()=>copy('#outPat'));
+/* 상품정보 캡처 → 검토 → 저장 */
+let review=[];
+function renderReview(){
+  if(!review.length){$('#patReview').innerHTML='';return}
+  const known=new Map(pats().map(p=>[pkey(p),p]));
+  $('#patReview').innerHTML=`<div class="card rv"><div class="hd"><b>읽어 온 제품 ${review.length}개</b><span><button type="button" class="btn pri" id="rvSave">선택 항목 저장</button> <button type="button" class="btn ghost" id="rvCancel">취소</button></span></div>
+  ${review.map((r,i)=>{const old=known.get(pkey(r));return`<div class="ri" data-i="${i}">
+    <input type="checkbox" data-f="on" ${r.on?'checked':''} aria-label="${esc(r.name)} 저장">
+    <div><div class="nm">${esc(r.name)}</div><small>${esc(r.no||'제품번호 없음')}${r.qty?` · 수량 ${esc(r.qty)}개`:''}</small></div>
+    <span class="pat">${esc(r.pat)}분</span>
+    ${old?`<div class="w">이미 등록된 제품이에요 (${esc(old.pat)}분). 저장하면 새 값으로 바뀌고 메모는 유지돼요.</div>`:''}
+    ${r.unsure?`<div class="w">AI가 확실히 못 읽었어요. 값을 확인하세요.</div>`:''}
+    <div class="more"><select data-f="cat" aria-label="분류">${CATS.map(c=>`<option${c===r.cat?' selected':''}>${esc(c)}</option>`).join('')}</select>
+    <input class="memo" data-f="memo" value="${esc(r.memo||'')}" placeholder="메모 (선택)" aria-label="메모"></div></div>`}).join('')}</div>`}
+$('#patReview').addEventListener('change',e=>{const row=e.target.closest('.ri');if(!row)return;const r=review[row.dataset.i];const f=e.target.dataset.f;
+  if(f==='on')r.on=e.target.checked;if(f==='cat')r.cat=e.target.value});
+$('#patReview').addEventListener('input',e=>{const row=e.target.closest('.ri');if(row&&e.target.dataset.f==='memo')review[row.dataset.i].memo=e.target.value});
+$('#patReview').addEventListener('click',e=>{
+  if(e.target.id==='rvCancel'){review=[];renderReview();$('#patStatus').textContent=''}
+  if(e.target.id==='rvSave'){const sel=review.filter(r=>r.on);const known=new Map(pats().map(p=>[pkey(p),p]));
+    sel.forEach(r=>{const old=known.get(pkey(r));upsert({no:r.no,name:r.name,pat:r.pat,cat:r.cat,memo:r.memo||(old&&old.memo)||''})});
+    review=[];renderReview();renderPat();$('#patStatus').textContent=`${sel.length}개 제품을 저장했어요.`;toast('저장했어요')}});
+async function readPat(files){const s=$('#patStatus'),drop=$('#patDrop');s.classList.remove('err');drop.classList.add('busy');
+  for(let k=0;k<files.length;k++){s.textContent=`상품정보 읽는 중… (${k+1}/${files.length})`;
+    try{const image=await shrink(files[k]);
+      const r=await fetch('/api/read-capture',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image,mime:'image/jpeg',mode:'products'})});
+      const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||`서버 오류 (${r.status})`);
+      (j.items||[]).forEach(it=>{const n={...it,cat:CATS.includes(it.category)?it.category:'기타',memo:'',on:true};const k2=pkey(n);if(!review.some(x=>pkey(x)===k2))review.push(n)});
+    }catch(err){s.classList.add('err');s.textContent=`${k+1}번째 캡처를 읽지 못했어요: ${err.message}`;break}}
+  drop.classList.remove('busy');if(!s.classList.contains('err'))s.textContent=review.length?'읽은 내용을 확인하고 저장하세요.':'제품을 찾지 못했어요.';renderReview()}
+$('#patFile').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)readPat(fs)});
 
 const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);return r.json()});
 Promise.all([get('data/fees.json'),get('data/pat.json').catch(()=>[])]).then(([f,p])=>{
