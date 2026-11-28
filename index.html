@@ -3,130 +3,121 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#121316">
 <title>꾸러기 수첩</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 친한 매니저들끼리 돌려 보는 장난스럽지만 정확한 현장 수첩
-   IDEA: 작업복 주머니에 꽂힌 스프링 수첩 — 탭은 색인 스티커, 계산기는 첫 장
-   PICTURE: 첫 화면은 오늘 건 계산기, 결과 금액을 크게
-   COLOUR and TYPE: 흰 종이 + 코랄 표지 띠 + 하늘색 보조 + 노란 스티커 / Jua 제목, IBM Plex Sans KR 본문
-   LAYOUT: 표지 띠 → 색인 탭 → 한 장씩, 600px 이하에서 한 줄로 쌓기 */
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#16181d);--ink:light-dark(#1b1d22,#eef0f4);--mute:light-dark(#5d6470,#a3aab6);
---cov:light-dark(#ff6b4a,#c94a2e);--sky:light-dark(#e3f2ff,#1f2a36);--line:light-dark(#e3e6ea,#2c313a);
---stk:#ffd400;--card:light-dark(#ffffff,#1d2027)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: 심플 다크 — 차 안, 밤 현장에서도 눈이 편한 업무 수첩
+   IDEA: 계기판처럼 어두운 화면에 꼭 필요한 숫자만 밝게
+   PICTURE: 계산기 입력 카드와 하단 고정 합계 바
+   COLOUR and TYPE: #121316 바탕, #1c1e23 카드, 주황 #ff8a3d 포인트 하나 / IBM Plex Sans KR
+   LAYOUT: 제목 → 텍스트 탭 → 카드들, 합계는 화면 아래 고정 */
+:root{color-scheme:dark;--bg:#121316;--card:#1c1e23;--line:#2a2d33;--ink:#f1f2f4;--mute:#9aa0a8;--acc:#ff8a3d}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Jua,"IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
-.cover{background:var(--cov);color:#fff;padding:22px max(5vw,16px) 0;position:relative}
-.cover h1{font-size:clamp(34px,6vw,48px)}
-.cover p{margin:4px 0 14px;opacity:.92;font-size:15px}
-.rings{display:flex;gap:22px;position:absolute;left:max(5vw,16px);bottom:-9px}
-.rings i{width:14px;height:18px;border-radius:8px;border:3px solid var(--line);background:var(--bg)}
-.tabs{display:flex;gap:6px;padding:20px max(5vw,16px) 0;flex-wrap:wrap;max-width:1240px;margin:auto}
-.tabs a{font-family:Jua,sans-serif;font-size:18px;padding:10px 16px;border-radius:12px 12px 0 0;background:var(--sky);color:var(--ink);text-decoration:none;min-height:44px}
-.tabs a[aria-current=page]{background:var(--stk);color:#1b1d22}
-main{max-width:1240px;margin:auto;padding:0 max(5vw,16px) 48px}
-section{border-top:3px solid var(--stk);padding-top:22px}
+.wrap{max-width:720px;margin:auto;padding:26px 20px 40px}
+body.calc .wrap{padding-bottom:150px}
+h1{font-size:22px;font-weight:700;margin:0 0 14px}
+h2{font-size:20px;font-weight:700;margin:0 0 4px}
+h3{font-size:15px;font-weight:600;color:var(--mute);margin:24px 0 8px}
+.tabs{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:20px}
+.tabs a{color:var(--mute);text-decoration:none;font-size:15px;padding:8px 0;min-height:44px;display:inline-flex;align-items:center}
+.tabs a[aria-current=page]{color:var(--acc);font-weight:700}
 section[hidden]{display:none}
-h2{font-size:32px;margin-bottom:6px}
-h3{font-size:22px;margin:26px 0 8px}
-.sub{color:var(--mute);margin:0 0 18px;font-size:15px}
-.calc{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
-.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.row>label{flex:1 1 140px;display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
-input,select,button{font:inherit;font-size:16px;color:var(--ink)}
-input,select{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
-button{min-height:44px;padding:8px 14px;border-radius:10px;border:0;background:var(--sky);cursor:pointer}
-button.pri{background:var(--cov);color:#fff}
-button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--stk);outline-offset:2px}
-.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{flex:1;border-radius:0;background:transparent}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.adds{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
-.add{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 12px}
-.add span{flex:1;font-size:14px;line-height:1.3}.add small{display:block;color:var(--mute)}
-.add button{width:40px;padding:0}.add b{width:22px;text-align:center}
-.res{position:sticky;top:12px;background:var(--sky);border-radius:16px;padding:20px}
-.big{font-family:Jua,sans-serif;font-size:clamp(40px,7vw,60px);line-height:1;white-space:nowrap}
-.res dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:16px 0 0;font-size:15px}
-.res dd{margin:0;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.note{font-size:13px;color:var(--mute);margin-top:12px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
-th{font-weight:600;color:var(--mute);font-size:14px}
-td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-ul.plain{margin:6px 0 0;padding-left:18px}ul.plain li{margin:3px 0}
-.list{display:grid;gap:8px}
-.item{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;flex-wrap:wrap}
-.item .t{flex:1 1 200px}.item .t b{display:block}.item .t small{color:var(--mute);overflow-wrap:anywhere}
-.item a{color:var(--cov);font-weight:600}
-.tag{font-size:12px;background:var(--stk);color:#1b1d22;border-radius:6px;padding:1px 6px;margin-left:6px}
-.pat{font-family:Jua,sans-serif;font-size:24px;white-space:nowrap}
-.empty{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--mute)}
-details{margin-top:16px}summary{cursor:pointer;font-weight:600;min-height:32px}
-textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
+.sub{color:var(--mute);margin:0 0 16px;font-size:14px}
+.card{background:var(--card);border-radius:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.field{display:flex;flex-direction:column;gap:6px;padding:12px;font-size:12px;color:var(--mute)}
+.field input,.field select{border:0;background:transparent;color:var(--ink);font:600 22px "IBM Plex Sans KR",sans-serif;padding:0;height:34px;width:100%}
+.field select{font-size:17px;font-weight:400}
+.field select option{background:var(--card)}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;height:34px;border:0;border-radius:8px;background:var(--line);color:var(--ink);font:14px "IBM Plex Sans KR",sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:#121316;font-weight:700}
+.rows{padding:2px 14px}
+.r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.r:last-child{border-bottom:0}
+.r small{font-size:12px;color:var(--mute);margin-left:6px;white-space:nowrap}
+.step{display:flex;align-items:center;gap:12px}
+.step b{min-width:16px;text-align:center;font-weight:600}
+.step button{width:36px;height:36px;border:0;border-radius:8px;background:var(--line);color:var(--ink);font-size:18px;cursor:pointer}
+.step button.plus{color:var(--acc)}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:14px 20px calc(18px + env(safe-area-inset-bottom))}
+.bar>div{max-width:680px;margin:auto}
+body:not(.calc) .bar{display:none}
+.bar .line{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .tot{display:flex;justify-content:space-between;align-items:baseline}
+.bar .tot span{font-size:14px;color:var(--mute)}
+.bar .tot strong{font-size:clamp(28px,8vw,34px);font-weight:700;color:var(--acc);white-space:nowrap}
+.note{font-size:12px;color:var(--mute);margin:10px 0 0}
+input,select,button{font-family:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--line);color:var(--ink);font-size:15px;cursor:pointer}
+.btn.pri{background:var(--acc);color:#121316;font-weight:700}
+.btn.ghost{background:transparent;color:var(--mute);padding:0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left}
+tr:last-child td{border-bottom:0}
+th{font-weight:600;color:var(--mute);font-size:13px}
+.scroll{overflow-x:auto}
+ul.plain{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}ul.plain li{margin:3px 0}
+.search{width:100%;height:46px;border:0;border-radius:12px;background:var(--card);color:var(--ink);padding:0 14px;font-size:16px;margin-bottom:12px}
+.item{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.item:last-child{border-bottom:0}
+.item .t{flex:1 1 180px}.item .t b{display:block;font-weight:600}.item .t small{color:var(--mute);overflow-wrap:anywhere}
+.item a{color:var(--acc);font-weight:600;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.pat{font-size:20px;font-weight:700;white-space:nowrap}
+.tag{font-size:11px;color:var(--acc);border:1px solid var(--acc);border-radius:6px;padding:0 5px;margin-left:6px;font-weight:400}
+.empty{padding:26px 16px;text-align:center;color:var(--mute);font-size:14px}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:40px;display:flex;align-items:center}
+.form{padding:14px;display:grid;gap:10px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute)}
+.form input{height:44px;border:0;border-radius:8px;background:var(--line);color:var(--ink);padding:0 12px;font-size:16px}
+textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border:0;border-radius:10px;padding:10px;background:var(--card);color:var(--ink);margin-top:8px}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;font-size:14px}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
-.scroll{overflow-x:auto}
-@media(max-width:820px){.calc{grid-template-columns:1fr}.res{position:static;order:-1}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.tabs a{font-size:16px;padding:10px 12px}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack tr:last-child{border-bottom:0}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(12px + 6.5em);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
-<body>
-<header class="cover">
-  <h1>꾸러기 수첩</h1>
-  <p>꾸러기 모임 전용 · 업무 사이트, 서비스 비용, 제품별 PAT</p>
-  <div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-</header>
-<nav class="tabs" aria-label="수첩 색인">
+<body class="calc">
+<div class="wrap">
+<h1>꾸러기 수첩</h1>
+<nav class="tabs" aria-label="메뉴">
   <a href="#calc">계산기</a><a href="#fees">서비스 비용</a><a href="#pat">PAT</a><a href="#sites">사이트</a>
 </nav>
-<main>
+
 <section id="v-calc">
-  <h2>한 건 계산</h2>
-  <p class="sub">무게·PAT·부가서비스를 넣으면 계약서 단가로 바로 합산해요.</p>
-  <div class="calc">
-    <div class="box">
-      <div class="row">
-        <label>지역<select id="zone"></select></label>
-        <label>인원<div class="seg" id="crew"><button type="button" data-v="one" aria-pressed="true">1인</button><button type="button" data-v="two" aria-pressed="false">2인</button></div></label>
-      </div>
-      <div class="row">
-        <label>무게 (kg)<input id="kg" type="number" inputmode="decimal" min="0" step="1" placeholder="예: 80"></label>
-        <label>PAT 합계 (분)<input id="patIn" type="number" inputmode="numeric" min="0" step="1" placeholder="예: 45"></label>
-      </div>
-      <h3 style="margin-top:4px">부가서비스</h3>
-      <div class="adds" id="adds"></div>
-      <div class="row" style="margin-top:14px"><button type="button" id="reset">모두 지우기</button></div>
-    </div>
-    <aside class="res" aria-live="polite">
-      <div style="font-size:14px;color:var(--mute)">예상 수수료</div>
-      <div class="big" id="total">0원</div>
-      <dl id="brk"></dl>
-      <p class="note" id="calcNote"></p>
-    </aside>
+  <div class="grid">
+    <label class="field card">지역<select id="zone"></select></label>
+    <div class="field card">인원<div class="seg" id="crew"><button type="button" data-v="one" aria-pressed="true">1인</button><button type="button" data-v="two" aria-pressed="false">2인</button></div></div>
+    <label class="field card">무게 (kg)<input id="kg" type="number" inputmode="decimal" min="0" placeholder="0"></label>
+    <label class="field card">PAT (분)<input id="patIn" type="number" inputmode="numeric" min="0" placeholder="0"></label>
   </div>
+  <div class="card rows" id="adds"></div>
+  <h3>내역</h3>
+  <div class="card rows" id="brk"></div>
+  <p class="note" id="calcNote"></p>
+  <p><button type="button" class="btn ghost" id="reset">모두 지우기</button></p>
 </section>
 
 <section id="v-fees" hidden>
   <h2>서비스 비용</h2>
   <p class="sub" id="feeSrc"></p>
-  <h3>배송비 (무게별)</h3>
-  <div class="scroll"><table id="tDel"></table></div>
+  <h3>배송비 (무게별, 원)</h3>
+  <div class="card scroll"><table id="tDel"></table></div>
   <h3>조립비 (PAT 기준)</h3>
-  <table class="stack" id="tAsm"></table>
+  <div class="card"><table class="stack" id="tAsm"></table></div>
   <p class="note" id="asmNote"></p>
   <h3>부가서비스</h3>
-  <table id="tAdd"></table>
+  <div class="card"><table id="tAdd"></table></div>
   <h3>양중비·사다리차</h3>
-  <table class="stack" id="tLift"></table>
-  <ul class="plain note" id="liftNotes"></ul>
+  <div class="card"><table class="stack" id="tLift"></table></div>
+  <ul class="plain" id="liftNotes"></ul>
   <h3>당일 취소·연기 보전</h3>
   <ul class="plain" id="cancel"></ul>
 </section>
@@ -134,40 +125,49 @@ textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;border
 <section id="v-pat" hidden>
   <h2>제품별 PAT</h2>
   <p class="sub">제품을 찾아 계산기에 PAT를 더할 수 있어요.</p>
-  <div class="row"><label>검색<input id="q" type="search" placeholder="제품명, 제품번호, 분류"></label></div>
-  <div class="list" id="patList"></div>
-  <details><summary>제품 추가</summary>
-    <form id="patForm" style="margin-top:10px">
-      <div class="row"><label>제품명<input name="name" required placeholder="예: MALM 서랍장 6칸"></label><label>제품번호<input name="no" placeholder="예: 104.035.75"></label></div>
-      <div class="row"><label>PAT (분)<input name="pat" type="number" min="0" required></label><label>분류<input name="cat" placeholder="예: 서랍장"></label><label>메모<input name="memo" placeholder="벽고정 필수 등"></label></div>
-      <button class="pri" type="submit">추가</button>
+  <input class="search" id="q" type="search" placeholder="제품명, 제품번호, 분류 검색" aria-label="PAT 검색">
+  <div class="card" id="patList"></div>
+  <details><summary>+ 제품 추가</summary>
+    <form class="card form" id="patForm">
+      <label>제품명<input name="name" required placeholder="예: MALM 서랍장 6칸"></label>
+      <label>제품번호<input name="no" placeholder="예: 104.035.75"></label>
+      <label>PAT (분)<input name="pat" type="number" min="0" inputmode="numeric" required></label>
+      <label>분류<input name="cat" placeholder="예: 서랍장"></label>
+      <label>메모<input name="memo" placeholder="예: 벽고정 필수"></label>
+      <button class="btn pri" type="submit">추가</button>
     </form>
   </details>
   <details><summary>데이터 파일로 옮기기</summary>
-    <p class="note">여기서 추가한 항목은 이 기기에만 저장돼요. 모임 전체에 보이게 하려면 아래 내용을 복사해서 <b>data/pat.json</b>에 붙여 넣고 다시 배포하세요.</p>
-    <button type="button" id="copyPat">pat.json 내용 복사</button>
-    <textarea id="outPat" readonly></textarea>
+    <p class="note">여기서 추가한 항목은 이 기기에만 저장돼요. 아래 내용을 data/pat.json에 붙여 넣고 커밋하면 모임 전체에 보여요.</p>
+    <p><button type="button" class="btn" id="copyPat">pat.json 내용 복사</button></p>
+    <textarea id="outPat" readonly aria-label="pat.json 내용"></textarea>
   </details>
 </section>
 
 <section id="v-sites" hidden>
   <h2>업무 사이트</h2>
   <p class="sub">이케아·화주사 업무에 쓰는 사이트 모음이에요.</p>
-  <div class="list" id="siteList"></div>
-  <details><summary>사이트 추가</summary>
-    <form id="siteForm" style="margin-top:10px">
-      <div class="row"><label>이름<input name="name" required placeholder="예: 최적라우팅"></label><label>주소<input name="url" type="url" required placeholder="https://"></label></div>
-      <div class="row"><label>용도<input name="memo" placeholder="예: 배송 일정 확인"></label></div>
-      <button class="pri" type="submit">추가</button>
+  <div class="card" id="siteList"></div>
+  <details><summary>+ 사이트 추가</summary>
+    <form class="card form" id="siteForm">
+      <label>이름<input name="name" required placeholder="예: 최적라우팅"></label>
+      <label>주소<input name="url" type="url" required placeholder="https://"></label>
+      <label>용도<input name="memo" placeholder="예: 배송 일정 확인"></label>
+      <button class="btn pri" type="submit">추가</button>
     </form>
   </details>
   <details><summary>데이터 파일로 옮기기</summary>
-    <p class="note">아래 내용을 <b>data/sites.json</b>에 붙여 넣고 다시 배포하면 모두에게 보여요.</p>
-    <button type="button" id="copySite">sites.json 내용 복사</button>
-    <textarea id="outSite" readonly></textarea>
+    <p class="note">아래 내용을 data/sites.json에 붙여 넣고 커밋하면 모두에게 보여요.</p>
+    <p><button type="button" class="btn" id="copySite">sites.json 내용 복사</button></p>
+    <textarea id="outSite" readonly aria-label="sites.json 내용"></textarea>
   </details>
 </section>
-</main>
+</div>
+
+<div class="bar" aria-live="polite"><div>
+  <div class="line" id="sumLine">배송 0 · 조립 0 · 부가 0</div>
+  <div class="tot"><span>예상 수수료</span><strong id="total">0원</strong></div>
+</div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -175,6 +175,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;border
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+const num=n=>Math.round(n).toLocaleString('ko-KR');
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))||null}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1600)};
 let F=null,patFile=[],siteFile=[];
@@ -184,32 +185,35 @@ const st=Object.assign({zone:'z7',crew:'one',kg:'',pat:'',q:{}},store.get('kk_ca
 const views=['calc','fees','pat','sites'];
 function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'calc';
   views.forEach(x=>{$('#v-'+x).hidden=x!==v});
+  document.body.classList.toggle('calc',v==='calc');
   document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'))}
 addEventListener('hashchange',route);route();
 
 function delFee(kg){const d=F.delivery;const z=d.zones.find(z=>z.id===st.zone);
   if(!(kg>0))return{fee:0,label:'무게 미입력'};
   const i=d.bands.findIndex(b=>kg<=b[1]);
-  if(i<0)return{fee:0,label:'600kg 초과 — 표 범위 밖'};
+  if(i<0)return{fee:0,label:'600kg 초과, 표 범위 밖'};
   return{fee:z[st.crew][i],label:`${z.name} ${st.crew==='one'?'1인':'2인'} · ${d.bands[i][0]}–${d.bands[i][1]}kg`}}
 function asmFee(p){const a=F.assembly;if(!(p>0))return{fee:0,label:'PAT 미입력'};
   const t=a.tiers.find(t=>p>=t.from&&p<=t.to);
-  if(t&&p<a.perPatFrom)return{fee:t.fee,label:`PAT ${p}분 · ${t.from}–${t.to}분 구간`};
-  const raw=p*a.perPat;return{fee:Math.max(a.minimum,raw),label:`PAT ${p}분 × ${a.perPat}원${raw<a.minimum?' → 최소 '+won(a.minimum):''}`}}
+  if(t&&p<a.perPatFrom)return{fee:t.fee,label:`${p}분 · ${t.from}–${t.to}분 구간`};
+  const raw=p*a.perPat;return{fee:Math.max(a.minimum,raw),label:`${p}분 × ${a.perPat}원${raw<a.minimum?', 최소금액 적용':''}`}}
 
 function calc(){const kg=parseFloat(st.kg),p=parseInt(st.pat,10);
-  const d=delFee(kg),a=asmFee(p);let rows=[['배송비',d.fee,d.label],['조립비',a.fee,a.label]];let sum=d.fee+a.fee;
-  F.addons.forEach(x=>{const n=st.q[x.id]||0;if(n>0){rows.push([x.name+' ×'+n,x.fee*n,'']);sum+=x.fee*n}});
+  const d=delFee(kg),a=asmFee(p);let rows=[['배송비',d.fee,d.label],['조립비',a.fee,a.label]];let add=0;
+  F.addons.forEach(x=>{const n=st.q[x.id]||0;if(n>0){rows.push([x.name+' ×'+n,x.fee*n,'']);add+=x.fee*n}});
+  const sum=d.fee+a.fee+add;
   $('#total').textContent=won(sum);
-  $('#brk').innerHTML=rows.map(r=>`<dt>${esc(r[0])}${r[2]?`<br><small style="color:var(--mute)">${esc(r[2])}</small>`:''}</dt><dd>${won(r[1])}</dd>`).join('');
-  $('#calcNote').textContent=p>F.cancel.minPat?`당일 취소·연기 시 보전액: 조립비의 30% = ${won(a.fee*F.cancel.rate)} (CS팀 사전 접수 건)`:'양중비는 층수·무게 조건이 맞을 때만 받아요. 서비스 비용 탭에서 기준을 확인하세요.';
+  $('#sumLine').textContent=`배송 ${num(d.fee)} · 조립 ${num(a.fee)} · 부가 ${num(add)}`;
+  $('#brk').innerHTML=rows.map(r=>`<div class="r"><span>${esc(r[0])}${r[2]?`<small>${esc(r[2])}</small>`:''}</span><span class="n">${num(r[1])}</span></div>`).join('');
+  $('#calcNote').textContent=p>F.cancel.minPat?`당일 취소·연기 시 보전액: 조립비의 30% = ${won(a.fee*F.cancel.rate)} (CS팀 사전 접수 건)`:'양중비는 층수·무게 조건이 맞을 때만 받아요. 기준은 서비스 비용 탭에 있어요.';
   store.set('kk_calc',st)}
 
 function buildCalc(){
-  $('#zone').innerHTML=F.delivery.zones.map(z=>`<option value="${esc(z.id)}">${esc(z.name)} (${esc(z.desc)})</option>`).join('');
+  $('#zone').innerHTML=F.delivery.zones.map(z=>`<option value="${esc(z.id)}">${esc(z.name)} ${esc(z.desc)}</option>`).join('');
   $('#zone').value=st.zone;$('#kg').value=st.kg;$('#patIn').value=st.pat;
   document.querySelectorAll('#crew button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.crew));
-  $('#adds').innerHTML=F.addons.filter(x=>x.fee>0).map(x=>`<div class="add"><span>${esc(x.name)}<small>${won(x.fee)} / ${esc(x.unit)}</small></span><button type="button" data-a="${esc(x.id)}" data-d="-1" aria-label="${esc(x.name)} 빼기">−</button><b id="q-${esc(x.id)}">${st.q[x.id]||0}</b><button type="button" data-a="${esc(x.id)}" data-d="1" aria-label="${esc(x.name)} 더하기">+</button></div>`).join('');
+  $('#adds').innerHTML=F.addons.filter(x=>x.fee>0).map(x=>`<div class="r"><span>${esc(x.name)}<small>${num(x.fee)}</small></span><span class="step"><button type="button" data-a="${esc(x.id)}" data-d="-1" aria-label="${esc(x.name)} 빼기">−</button><b id="q-${esc(x.id)}">${st.q[x.id]||0}</b><button type="button" class="plus" data-a="${esc(x.id)}" data-d="1" aria-label="${esc(x.name)} 더하기">+</button></span></div>`).join('');
   calc()}
 $('#zone').addEventListener('change',e=>{st.zone=e.target.value;calc()});
 $('#kg').addEventListener('input',e=>{st.kg=e.target.value;calc()});
@@ -221,10 +225,10 @@ $('#reset').addEventListener('click',()=>{st.kg='';st.pat='';st.q={};buildCalc()
 function buildFees(){
   $('#feeSrc').textContent=`${F.source} · ${F.note}`;
   const d=F.delivery;
-  $('#tDel').innerHTML=`<thead><tr><th>무게(kg)</th>${d.zones.map(z=>`<th class="n">${esc(z.name)} 1인</th><th class="n">${esc(z.name)} 2인</th>`).join('')}</tr></thead><tbody>${d.bands.map((b,i)=>`<tr><td>${b[0]}–${b[1]}</td>${d.zones.map(z=>`<td class="n">${z.one[i].toLocaleString()}</td><td class="n">${z.two[i].toLocaleString()}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  $('#tDel').innerHTML=`<thead><tr><th>kg</th>${d.zones.map(z=>`<th class="n">${esc(z.name)} 1인</th><th class="n">${esc(z.name)} 2인</th>`).join('')}</tr></thead><tbody>${d.bands.map((b,i)=>`<tr><td>${b[0]}–${b[1]}</td>${d.zones.map(z=>`<td class="n">${num(z.one[i])}</td><td class="n">${num(z.two[i])}</td>`).join('')}</tr>`).join('')}</tbody>`;
   const a=F.assembly;
   $('#tAsm').innerHTML=`<thead><tr><th>PAT 구간</th><th class="n">조립비</th></tr></thead><tbody>${a.tiers.map(t=>`<tr><td>${t.from}–${t.to}분</td><td class="n">${won(t.fee)}</td></tr>`).join('')}<tr><td>${a.perPatFrom}분 이상</td><td class="n">분당 ${won(a.perPat)}</td></tr></tbody>`;
-  $('#asmNote').textContent=`계약서에 조립 최소금액 ${won(a.minimum)}, 조립 최소 PAT ${a.minimumPat}분으로 적혀 있어요. 계산기는 38분 이상일 때 PAT×478원과 최소금액 중 큰 값을 써요. 38분 미만 구간에도 최소금액이 적용되는지는 회사에 확인하세요.`;
+  $('#asmNote').textContent=`계약서에는 조립 최소금액 ${won(a.minimum)}, 최소 PAT ${a.minimumPat}분으로 적혀 있어요. 계산기는 38분 이상일 때 PAT×478원과 최소금액 중 큰 값을 써요. 38분 미만에도 최소금액이 적용되는지는 회사에 확인하세요.`;
   $('#tAdd').innerHTML=`<thead><tr><th>항목</th><th class="n">지급가</th></tr></thead><tbody>${F.addons.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${won(x.fee)}</td></tr>`).join('')}<tr><td>PAT 1분당</td><td class="n">${won(a.perPat)}</td></tr></tbody>`;
   $('#tLift').innerHTML=`<thead><tr><th>층수</th><th>무게</th><th>지급</th><th>비고</th></tr></thead><tbody>${F.liftRules.map(r=>`<tr><td>${esc(r.floor)}</td><td>${esc(r.weight)}</td><td>${esc(r.pay)}</td><td>${esc(r.memo)}</td></tr>`).join('')}</tbody>`;
   $('#liftNotes').innerHTML=F.liftNotes.map(n=>`<li>${esc(n)}</li>`).join('');
@@ -233,8 +237,8 @@ function buildFees(){
 function pats(){return[...patFile.map(x=>({...x,src:'file'})),...patLocal.map((x,i)=>({...x,src:'local',i}))]}
 function renderPat(){const q=$('#q').value.trim().toLowerCase();
   const all=pats(),list=all.filter(x=>!q||[x.name,x.no,x.cat,x.memo].join(' ').toLowerCase().includes(q));
-  $('#patList').innerHTML=!all.length?`<div class="empty">아직 등록된 제품이 없어요.<br>아래 <b>제품 추가</b>로 첫 제품을 넣어 보세요.</div>`:!list.length?`<div class="empty">'${esc(q)}'에 맞는 제품이 없어요.</div>`:
-  list.map(x=>`<div class="item"><div class="t"><b>${esc(x.name)}${x.src==='local'?'<span class="tag">이 기기</span>':''}</b><small>${esc([x.no,x.cat,x.memo].filter(Boolean).join(' · '))}</small></div><span class="pat">${esc(x.pat)}분</span><button type="button" data-addpat="${esc(x.pat)}">계산기에 더하기</button>${x.src==='local'?`<button type="button" data-delpat="${x.i}" aria-label="삭제">삭제</button>`:''}</div>`).join('');
+  $('#patList').innerHTML=!all.length?`<div class="empty">아직 등록된 제품이 없어요. 아래 '제품 추가'로 넣어 보세요.</div>`:!list.length?`<div class="empty">'${esc(q)}'에 맞는 제품이 없어요.</div>`:
+  list.map(x=>`<div class="item"><div class="t"><b>${esc(x.name)}${x.src==='local'?'<span class="tag">이 기기</span>':''}</b><small>${esc([x.no,x.cat,x.memo].filter(Boolean).join(' · '))}</small></div><span class="pat">${esc(x.pat)}분</span><button type="button" class="btn" data-addpat="${esc(x.pat)}">계산기에 더하기</button>${x.src==='local'?`<button type="button" class="btn ghost" data-delpat="${x.i}">삭제</button>`:''}</div>`).join('');
   $('#outPat').value=JSON.stringify(pats().map(({src,i,...r})=>r),null,1)}
 $('#q').addEventListener('input',renderPat);
 $('#patList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -246,8 +250,8 @@ $('#patForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormD
 
 function sites(){return[...siteFile.map(x=>({...x,src:'file'})),...siteLocal.map((x,i)=>({...x,src:'local',i}))]}
 function renderSites(){const all=sites();
-  $('#siteList').innerHTML=!all.length?`<div class="empty">아직 등록된 사이트가 없어요.<br>아래 <b>사이트 추가</b>로 넣어 보세요.</div>`:
-  all.map(x=>{const ok=/^https?:\/\//i.test(x.url||'');return`<div class="item"><div class="t"><b>${esc(x.name)}${x.src==='local'?'<span class="tag">이 기기</span>':''}</b><small>${esc(x.memo||'')}${x.memo?' · ':''}${esc(x.url)}</small></div>${ok?`<a href="${esc(x.url)}" target="_blank" rel="noopener">열기</a>`:''}${x.src==='local'?`<button type="button" data-delsite="${x.i}">삭제</button>`:''}</div>`}).join('');
+  $('#siteList').innerHTML=!all.length?`<div class="empty">아직 등록된 사이트가 없어요. 아래 '사이트 추가'로 넣어 보세요.</div>`:
+  all.map(x=>{const ok=/^https?:\/\//i.test(x.url||'');return`<div class="item"><div class="t"><b>${esc(x.name)}${x.src==='local'?'<span class="tag">이 기기</span>':''}</b><small>${esc(x.memo||'')}${x.memo?' · ':''}${esc(x.url)}</small></div>${ok?`<a href="${esc(x.url)}" target="_blank" rel="noopener">열기</a>`:''}${x.src==='local'?`<button type="button" class="btn ghost" data-delsite="${x.i}">삭제</button>`:''}</div>`}).join('');
   $('#outSite').value=JSON.stringify(sites().map(({src,i,...r})=>r),null,1)}
 $('#siteList').addEventListener('click',e=>{const b=e.target.closest('button[data-delsite]');if(!b)return;siteLocal.splice(Number(b.dataset.delsite),1);store.set('kk_sites',siteLocal);renderSites();toast('삭제했어요')});
 $('#siteForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);
@@ -260,7 +264,7 @@ $('#copySite').addEventListener('click',()=>copy('#outSite'));
 const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);return r.json()});
 Promise.all([get('data/fees.json'),get('data/pat.json').catch(()=>[]),get('data/sites.json').catch(()=>[])]).then(([f,p,s])=>{
   F=f;patFile=Array.isArray(p)?p:[];siteFile=Array.isArray(s)?s:[];buildCalc();buildFees();renderPat();renderSites()
-}).catch(()=>{$('#v-calc').insertAdjacentHTML('afterbegin','<div class="empty">비용 데이터(data/fees.json)를 불러오지 못했어요.</div>')});
+}).catch(()=>{$('#v-calc').insertAdjacentHTML('afterbegin','<div class="card empty">비용 데이터(data/fees.json)를 불러오지 못했어요.</div>')});
 }
 </script>
 </body>
