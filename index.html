@@ -31,6 +31,7 @@ section[hidden]{display:none}
 .field{display:flex;flex-direction:column;gap:6px;padding:12px;font-size:12px;color:var(--mute)}
 .field select{border:0;background:transparent;color:var(--ink);font:17px "IBM Plex Sans KR",sans-serif;padding:0;height:34px;width:100%}
 .field select option{background:var(--card)}
+.field select:disabled{opacity:1;color:var(--ink);appearance:none;-webkit-appearance:none}
 .seg{display:flex;gap:6px}
 .seg button{flex:1;height:34px;border:0;border-radius:8px;background:var(--line);color:var(--ink);font:14px "IBM Plex Sans KR",sans-serif;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--acc);color:#121316;font-weight:700}
@@ -122,7 +123,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 
 <section id="v-calc">
   <div class="grid">
-    <label class="field card">지역<select id="zone"></select></label>
+    <label class="field card">지역 (고정)<select id="zone" disabled></select></label>
     <div class="field card">인원<div class="seg" id="crew"><button type="button" data-v="one" aria-pressed="true">1인</button><button type="button" data-v="two" aria-pressed="false">2인</button></div></div>
   </div>
   <label class="drop card" id="drop">
@@ -206,7 +207,7 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))||null}catch(e
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)};
 let F=null,patFile=[];
 let patLocal=store.get('kk_pat')||[];
-const st=Object.assign({zone:'z7',crew:'one',orders:[]},store.get('kk_day')||{});
+const st=Object.assign({crew:'one',orders:[]},store.get('kk_day')||{},{zone:'z7'});
 const save=()=>store.set('kk_day',st);
 let uid=Date.now();
 
@@ -313,7 +314,6 @@ function buildCalc(){
   $('#zone').value=st.zone;
   document.querySelectorAll('#crew button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.crew));
   renderOrders()}
-$('#zone').addEventListener('change',e=>{st.zone=e.target.value;renderOrders()});
 $('#crew').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.crew=b.dataset.v;document.querySelectorAll('#crew button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderOrders()});
 
 /* ---- 서비스 비용 ---- */
