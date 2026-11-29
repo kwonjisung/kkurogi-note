@@ -274,16 +274,16 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </section>
 
 <section id="v-pat" hidden>
-  <h2>PAT 검증</h2>
+  <h2>PAT 검증·등록</h2>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
-    <p class="sub" style="margin:0">상품정보 캡처를 올리면 총 PAT와 제품별 PAT가 맞는지 확인해요.</p>
-    <button type="button" class="btn" data-open="howModal" aria-haspopup="dialog">PAT 검증 방법</button>
+    <p class="sub" style="margin:0">상품정보 캡처를 올리면 총 PAT를 검증하고, 제품별 PAT를 바로 등록해요.</p>
+    <button type="button" class="btn" data-open="howModal" aria-haspopup="dialog">검증·등록 방법</button>
   </div>
   <label class="drop card" id="patDrop">
-    <b>상품정보 캡처로 PAT 검증</b>
+    <b>상품정보 캡처로 검증·등록</b>
     <span class="pick">사진 선택</span>
-    <span class="on-mouse">또는 끌어다 놓으면 바로 검증해요 · 총 PAT = 제품별 PAT × 수량 합계인지, 등록된 PAT와 같은지</span>
-    <span class="on-touch">갤러리에서 캡처를 고르면 바로 검증해요 · 총 PAT·제품별 PAT 확인</span>
+    <span class="on-mouse">또는 끌어다 놓으면 바로 검증하고 새 제품은 자동 등록해요</span>
+    <span class="on-touch">갤러리에서 캡처를 고르면 검증하고 새 제품은 자동 등록해요</span>
     <input id="patFile" type="file" accept="image/*" multiple>
   </label>
   <label class="alt">사진이 안 보이면 <u>파일에서 선택</u><input id="patFile2" type="file" multiple></label>
@@ -294,7 +294,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <p class="note" id="patSync" style="margin:0 0 10px"></p>
   <input class="search" id="q" type="search" placeholder="제품번호나 이름으로 검색 (예: 303.629.19, KALLAX)" aria-label="PAT 조회">
   <div class="card" id="patList"></div>
-  <details><summary>+ 직접 입력</summary>
+  <details><summary>+ 직접 입력으로 등록</summary>
     <form class="card form" id="patForm">
       <label>제품명<input name="name" required placeholder="예: MALM 서랍장 6칸"></label>
       <label>제품번호<input name="no" placeholder="예: 104.035.75"></label>
@@ -361,12 +361,12 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 <div class="modal" id="howModal" hidden role="dialog" aria-modal="true" aria-labelledby="howTitle">
   <div class="mbox how">
-    <h2 id="howTitle">PAT 검증 방법</h2>
+    <h2 id="howTitle">PAT 검증·등록 방법</h2>
     <ol class="steps">
       <li>배송앱에서 오더를 열고 <b>상품정보</b> 탭을 눌러요.</li>
       <li>아래 예시처럼 <b>제품번호 · 상품명 · PAT · 수량</b>이 보이게 화면을 캡처해요. 제품이 많으면 여러 장으로 나눠 찍어도 돼요.</li>
-      <li>제품 PAT 탭 위쪽 <b>상품정보 캡처로 PAT 검증</b>에 사진을 올려요. 컴퓨터에서는 끌어다 놓아도 돼요.</li>
-      <li>화면의 <b>총 PAT</b>와 <b>제품별 PAT × 수량 합계</b>가 맞는지, 등록된 PAT와 같은지 바로 보여줘요. 미등록이거나 PAT가 다른 제품은 체크해서 저장하면 돼요(바뀌는 PAT는 한 번 더 물어봐요).</li>
+      <li>제품 PAT 탭 위쪽 <b>상품정보 캡처로 검증·등록</b>에 사진을 올려요. 컴퓨터에서는 끌어다 놓아도 돼요.</li>
+      <li>올리는 즉시 <b>총 PAT 검증</b>(화면 총 PAT = 제품 PAT × 수량 합계)과 <b>등록</b>이 함께 돼요. 새 제품은 자동으로 등록되고, 이미 있는 제품인데 PAT가 다르면 바꿀지 물어봐요.</li><li>등록된 제품은 아래 <b>PAT 조회</b>에서 제품번호나 이름으로 찾고, 메모를 남길 수 있어요. 캡처가 없으면 <b>+ 직접 입력</b>으로도 등록할 수 있어요.</li>
     </ol>
     <figure class="sample"><img src="img/pat-sample.jpg" width="420" height="856" alt="배송앱 상품정보 화면 예시: 제품번호, 상품명, PAT, 수량이 표로 보이는 화면" loading="lazy">
       <figcaption>이미지를 누르면 크게 볼 수 있어요 · 캡처 예시 · PAT는 1개당 시간이에요 (예: 39분 × 1개 + 10분 × 5개 + 9분 × 11개 = 총 188분)</figcaption></figure>
@@ -645,13 +645,14 @@ $('#copyPat').addEventListener('click',async()=>{const t=$('#outPat');try{await 
 
 /* 상품정보 캡처 → PAT 검증 (총 PAT = Σ 제품 PAT × 수량, 등록된 PAT와 비교) → 필요하면 저장 */
 let review=[],capTotal=null,capQty=null;
+// 검증하면서 바로 등록: 미등록 제품은 자동 저장, PAT가 다른 제품은 물어보고 바꿈
 const stOf=(r,known)=>{const o=known.get(pkey(r));return !o?'new':Number(o.pat)===Number(r.pat)?'same':'diff'};
+const RES={same:['same','등록과 같음'],added:['new','새로 등록됨'],changed:['diff','PAT 변경됨'],kept:['diff','기존 PAT 유지'],fail:['diff','저장 안 됨']};
 function renderReview(){
   if(!review.length){$('#patReview').innerHTML='';return}
-  const known=new Map(pats().map(p=>[pkey(p),p]));
   const sum=review.reduce((t,r)=>t+(+r.pat||0)*(+r.qty||1),0),sumQ=review.reduce((t,r)=>t+(+r.qty||1),0);
   const okT=capTotal==null?null:capTotal===sum,okQ=capQty==null?null:capQty===sumQ;
-  const nNew=review.filter(r=>stOf(r,known)==='new').length,nDiff=review.filter(r=>stOf(r,known)==='diff').length;
+  const cnt=k=>review.filter(r=>r.res===k).length;
   const verdict=okT===false?`<span class="bad">✗ 총 PAT가 ${Math.abs(capTotal-sum)}분 ${capTotal>sum?'모자라요':'남아요'} — 제품 PAT나 수량을 확인하세요</span>`
     :okT===true?`<span class="ok">✓ 총 PAT 일치</span>`:`<span style="color:var(--mute)">화면에서 총 PAT를 못 읽었어요 (계산 합계만 표시)</span>`;
   $('#patReview').innerHTML=`<div class="card rv">
@@ -662,29 +663,28 @@ function renderReview(){
     <div><small>제품 수량 합계</small><b class="${okQ===false?'bad':okQ?'ok':''}">${sumQ}개</b></div>
     <div class="vbig">${verdict}</div>
   </div>
-  <div class="hd"><b>제품별 PAT <small style="color:var(--mute);font-weight:400">· 등록과 같음 ${review.length-nNew-nDiff} · 다름 ${nDiff} · 미등록 ${nNew}</small></b><span><button type="button" class="btn pri" id="rvSave">체크한 제품 저장</button> <button type="button" class="btn ghost" id="rvCancel">닫기</button></span></div>
-  ${review.map((r,i)=>{const o=known.get(pkey(r)),st=stOf(r,known),q=+r.qty||1;return`<div class="ri" data-i="${i}">
-    <input type="checkbox" data-f="on" ${r.on?'checked':''} aria-label="${esc(r.name)} 저장">
-    <div><div class="nm">${esc(r.name)}<span class="st ${st}">${st==='same'?'등록과 같음':st==='diff'?'등록과 다름':'미등록'}</span></div>
-      <small>${esc(r.no||'제품번호 없음')} · ${esc(r.pat)}분 × ${q}개 = <b style="color:var(--ink)">${(+r.pat||0)*q}분</b></small></div>
+  <div class="hd"><b>제품별 PAT <small style="color:var(--mute);font-weight:400">· 새로 등록 ${cnt('added')} · PAT 변경 ${cnt('changed')} · 같음 ${cnt('same')}${cnt('kept')?` · 기존 유지 ${cnt('kept')}`:''}</small></b><button type="button" class="btn ghost" id="rvCancel">닫기</button></div>
+  ${review.map((r,i)=>{const q=+r.qty||1,[cls,label]=RES[r.res]||['new','확인 중…'];return`<div class="ri" data-i="${i}" style="grid-template-columns:minmax(0,1fr) auto">
+    <div><div class="nm">${esc(r.name)}<span class="st ${cls}">${label}</span></div>
+      <small>${esc(r.no||'제품번호 없음')} · ${esc(r.cat||'')} · ${esc(r.pat)}분 × ${q}개 = <b style="color:var(--ink)">${(+r.pat||0)*q}분</b></small></div>
     <span class="pat">${esc(r.pat)}분</span>
-    ${st==='diff'?`<div class="w">등록된 PAT는 ${esc(o.pat)}분이에요. 체크하고 저장하면 바꿀지 한 번 더 물어봐요.</div>`:''}
-    ${r.unsure?`<div class="w">AI가 확실히 못 읽었어요. 값을 확인하세요.</div>`:''}
-    ${st!=='same'?`<div class="more"><select data-f="cat" aria-label="분류">${CATS.map(c=>`<option${c===r.cat?' selected':''}>${esc(c)}</option>`).join('')}</select>
-    <input class="memo" data-f="memo" value="${esc(r.memo||'')}" placeholder="메모 (선택)" aria-label="메모"></div>`:''}</div>`}).join('')}</div>`}
-$('#patReview').addEventListener('change',e=>{const row=e.target.closest('.ri');if(!row)return;const r=review[row.dataset.i];const f=e.target.dataset.f;
-  if(f==='on')r.on=e.target.checked;if(f==='cat')r.cat=e.target.value});
-$('#patReview').addEventListener('input',e=>{const row=e.target.closest('.ri');if(row&&e.target.dataset.f==='memo')review[row.dataset.i].memo=e.target.value});
-$('#patReview').addEventListener('click',e=>{
-  if(e.target.id==='rvCancel'){review=[];capTotal=capQty=null;renderReview();$('#patStatus').textContent=''}
-  if(e.target.id==='rvSave'){const sel=review.filter(r=>r.on);if(!sel.length){toast('저장할 제품을 체크해 주세요');return}
-    const btn=e.target;btn.disabled=true;btn.textContent='확인 중…';
-    confirmPatChanges(sel.map(r=>({no:r.no,name:r.name,pat:r.pat,cat:r.cat,memo:r.memo||''}))).then(list=>{
-      if(!list){btn.disabled=false;btn.textContent='체크한 제품 저장';return null}
-      btn.textContent='저장 중…';return save2(()=>PatStore.upsert(list),'저장했어요')}).then(ok=>{
-      if(ok===null)return;
-      if(ok){sel.forEach(r=>r.on=false);renderReview();$('#patStatus').textContent=`${sel.length}개 제품을 공용 저장소에 저장했어요.`}
-      else{btn.disabled=false;btn.textContent='체크한 제품 저장'}})}});
+    ${r.res==='kept'?`<div class="w" style="grid-column:1/-1">등록된 ${esc(r.oldPat)}분을 그대로 뒀어요. 캡처 값은 ${esc(r.pat)}분이에요.</div>`:''}
+    ${r.res==='changed'?`<div class="w" style="grid-column:1/-1">${esc(r.oldPat)}분 → ${esc(r.pat)}분으로 바꿨어요 (이전 값은 변경 기록에 남아요).</div>`:''}
+    ${r.unsure?`<div class="w" style="grid-column:1/-1">AI가 확실히 못 읽었어요. 값을 확인하세요.</div>`:''}</div>`}).join('')}</div>`}
+$('#patReview').addEventListener('click',e=>{if(e.target.id==='rvCancel'){review=[];capTotal=capQty=null;renderReview();$('#patStatus').textContent=''}});
+async function autoRegister(){
+  const s=$('#patStatus'),known=new Map(pats().map(p=>[pkey(p),p]));
+  const add=review.filter(r=>stOf(r,known)==='new'),diff=review.filter(r=>stOf(r,known)==='diff');
+  review.forEach(r=>{r.oldPat=known.get(pkey(r))?.pat;r.res=stOf(r,known)==='same'?'same':null});
+  const item=r=>({no:r.no,name:r.name,pat:r.pat,cat:r.cat,memo:''});
+  if(add.length){const ok=await save2(()=>PatStore.upsert(add.map(item)));add.forEach(r=>r.res=ok?'added':'fail')}
+  if(diff.length){const list=await confirmPatChanges(diff.map(item));
+    if(!list)diff.forEach(r=>r.res='kept');
+    else{const ok=await save2(()=>PatStore.upsert(list));list.forEach((it,k)=>{const r=diff[k];r.res=!ok?'fail':Number(it.pat)===Number(r.pat)?'changed':'kept'})}}
+  renderReview();renderPat();
+  const n=review.filter(r=>r.res==='added').length,c=review.filter(r=>r.res==='changed').length;
+  s.textContent=`검증 완료 · 새로 등록 ${n}개${c?` · PAT 변경 ${c}개`:''} — 아래 PAT 조회에서 바로 찾을 수 있어요.`;
+  if(n||c)toast('공용 저장소에 저장했어요')}
 async function readPat(files){const s=$('#patStatus'),drop=$('#patDrop'),pg=progress($('#patProg'));s.classList.remove('err');drop.classList.add('busy');pg.start();
   review=[];capTotal=capQty=null;const known=new Map(pats().map(p=>[pkey(p),p]));
   try{for(let k=0;k<files.length;k++){
@@ -692,9 +692,9 @@ async function readPat(files){const s=$('#patStatus'),drop=$('#patDrop'),pg=prog
       const show=d=>{const f=(k+d/parts.length)/files.length;s.textContent=`상품정보 읽는 중… ${Math.round(f*100)}% (${k+1}/${files.length}장)`;if(d)pg.set(f)};
       show(0);const res=await pool(parts,p=>ask(p,'products'),3,show);
       res.forEach(r=>{if(capTotal==null&&r.totalPat!=null)capTotal=r.totalPat;if(capQty==null&&r.totalQty!=null)capQty=r.totalQty});
-      res.flatMap(r=>r.items||[]).forEach(it=>{const n={...it,cat:CATS.includes(it.category)?it.category:'기타',memo:''};n.on=stOf(n,known)!=='same';const k2=pkey(n);if(!review.some(x=>pkey(x)===k2))review.push(n)})}
+      res.flatMap(r=>r.items||[]).forEach(it=>{const n={...it,cat:CATS.includes(it.category)?it.category:'기타',memo:''};const k2=pkey(n);if(!review.some(x=>pkey(x)===k2))review.push(n)})}
   }catch(err){s.classList.add('err');s.textContent=`캡처를 읽지 못했어요: ${err.message}`}
-  drop.classList.remove('busy');pg.end();if(!s.classList.contains('err'))s.textContent=review.length?'검증 결과를 확인하세요. 미등록·다른 PAT는 체크해서 저장할 수 있어요.':'제품을 찾지 못했어요.';renderReview()}
+  drop.classList.remove('busy');pg.end();if(!s.classList.contains('err'))if(review.length){s.textContent='검증하고 등록하는 중…';await autoRegister()}else{s.textContent='제품을 찾지 못했어요.';renderReview()}}
 $('#patFile').addEventListener('change',onPick(readPat));$('#patFile2').addEventListener('change',onPick(readPat));
 
 /* 끌어다 놓기 */
