@@ -166,6 +166,13 @@ ul.plain{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}ul.pl
 .item:last-child{border-bottom:0}
 .item .t{flex:1 1 180px}.item .t b{display:block;font-weight:600}.item .t small{color:var(--mute);overflow-wrap:anywhere}
 .pat{font-size:20px;font-weight:700;white-space:nowrap}
+.sec2{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
+.vsum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px;border-bottom:1px solid var(--line)}
+.vsum div{background:var(--bg);border-radius:10px;padding:10px 12px}.vsum small{display:block;color:var(--mute);font-size:12px}
+.vsum b{font-size:18px;white-space:nowrap}.vsum .ok{color:#6fd08c}.vsum .bad{color:#ff6b6b}
+.vbig{grid-column:1/-1;font-size:16px;font-weight:700;text-align:center;padding:8px!important}
+.st{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.st.same{background:#1f3a29;color:#6fd08c}.st.diff{background:#3a3220;color:var(--warn)}.st.new{background:#20303a;color:#7cc4ff}
 .rv{margin-top:10px}.rv .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .ri{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:start}
 .ri input[type=checkbox]{width:22px;height:22px;margin-top:2px;accent-color:var(--acc)}
@@ -186,6 +193,12 @@ ul.plain{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}ul.pl
 .how ol.steps{margin:6px 0 12px;padding-left:20px;font-size:15px}.how ol.steps li{margin:6px 0}
 .how h2{color:var(--ink)}.how{border-color:var(--line)}
 .sample{margin:0;text-align:center}.sample img{max-width:100%;height:auto;max-height:52vh;width:auto;border-radius:12px;border:1px solid var(--line)}
+.sample img{cursor:zoom-in}
+.zoom{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);overflow:auto;-webkit-overflow-scrolling:touch;cursor:zoom-out}
+.zoom[hidden]{display:none}
+.zoom img{display:block;width:min(100%,560px);height:auto;margin:0 auto;padding:56px 0 24px}
+.zoom button{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:22px;cursor:pointer}
+.zoom p{position:fixed;left:0;right:0;top:calc(18px + env(safe-area-inset-top));margin:0;text-align:center;color:#ccc;font-size:12px;pointer-events:none}
 .sample figcaption{font-size:12px;color:var(--mute);margin-top:6px}
 .chg{display:block;color:var(--warn);font-size:12px}
 .hist{display:block;color:var(--mute);font-size:12px}.ri .w{color:var(--warn);font-size:12px;grid-column:2/4}
@@ -252,25 +265,25 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </section>
 
 <section id="v-pat" hidden>
-  <h2>제품 PAT</h2>
+  <h2>PAT 검증</h2>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
-    <p class="sub" style="margin:0">제품별 1개당 조립시간(PAT)이에요.</p>
-    <button type="button" class="btn" data-open="howModal" aria-haspopup="dialog">PAT 업데이트 방법</button>
+    <p class="sub" style="margin:0">상품정보 캡처를 올리면 총 PAT와 제품별 PAT가 맞는지 확인해요.</p>
+    <button type="button" class="btn" data-open="howModal" aria-haspopup="dialog">PAT 검증 방법</button>
   </div>
   <label class="drop card" id="patDrop">
-    <b>상품정보 캡처로 추가</b>
+    <b>상품정보 캡처로 PAT 검증</b>
     <span class="pick">사진 선택</span>
-    <span class="on-mouse">또는 끌어다 놓으면 바로 읽어요 · 제품번호·상품명·PAT·분류를 채워요</span>
-    <span class="on-touch">갤러리에서 캡처를 고르면 바로 읽어요 · 제품번호·상품명·PAT·분류를 채워요</span>
+    <span class="on-mouse">또는 끌어다 놓으면 바로 검증해요 · 총 PAT = 제품별 PAT × 수량 합계인지, 등록된 PAT와 같은지</span>
+    <span class="on-touch">갤러리에서 캡처를 고르면 바로 검증해요 · 총 PAT·제품별 PAT 확인</span>
     <input id="patFile" type="file" accept="image/*" multiple>
   </label>
   <label class="alt">사진이 안 보이면 <u>파일에서 선택</u><input id="patFile2" type="file" multiple></label>
   <div class="prog" id="patProg" role="progressbar" aria-label="상품정보 읽기 진행률" aria-valuemin="0" aria-valuemax="100"><i></i></div>
   <div class="status" id="patStatus" role="status"></div>
   <div id="patReview"></div>
-  <h3>등록된 제품</h3>
-  <p class="note" id="patSync" style="margin:-4px 0 10px"></p>
-  <input class="search" id="q" type="search" placeholder="제품명, 제품번호, 분류 검색" aria-label="PAT 검색">
+  <h2 class="sec2">PAT 조회</h2>
+  <p class="note" id="patSync" style="margin:0 0 10px"></p>
+  <input class="search" id="q" type="search" placeholder="제품번호나 이름으로 검색 (예: 303.629.19, KALLAX)" aria-label="PAT 조회">
   <div class="card" id="patList"></div>
   <details><summary>+ 직접 입력</summary>
     <form class="card form" id="patForm">
@@ -333,24 +346,25 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
       <li><b>최적라우팅 캡처 올리기</b>에 사진을 올리면 오더별 매출이 나와요. 노란 테두리 건은 확인하고, 벽고정·양중 같은 부가서비스는 오더마다 직접 추가하세요.</li>
     </ol>
     <figure class="sample"><img src="img/route-sample.webp" width="440" height="1006" alt="최적라우팅 화면 예시: 이름 옆 조립시간(분), 배송·설치·서비스 태그, 펼친 카드의 중량에 주황 테두리가 표시되어 있고 고객 이름과 주소는 흐리게 처리됨" loading="lazy">
-      <figcaption>주황 테두리 = 수첩이 읽는 곳 · 고객 이름과 주소는 흐리게 처리한 예시예요</figcaption></figure>
+      <figcaption>이미지를 누르면 크게 볼 수 있어요 · 주황 테두리 = 수첩이 읽는 곳 · 고객 이름과 주소는 흐리게 처리한 예시예요</figcaption></figure>
     <div class="mact"><button type="button" class="btn pri" data-close>확인</button></div>
   </div>
 </div>
 <div class="modal" id="howModal" hidden role="dialog" aria-modal="true" aria-labelledby="howTitle">
   <div class="mbox how">
-    <h2 id="howTitle">PAT 업데이트 방법</h2>
+    <h2 id="howTitle">PAT 검증 방법</h2>
     <ol class="steps">
       <li>배송앱에서 오더를 열고 <b>상품정보</b> 탭을 눌러요.</li>
       <li>아래 예시처럼 <b>제품번호 · 상품명 · PAT · 수량</b>이 보이게 화면을 캡처해요. 제품이 많으면 여러 장으로 나눠 찍어도 돼요.</li>
-      <li>꾸러기 수첩 <b>제품 PAT</b> 탭의 <b>상품정보 캡처로 추가</b>에 사진을 올려요. 컴퓨터에서는 끌어다 놓아도 돼요.</li>
-      <li>읽어 온 내용을 확인하고 분류·메모를 고친 뒤 <b>선택 항목 저장</b>을 눌러요. PAT가 바뀐 제품은 변경할지 한 번 더 물어봐요.</li>
+      <li>제품 PAT 탭 위쪽 <b>상품정보 캡처로 PAT 검증</b>에 사진을 올려요. 컴퓨터에서는 끌어다 놓아도 돼요.</li>
+      <li>화면의 <b>총 PAT</b>와 <b>제품별 PAT × 수량 합계</b>가 맞는지, 등록된 PAT와 같은지 바로 보여줘요. 미등록이거나 PAT가 다른 제품은 체크해서 저장하면 돼요(바뀌는 PAT는 한 번 더 물어봐요).</li>
     </ol>
     <figure class="sample"><img src="img/pat-sample.jpg" width="420" height="856" alt="배송앱 상품정보 화면 예시: 제품번호, 상품명, PAT, 수량이 표로 보이는 화면" loading="lazy">
-      <figcaption>캡처 예시 · PAT는 1개당 시간이에요 (예: 39분 × 1개 + 10분 × 5개 + 9분 × 11개 = 총 188분)</figcaption></figure>
+      <figcaption>이미지를 누르면 크게 볼 수 있어요 · 캡처 예시 · PAT는 1개당 시간이에요 (예: 39분 × 1개 + 10분 × 5개 + 9분 × 11개 = 총 188분)</figcaption></figure>
     <div class="mact"><button type="button" class="btn pri" data-close>확인</button></div>
   </div>
 </div>
+<div class="zoom" id="zoom" hidden role="dialog" aria-modal="true" aria-label="참고 이미지 크게 보기"><p>아무 곳이나 누르면 닫혀요 · 위아래로 밀어서 보기</p><button type="button" aria-label="닫기">×</button><img alt=""></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="js/pat-store.js"></script>
@@ -393,6 +407,11 @@ document.addEventListener('click',e=>{const img=e.target.closest('.pk img');if(!
   pkTimer.set(pk,setTimeout(()=>{b.classList.remove('on');pk.classList.remove('duck');pk.classList.add('up')},1300))});
 addEventListener('hashchange',()=>{route();peekShow()});route();peekShow();
 addEventListener('kk:intro-end',peekShow);
+// 방법 팝업의 참고 이미지: 누르면 전체 화면으로 크게 (아무 곳이나 누르거나 Esc로 닫기)
+{const z=$('#zoom'),zi=z.querySelector('img');
+ document.addEventListener('click',e=>{const im=e.target.closest('.sample img');if(!im)return;zi.src=im.currentSrc||im.src;zi.alt=im.alt;z.hidden=false;z.scrollTop=0;z.querySelector('button').focus()});
+ z.addEventListener('click',()=>{z.hidden=true});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!z.hidden){e.stopImmediatePropagation();z.hidden=true}},true);}
 $('#replayIntro').addEventListener('click',()=>{location.href=location.pathname+'?intro=1'+location.hash});
 
 
@@ -614,42 +633,58 @@ $('#patForm').addEventListener('submit',async e=>{e.preventDefault();const f=new
   if(await save2(()=>PatStore.upsert(list),'저장했어요'))e.target.reset()});
 $('#copyPat').addEventListener('click',async()=>{const t=$('#outPat');try{await navigator.clipboard.writeText(t.value);toast('복사했어요')}catch(e){t.focus();t.select();toast('선택됐어요. 길게 눌러 복사하세요')}});
 
-/* 상품정보 캡처 → 검토 → 저장 */
-let review=[];
+/* 상품정보 캡처 → PAT 검증 (총 PAT = Σ 제품 PAT × 수량, 등록된 PAT와 비교) → 필요하면 저장 */
+let review=[],capTotal=null,capQty=null;
+const stOf=(r,known)=>{const o=known.get(pkey(r));return !o?'new':Number(o.pat)===Number(r.pat)?'same':'diff'};
 function renderReview(){
   if(!review.length){$('#patReview').innerHTML='';return}
   const known=new Map(pats().map(p=>[pkey(p),p]));
-  const nNew=review.filter(r=>!known.get(pkey(r))).length,nChg=review.filter(r=>{const o=known.get(pkey(r));return o&&Number(o.pat)!==Number(r.pat)}).length;
-  $('#patReview').innerHTML=`<div class="card rv"><div class="hd"><b>읽어 온 제품 ${review.length}개 <small style="color:var(--mute);font-weight:400">· 새 제품 ${nNew} · PAT 변경 ${nChg}</small></b><span><button type="button" class="btn pri" id="rvSave">선택 항목 저장</button> <button type="button" class="btn ghost" id="rvCancel">취소</button></span></div>
-  ${review.map((r,i)=>{const old=known.get(pkey(r));return`<div class="ri" data-i="${i}">
+  const sum=review.reduce((t,r)=>t+(+r.pat||0)*(+r.qty||1),0),sumQ=review.reduce((t,r)=>t+(+r.qty||1),0);
+  const okT=capTotal==null?null:capTotal===sum,okQ=capQty==null?null:capQty===sumQ;
+  const nNew=review.filter(r=>stOf(r,known)==='new').length,nDiff=review.filter(r=>stOf(r,known)==='diff').length;
+  const verdict=okT===false?`<span class="bad">✗ 총 PAT가 ${Math.abs(capTotal-sum)}분 ${capTotal>sum?'모자라요':'남아요'} — 제품 PAT나 수량을 확인하세요</span>`
+    :okT===true?`<span class="ok">✓ 총 PAT 일치</span>`:`<span style="color:var(--mute)">화면에서 총 PAT를 못 읽었어요 (계산 합계만 표시)</span>`;
+  $('#patReview').innerHTML=`<div class="card rv">
+  <div class="vsum">
+    <div><small>화면 총 PAT</small><b>${capTotal==null?'—':esc(capTotal)+'분'}</b></div>
+    <div><small>계산 합계 (PAT × 수량)</small><b class="${okT===false?'bad':okT?'ok':''}">${sum}분</b></div>
+    <div><small>화면 총 수량</small><b>${capQty==null?'—':esc(capQty)+'개'}</b></div>
+    <div><small>제품 수량 합계</small><b class="${okQ===false?'bad':okQ?'ok':''}">${sumQ}개</b></div>
+    <div class="vbig">${verdict}</div>
+  </div>
+  <div class="hd"><b>제품별 PAT <small style="color:var(--mute);font-weight:400">· 등록과 같음 ${review.length-nNew-nDiff} · 다름 ${nDiff} · 미등록 ${nNew}</small></b><span><button type="button" class="btn pri" id="rvSave">체크한 제품 저장</button> <button type="button" class="btn ghost" id="rvCancel">닫기</button></span></div>
+  ${review.map((r,i)=>{const o=known.get(pkey(r)),st=stOf(r,known),q=+r.qty||1;return`<div class="ri" data-i="${i}">
     <input type="checkbox" data-f="on" ${r.on?'checked':''} aria-label="${esc(r.name)} 저장">
-    <div><div class="nm">${esc(r.name)}</div><small>${esc(r.no||'제품번호 없음')}${r.qty?` · 수량 ${esc(r.qty)}개`:''}</small></div>
+    <div><div class="nm">${esc(r.name)}<span class="st ${st}">${st==='same'?'등록과 같음':st==='diff'?'등록과 다름':'미등록'}</span></div>
+      <small>${esc(r.no||'제품번호 없음')} · ${esc(r.pat)}분 × ${q}개 = <b style="color:var(--ink)">${(+r.pat||0)*q}분</b></small></div>
     <span class="pat">${esc(r.pat)}분</span>
-    ${old?(Number(old.pat)!==Number(r.pat)?`<div class="w">PAT 변경 감지: 등록된 값 ${esc(old.pat)}분 → 캡처 ${esc(r.pat)}분. 저장할 때 변경할지 물어볼게요.</div>`:`<div class="w" style="color:var(--mute)">이미 등록된 제품이에요 (PAT 같음). 저장해도 PAT는 그대로고 메모는 유지돼요.</div>`):''}
+    ${st==='diff'?`<div class="w">등록된 PAT는 ${esc(o.pat)}분이에요. 체크하고 저장하면 바꿀지 한 번 더 물어봐요.</div>`:''}
     ${r.unsure?`<div class="w">AI가 확실히 못 읽었어요. 값을 확인하세요.</div>`:''}
-    <div class="more"><select data-f="cat" aria-label="분류">${CATS.map(c=>`<option${c===r.cat?' selected':''}>${esc(c)}</option>`).join('')}</select>
-    <input class="memo" data-f="memo" value="${esc(r.memo||'')}" placeholder="메모 (선택)" aria-label="메모"></div></div>`}).join('')}</div>`}
+    ${st!=='same'?`<div class="more"><select data-f="cat" aria-label="분류">${CATS.map(c=>`<option${c===r.cat?' selected':''}>${esc(c)}</option>`).join('')}</select>
+    <input class="memo" data-f="memo" value="${esc(r.memo||'')}" placeholder="메모 (선택)" aria-label="메모"></div>`:''}</div>`}).join('')}</div>`}
 $('#patReview').addEventListener('change',e=>{const row=e.target.closest('.ri');if(!row)return;const r=review[row.dataset.i];const f=e.target.dataset.f;
   if(f==='on')r.on=e.target.checked;if(f==='cat')r.cat=e.target.value});
 $('#patReview').addEventListener('input',e=>{const row=e.target.closest('.ri');if(row&&e.target.dataset.f==='memo')review[row.dataset.i].memo=e.target.value});
 $('#patReview').addEventListener('click',e=>{
-  if(e.target.id==='rvCancel'){review=[];renderReview();$('#patStatus').textContent=''}
-  if(e.target.id==='rvSave'){const sel=review.filter(r=>r.on);if(!sel.length){toast('저장할 제품을 골라 주세요');return}
+  if(e.target.id==='rvCancel'){review=[];capTotal=capQty=null;renderReview();$('#patStatus').textContent=''}
+  if(e.target.id==='rvSave'){const sel=review.filter(r=>r.on);if(!sel.length){toast('저장할 제품을 체크해 주세요');return}
     const btn=e.target;btn.disabled=true;btn.textContent='확인 중…';
     confirmPatChanges(sel.map(r=>({no:r.no,name:r.name,pat:r.pat,cat:r.cat,memo:r.memo||''}))).then(list=>{
-      if(!list){btn.disabled=false;btn.textContent='선택 항목 저장';return null}
+      if(!list){btn.disabled=false;btn.textContent='체크한 제품 저장';return null}
       btn.textContent='저장 중…';return save2(()=>PatStore.upsert(list),'저장했어요')}).then(ok=>{
-      if(ok===null)return;const e={target:btn};
-      if(ok){review=[];renderReview();$('#patStatus').textContent=`${sel.length}개 제품을 공용 저장소에 저장했어요.`}
-      else{e.target.disabled=false;e.target.textContent='선택 항목 저장'}})}});
+      if(ok===null)return;
+      if(ok){sel.forEach(r=>r.on=false);renderReview();$('#patStatus').textContent=`${sel.length}개 제품을 공용 저장소에 저장했어요.`}
+      else{btn.disabled=false;btn.textContent='체크한 제품 저장'}})}});
 async function readPat(files){const s=$('#patStatus'),drop=$('#patDrop'),pg=progress($('#patProg'));s.classList.remove('err');drop.classList.add('busy');pg.start();
+  review=[];capTotal=capQty=null;const known=new Map(pats().map(p=>[pkey(p),p]));
   try{for(let k=0;k<files.length;k++){
       const parts=await slices(files[k]);
       const show=d=>{const f=(k+d/parts.length)/files.length;s.textContent=`상품정보 읽는 중… ${Math.round(f*100)}% (${k+1}/${files.length}장)`;if(d)pg.set(f)};
       show(0);const res=await pool(parts,p=>ask(p,'products'),3,show);
-      res.flatMap(r=>r.items||[]).forEach(it=>{const n={...it,cat:CATS.includes(it.category)?it.category:'기타',memo:'',on:true};const k2=pkey(n);if(!review.some(x=>pkey(x)===k2))review.push(n)})}
+      res.forEach(r=>{if(capTotal==null&&r.totalPat!=null)capTotal=r.totalPat;if(capQty==null&&r.totalQty!=null)capQty=r.totalQty});
+      res.flatMap(r=>r.items||[]).forEach(it=>{const n={...it,cat:CATS.includes(it.category)?it.category:'기타',memo:''};n.on=stOf(n,known)!=='same';const k2=pkey(n);if(!review.some(x=>pkey(x)===k2))review.push(n)})}
   }catch(err){s.classList.add('err');s.textContent=`캡처를 읽지 못했어요: ${err.message}`}
-  drop.classList.remove('busy');pg.end();if(!s.classList.contains('err'))s.textContent=review.length?'읽은 내용을 확인하고 저장하세요.':'제품을 찾지 못했어요.';renderReview()}
+  drop.classList.remove('busy');pg.end();if(!s.classList.contains('err'))s.textContent=review.length?'검증 결과를 확인하세요. 미등록·다른 PAT는 체크해서 저장할 수 있어요.':'제품을 찾지 못했어요.';renderReview()}
 $('#patFile').addEventListener('change',onPick(readPat));$('#patFile2').addEventListener('change',onPick(readPat));
 
 /* 끌어다 놓기 */

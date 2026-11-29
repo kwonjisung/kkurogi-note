@@ -15,8 +15,9 @@ const PRODUCTS = `이 이미지는 이케아 배송 앱의 '상품정보' 화면
 각 상품 행: 제품번호(예: 303.629.19), 상품명(영문+한글, 줄바꿈이 있으면 이어 붙임), PAT(1개당 조립 분), 수량.
 - 주문번호만 있는 행(예: 235466091)은 상품이 아니므로 빼라.
 - category: 상품명을 보고 다음 중 하나로 분류하라: 선반·수납장, 서랍장, 옷장, 침대, 매트리스, 책상, 의자, 소파, 식탁·테이블, TV장, 신발장, 주방·수납, 수납 인서트, 거울, 조명, 기타.
+- totalQty: 화면 위 '총 상품갯수' 숫자, totalPat: 그 옆 'N 분'의 숫자. 안 보이면 null.
 - 보이는 값만. 읽기 애매하면 unsure를 true로.
-형식: {"items":[{"no":"303.629.19","name":"KALLAX 칼락스 선반유닛 182×182 화이트스테인 참나무무늬","pat":39,"qty":1,"category":"선반·수납장","unsure":false}]}`;
+형식: {"totalQty":17,"totalPat":188,"items":[{"no":"303.629.19","name":"KALLAX 칼락스 선반유닛 182×182 화이트스테인 참나무무늬","pat":39,"qty":1,"category":"선반·수납장","unsure":false}]}`;
 
 export default async (req) => {
   if (req.method !== "POST") return Response.json({ error: "POST only" }, { status: 405 });
@@ -69,7 +70,8 @@ export default async (req) => {
       category: String(o.category || "기타").slice(0, 12),
       unsure: !!o.unsure
     })).filter(o => o.name || o.no);
-    return Response.json({ items });
+    const num = v => (v == null || v === '' || isNaN(+v)) ? null : Math.max(0, Math.round(+v));
+    return Response.json({ items, totalPat: num(out.totalPat), totalQty: num(out.totalQty) });
   }
   const orders = (Array.isArray(out.orders) ? out.orders : []).map(o => ({
     seq: Number(o.seq) || null,
