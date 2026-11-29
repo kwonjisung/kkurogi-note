@@ -105,6 +105,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left}
 tr:last-child td{border-bottom:0}
 th{font-weight:600;color:var(--mute);font-size:13px}
+td.kg{white-space:nowrap}
+@media(max-width:600px){th,td{padding:9px 10px}}
 .scroll{overflow-x:auto}
 ul.plain{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}ul.plain li{margin:3px 0}
 .search{width:100%;height:46px;border:0;border-radius:12px;background:var(--card);color:var(--ink);padding:0 14px;font-size:16px;margin-bottom:12px}
@@ -223,8 +225,9 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 <section id="v-fees" hidden>
   <h2>서비스 비용</h2>
   <p class="sub" id="feeSrc"></p>
-  <h3>배송비 (무게별, 원)</h3>
-  <div class="card scroll"><table id="tDel"></table></div>
+  <h3>배송비 (무게별, 원) · Zone7 수도권 일반지역</h3>
+  <div class="card"><table id="tDel"></table></div>
+  <details><summary>다른 지역 단가 보기 (Zone8·9)</summary><div class="card"><table id="tDel2"></table></div></details>
   <h3>조립비 (PAT 기준)</h3>
   <div class="card"><table class="stack" id="tAsm"></table></div>
   <p class="note" id="asmNote"></p>
@@ -436,7 +439,10 @@ function labelStack(){for(const c of document.querySelectorAll('.stack td:not([d
 function buildFees(){
   $('#feeSrc').textContent=`${F.source} · ${F.note}`;
   const d=F.delivery;
-  $('#tDel').innerHTML=`<thead><tr><th>kg</th>${d.zones.map(z=>`<th class="n">${esc(z.name)} 1인</th><th class="n">${esc(z.name)} 2인</th>`).join('')}</tr></thead><tbody>${d.bands.map((b,i)=>`<tr><td>${b[0]}–${b[1]}</td>${d.zones.map(z=>`<td class="n">${num(z.one[i])}</td><td class="n">${num(z.two[i])}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  const z7=d.zones.find(z=>z.id===st.zone)||d.zones[0];
+  const dt=(z,cap)=>`<thead><tr><th>무게</th><th class="n">${esc(cap||z.name)} 1인</th><th class="n">2인</th></tr></thead><tbody>${d.bands.map((b,i)=>`<tr><td class="kg">${b[0]}–${b[1]}kg</td><td class="n">${num(z.one[i])}</td><td class="n">${num(z.two[i])}</td></tr>`).join('')}</tbody>`;
+  $('#tDel').innerHTML=dt(z7);
+  $('#tDel2').innerHTML=d.zones.filter(z=>z!==z7).map(z=>dt(z,`${z.name} (${z.desc})`)).join('');
   const a=F.assembly;
   $('#tAsm').innerHTML=`<thead><tr><th>PAT 구간</th><th class="n">조립비</th></tr></thead><tbody>${a.tiers.map(t=>`<tr><td>${t.from}–${t.to}분</td><td class="n">${won(t.fee)}</td></tr>`).join('')}<tr><td>${a.perPatFrom}분 이상</td><td class="n">분당 ${won(a.perPat)}</td></tr></tbody>`;
   $('#asmNote').textContent=`계약서에는 조립 최소금액 ${won(a.minimum)}, 최소 PAT ${a.minimumPat}분으로 적혀 있어요. 매출계산은 38분 이상일 때 PAT×478원과 최소금액 중 큰 값을 써요. 38분 미만에도 최소금액이 적용되는지는 회사에 확인하세요.`;
