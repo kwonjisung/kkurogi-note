@@ -48,7 +48,11 @@
     const j = await r.json().catch(() => ({}));
     if (r.status === 401) { token = null; throw Object.assign(new Error("구글 로그인이 만료됐어요. 다시 눌러 주세요"), { code: 401 }); }
     if (r.status === 404) throw Object.assign(new Error("연결된 시트를 찾을 수 없어요 (지웠거나 휴지통에 있음)"), { code: 404 });
-    if (!r.ok) throw new Error((j.error && j.error.message) || `시트 오류 (${r.status})`);
+    if (!r.ok) {
+      const m = (j.error && j.error.message) || "";
+      if (/has not been used|is disabled|SERVICE_DISABLED/i.test(m)) throw new Error("관리자 설정이 아직 덜 됐어요: Google Cloud에서 'Google Sheets API'를 사용 설정해야 해요. 켠 뒤 몇 분 지나서 다시 눌러 주세요");
+      throw new Error(m || `시트 오류 (${r.status})`);
+    }
     return j;
   }
   const q = n => `'${n.replace(/'/g, "''")}'`;
