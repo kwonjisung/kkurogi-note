@@ -5,17 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#121316">
 <title>꾸러기 수첩</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 심플 다크 — 차 안, 밤 현장에서도 눈이 편한 업무 수첩
    IDEA: 계기판처럼 어두운 화면에 꼭 필요한 숫자만 밝게
    PICTURE: 캡처 올리기 → 오더 카드 목록 → 하단 고정 합계 바
-   COLOUR and TYPE: #121316 바탕, #1c1e23 카드, 주황 #ff8a3d 포인트, 확인 필요는 노랑 / IBM Plex Sans KR
+   COLOUR and TYPE: #121316 바탕, #1c1e23 카드, 주황 #ff8a3d 포인트, 확인 필요는 노랑 / 기기 기본 한글 글꼴(웹폰트 없음 — 모바일 속도)
    LAYOUT: 제목 → 텍스트 탭 → 카드들, 합계는 화면 아래 고정 */
 :root{color-scheme:dark;--bg:#121316;--card:#1c1e23;--line:#2a2d33;--ink:#f1f2f4;--mute:#9aa0a8;--acc:#ff8a3d;--warn:#ffd23f}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;overflow-x:clip}
 .wrap{max-width:720px;margin:auto;padding:26px 20px 40px}
 body.calc .wrap{padding-bottom:150px}
 h1{font-size:22px;font-weight:700;margin:0 0 14px}
@@ -25,23 +23,22 @@ h3{font-size:15px;font-weight:600;color:var(--mute);margin:24px 0 8px}
 body[data-tab=pat]{--tc:var(--t-pat)}body[data-tab=fees]{--tc:var(--t-fees)}
 .tabs{display:flex;gap:6px;margin:0;padding:0}
 .tabs a{flex:1 1 0;display:flex;align-items:center;justify-content:center;min-height:48px;padding:10px 8px;border-radius:14px 14px 0 0;
-  color:var(--mute);text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap;filter:brightness(.72);transition:filter .15s}
+  color:var(--mute);text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap;opacity:.6}
 .tabs a[href="#calc"]{background:var(--t-calc)}.tabs a[href="#pat"]{background:var(--t-pat)}.tabs a[href="#fees"]{background:var(--t-fees)}
-.tabs a:hover{filter:brightness(.9)}
-.tabs a[aria-current=page]{filter:none;color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--acc)}
+.tabs a:hover{opacity:.8}
+.tabs a[aria-current=page]{opacity:1;color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--acc)}
 .panel{background:var(--tc);border-radius:0 0 14px 14px;padding:20px 16px 24px;margin-bottom:12px}
 @media(min-width:600px){.panel{padding:24px 22px 28px}}
-@media(prefers-reduced-motion:reduce){.tabs a{transition:none}}
 section[hidden]{display:none}
 .sub{color:var(--mute);margin:0 0 16px;font-size:14px}
 .card{background:var(--card);border-radius:12px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
 .field{display:flex;flex-direction:column;gap:6px;padding:12px;font-size:12px;color:var(--mute)}
-.field select{border:0;background:transparent;color:var(--ink);font:17px "IBM Plex Sans KR",sans-serif;padding:0;height:34px;width:100%}
+.field select{border:0;background:transparent;color:var(--ink);font:inherit;font-size:17px;padding:0;height:34px;width:100%}
 .field select option{background:var(--card)}
 .field select:disabled{opacity:1;color:var(--ink);appearance:none;-webkit-appearance:none}
 .seg{display:flex;gap:6px}
-.seg button{flex:1;height:34px;border:0;border-radius:8px;background:var(--line);color:var(--ink);font:14px "IBM Plex Sans KR",sans-serif;cursor:pointer}
+.seg button{flex:1;height:34px;border:0;border-radius:8px;background:var(--line);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--acc);color:#121316;font-weight:700}
 .drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:120px;border:2px dashed var(--line);border-radius:12px;color:var(--mute);font-size:14px;cursor:pointer;text-align:center;padding:16px}
 .drop b{color:var(--acc);font-size:17px}
@@ -152,7 +149,6 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack tr:last-child{border-bottom:0}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(12px + 6.5em);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute)}.stack td:empty{display:none}.addr,.lines,.warn,.edit{margin-left:0}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body class="calc" data-tab="calc">
 <div class="wrap">
@@ -371,12 +367,22 @@ $('#clear').addEventListener('click',e=>{const b=e.currentTarget;if(Date.now()-c
 /* ---- 캡처 읽기 ---- */
 // 긴 캡처는 겹치게 잘라(조각당 높이 SLICE, 겹침 OVER) 동시에 보내서 응답 시간을 줄인다.
 const SLICE=2200,OVER=380,W=900;
-function slices(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
-  img.onload=()=>{const sc=Math.min(1,W/img.width),w=Math.round(img.width*sc),H=Math.round(img.height*sc),out=[];
-    for(let y=0;y<H;y+=SLICE-OVER){const h=Math.min(SLICE,H-y);const c=document.createElement('canvas');c.width=w;c.height=h;
-      c.getContext('2d').drawImage(img,0,y/sc,img.width,h/sc,0,0,w,h);out.push(c.toDataURL('image/jpeg',0.85).split(',')[1]);if(y+h>=H)break}
-    URL.revokeObjectURL(u);res(out)};
-  img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error(/heic|heif/i.test(file.type+file.name)?'HEIC 사진은 이 브라우저에서 열 수 없어요. 캡처(PNG/JPG)로 올려 주세요':'이미지를 열 수 없어요'))};img.src=u})}
+const nextFrame=()=>new Promise(r=>requestAnimationFrame?requestAnimationFrame(()=>r()):setTimeout(r,0));
+const blobB64=blob=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=()=>rej(new Error('이미지를 변환하지 못했어요'));fr.readAsDataURL(blob)});
+const toJpeg=c=>c.toBlob?new Promise(r=>c.toBlob(b=>r(b),'image/jpeg',0.85)).then(b=>b?blobB64(b):c.toDataURL('image/jpeg',0.85).split(',')[1]):Promise.resolve(c.toDataURL('image/jpeg',0.85).split(',')[1]);
+function decode(file){
+  const fail=()=>new Error(/heic|heif/i.test(file.type+file.name)?'HEIC 사진은 이 브라우저에서 열 수 없어요. 캡처(PNG/JPG)로 올려 주세요':'이미지를 열 수 없어요');
+  if(window.createImageBitmap)return createImageBitmap(file).catch(()=>{throw fail()});
+  return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
+    img.onload=()=>{URL.revokeObjectURL(u);res(img)};img.onerror=()=>{URL.revokeObjectURL(u);rej(fail())};img.src=u})}
+async function slices(file){
+  const img=await decode(file);const iw=img.width,ih=img.height;
+  const sc=Math.min(1,W/iw),w=Math.round(iw*sc),H=Math.round(ih*sc),out=[];
+  const c=document.createElement('canvas');c.width=w;const g=c.getContext('2d');
+  for(let y=0;y<H;y+=SLICE-OVER){const h=Math.min(SLICE,H-y);c.height=h;
+    g.drawImage(img,0,y/sc,iw,h/sc,0,0,w,h);out.push(await toJpeg(c));await nextFrame();if(y+h>=H)break}
+  if(img.close)img.close();c.width=c.height=0;
+  return out}
 async function ask(image,mode){
   const r=await fetch('/api/read-capture',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image,mime:'image/jpeg',mode})});
   const j=await r.json().catch(()=>({}));
@@ -425,6 +431,8 @@ function buildCalc(){
 $('#crew').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.crew=b.dataset.v;document.querySelectorAll('#crew button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderOrders()});
 
 /* ---- 서비스 비용 ---- */
+// 좁은 화면에서 표를 세로로 쌓을 때 쓰는 칸 이름 — 표를 그린 직후 한 번만 단다
+function labelStack(){for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}
 function buildFees(){
   $('#feeSrc').textContent=`${F.source} · ${F.note}`;
   const d=F.delivery;
@@ -436,6 +444,7 @@ function buildFees(){
   $('#svcNote').innerHTML=(F.tripRule?`<li>${esc(F.tripRule)}</li>`:'')+`<li>${esc(F.serviceCheck.note)}</li>`+F.serviceCheck.options.map(x=>`<li>${esc(x.name)}: ${won(x.fee)}${x.default?' (기본)':''}</li>`).join('');
   $('#tLift').innerHTML=`<thead><tr><th>층수</th><th>무게</th><th>지급</th><th>비고</th></tr></thead><tbody>${F.liftRules.map(r=>`<tr><td>${esc(r.floor)}</td><td>${esc(r.weight)}</td><td>${esc(r.pay)}</td><td>${esc(r.memo)}</td></tr>`).join('')}</tbody>`;
   $('#liftNotes').innerHTML=F.liftNotes.map(n=>`<li>${esc(n)}</li>`).join('');
+  labelStack();
   $('#cancel').innerHTML=F.cancel.notes.map(n=>`<li>${esc(n)}</li>`).join('')}
 
 /* ---- 제품 PAT ---- */
