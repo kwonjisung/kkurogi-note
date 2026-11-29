@@ -1,4 +1,4 @@
-// 꾸러기 수첩 인트로 (5초, 캐릭터는 다리까지 나오는 전신 그림 img/full-*.webp) — 3D 방 안에서 세 명이 각자 박스를 들고 들어와
+// 꾸러기 수첩 인트로 (약 5.5초, 손에는 망치·드릴 번갈아, 캐릭터는 다리까지 나오는 전신 그림 img/full-*.webp) — 3D 방 안에서 세 명이 각자 박스를 들고 들어와
 // 가구마다 박스 3~4개를 쌓아 들고 와서 바닥에 펼쳐 놓고 조립한다.
 // 조립하며 나온 잔쓰레기·충진재는 정사각형 상자에 모으고, 완성한 가구를 휴대폰으로 찰칵찰칵 찍은 뒤
 // 납작해진 박스 더미와 쓰레기 상자를 들고 나간다.
@@ -32,7 +32,7 @@ else {
 }
 
 function run(THREE) {
-  const END = 5.0;
+  const END = 5.45; // 마지막 사람이 나간 뒤(약 4.95초) 0.5초 멈췄다가 끝
   const canvas = el.querySelector('canvas');
   const W = () => el.clientWidth, H = () => el.clientHeight;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -152,9 +152,9 @@ function run(THREE) {
 
   // ---------- 꾸러기 세 명: 각자 박스를 들고 들어와 자기 자리에서만 일함 ----------
   const crew = [
-    { src: 'img/full-a.webp', h: 1.75, ar: 0.40, box: [-2.2, -0.6], slots: [[-2.35, -1.75], [-2.35, -0.95], [-2.35, -0.15], [-2.35, 0.65]], bin0: [-1.5, 1.1], work: [[-1.95, -1.7], [-1.95, 0.5]],
+    { src: 'img/full-a.webp', h: 1.75, ar: 0.40, box: [-2.2, -0.6], slots: [[-2.35, -1.75], [-2.35, -0.95], [-2.35, -0.15], [-2.35, 0.65]], bin0: [-1.5, 1.1], work: [[-1.95, -0.8], [-1.95, 0.6]],
       in: [[3.6, 3.8, 0], [-1.85, -0.6, 0.95]], photo: { t: 3.72, at: [-1.3, 0.7], aim: [-3.2, 1.2, -0.6] }, out: [[-1.3, 0.7, 4.2], [3.8, 2.6, 4.9]] },
-    { src: 'img/full-b.webp', h: 1.42, ar: 0.37, box: [-2.15, -2.45], slots: [[-2.7, -2.5], [-1.85, -2.5], [-1.0, -2.5]], bin0: [-0.6, -1.75], work: [[-2.6, -2.15], [-1.5, -2.15]],
+    { src: 'img/full-b.webp', h: 1.42, ar: 0.37, box: [-2.15, -2.45], slots: [[-2.7, -2.5], [-1.85, -2.5], [-1.0, -2.5]], bin0: [-0.6, -1.75], work: [[-2.35, -2.15], [-1.35, -2.15]],
       in: [[3.8, 1.6, 0.1], [-1.55, -2.0, 1.0]], photo: { t: 3.8, at: [-1.2, -2.0], aim: [-2.15, 1.0, -3.3] }, out: [[-1.2, -2.0, 4.28], [3.9, 1.0, 4.95]] },
     { src: 'img/full-c.webp', h: 1.42, ar: 0.46, box: [0.45, -1.6], slots: [[0.35, -2.2], [0.35, -1.45], [2.85, -1.55]], bin0: [2.6, -0.7], work: [[0.7, -1.3], [2.4, -1.3]],
       in: [[3.8, 0.0, 0.05], [0.9, -1.2, 0.9]], photo: { t: 3.68, at: [1.6, -0.9], aim: [1.6, 0.6, -2.5] }, out: [[1.6, -0.9, 4.16], [3.9, -0.2, 4.85]] },
@@ -171,6 +171,17 @@ function run(THREE) {
     c.sh = new THREE.Mesh(new THREE.CircleGeometry(0.28, 20), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false }));
     c.sh.rotation.x = -Math.PI / 2; c.sh.position.y = 0.012; scene.add(c.sh);
     // 가구 하나에 납작한 택배 박스 3~4개
+    // 조립할 때 손에 드는 공구: 망치·드릴을 번갈아
+    const onTop = g => g.traverse(o => { if (o.material) o.material.depthTest = false; o.renderOrder = 12; });
+    c.hammer = new THREE.Group();
+    const hh = mesh(0.05, 0.42, 0.05, mat(0x9b6b3f, 0.8)); hh.position.y = 0.14; c.hammer.add(hh);
+    const hd = mesh(0.22, 0.08, 0.08, mat(0x5c626b, 0.35)); hd.position.y = 0.36; c.hammer.add(hd);
+    c.drill = new THREE.Group();
+    const db = mesh(0.26, 0.11, 0.1, mat(0xf2b705, 0.5)); db.position.set(0.05, 0.22, 0); c.drill.add(db);
+    const dg = mesh(0.08, 0.2, 0.09, mat(0x2b2b2b, 0.6)); dg.position.set(-0.02, 0.1, 0); c.drill.add(dg);
+    const dt = mesh(0.12, 0.025, 0.025, mat(0xb8bcc2, 0.3)); dt.position.set(0.24, 0.22, 0); c.drill.add(dt);
+    const dp = mesh(0.1, 0.05, 0.1, mat(0x2b2b2b, 0.6)); dp.position.set(-0.02, -0.01, 0); c.drill.add(dp);
+    onTop(c.hammer); onTop(c.drill); c.hammer.visible = c.drill.visible = false; scene.add(c.hammer, c.drill);
     // 사진 찍을 휴대폰
     c.phone = new THREE.Group(); const ph = mesh(0.19, 0.32, 0.03, mat(0x22252b, 0.4)); c.phone.add(ph);
     const scr = mesh(0.16, 0.27, 0.005, new THREE.MeshBasicMaterial({ color: 0x9fd3ff })); scr.position.z = 0.014; c.phone.add(scr);
@@ -244,6 +255,12 @@ function run(THREE) {
       c.sh.position.set(x, 0.012, z);
       if (dir > 0.01) c.face = 1; else if (dir < -0.01) c.face = -1;
       const w = c.h * c.ar; c.s.scale.set((c.face || 1) * w, c.h, 1);
+      const working = s >= c.in[1][2] + 0.15 && s < c.photo.t && !gone;
+      const useDrill = Math.floor((s + i * 0.25) / 0.5) % 2 === 1; // 0.5초마다 망치↔드릴
+      const side0 = c.face || 1, hx = x + 0.2 * side0, hz = z - 0.2 * side0, hy = c.h * 0.42 + c.s.position.y;
+      c.hammer.visible = working && !useDrill; c.drill.visible = working && useDrill;
+      if (c.hammer.visible) { c.hammer.position.set(hx, hy, hz); c.hammer.rotation.set(0, 0.785, side0 * (-0.4 - Math.abs(Math.sin(s * 14 + i)) * 1.0)); } // 쾅쾅 내려치기
+      if (c.drill.visible) { c.drill.position.set(hx, hy, hz); c.drill.rotation.set(Math.sin(s * 40) * 0.05, side0 > 0 ? 0.785 : 0.785 + Math.PI, 0); }        // 드르륵 떨림
       const shooting = s >= c.photo.t + 0.08 && s < c.out[0][2] - 0.04;
       c.phone.visible = shooting && !gone;
       if (shooting) { const side = c.face || 1; c.phone.position.set(x + 0.18 * side, c.h * 0.62, z - 0.18 * side); c.phone.rotation.set(0, 0.785, 0); }
@@ -296,9 +313,9 @@ function run(THREE) {
       j.o.position.set(lerp(fx, tx, k), 0.2 + Math.sin(Math.PI * k) * 1.1 + lerp(0, 0.3, k), lerp(fz, tz, k));
       j.o.rotation.set(j.spin + k * 6, k * 5, j.spin);
     });
-    const z = clamp01((s - 4.5) / 0.5);
+    const z = clamp01((s - 4.85) / 0.5);
     cam.zoom = 1 + smooth(z) * 0.05; cam.updateProjectionMatrix();
-    if (s > 4.45) el.classList.add('fin');
+    if (s > 4.6) el.classList.add('fin');
     renderer.render(scene, cam);
     if (FREEZE != null) { if (now - t0 < 1500) requestAnimationFrame(frame); return; }
     if (s > END) { done(); return; }
