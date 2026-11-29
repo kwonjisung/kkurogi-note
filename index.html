@@ -162,6 +162,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <div class="status" id="patStatus" role="status"></div>
   <div id="patReview"></div>
   <h3>등록된 제품</h3>
+  <p class="note" id="patSync" style="margin:-4px 0 10px"></p>
   <input class="search" id="q" type="search" placeholder="제품명, 제품번호, 분류 검색" aria-label="PAT 검색">
   <div class="card" id="patList"></div>
   <details><summary>+ 직접 입력</summary>
@@ -175,10 +176,10 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
     </form>
   </details>
   <datalist id="cats"></datalist>
-  <details><summary>데이터 파일로 옮기기</summary>
-    <p class="note">여기서 추가·수정한 항목은 이 기기에만 저장돼요. 아래 내용을 data/pat.json에 붙여 넣고 커밋하면 모임 전체에 보여요.</p>
-    <p><button type="button" class="btn" id="copyPat">pat.json 내용 복사</button></p>
-    <textarea id="outPat" readonly aria-label="pat.json 내용"></textarea>
+  <details><summary>백업 (JSON 내보내기)</summary>
+    <p class="note">PAT는 공용 저장소에 계속 쌓이고, 배포를 다시 해도 지워지지 않아요. 혹시 모를 때를 대비해 가끔 복사해서 data/pat.json에 백업해 두세요.</p>
+    <p><button type="button" class="btn" id="copyPat">JSON 복사</button></p>
+    <textarea id="outPat" readonly aria-label="PAT 백업 JSON"></textarea>
   </details>
 </section>
 
@@ -208,6 +209,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="js/pat-store.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -216,8 +218,7 @@ const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
 const num=n=>Math.round(n).toLocaleString('ko-KR');
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))||null}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)};
-let F=null,patFile=[];
-let patLocal=store.get('kk_pat')||[];
+let F=null;
 const st=Object.assign({crew:'one',orders:[]},store.get('kk_day')||{},{zone:'z7'});
 const save=()=>store.set('kk_day',st);
 let uid=Date.now();
@@ -363,30 +364,32 @@ function buildFees(){
 /* ---- 제품 PAT ---- */
 const CATS=['선반·수납장','서랍장','옷장','침대','매트리스','책상','의자','소파','식탁·테이블','TV장','신발장','주방·수납','수납 인서트','거울','조명','기타'];
 $('#cats').innerHTML=CATS.map(c=>`<option value="${esc(c)}">`).join('');
-const pkey=x=>x.no?'n:'+x.no:'m:'+(x.name||'').replace(/\s/g,'');
-function pats(){const m=new Map();patFile.forEach(x=>m.set(pkey(x),{...x,src:'file'}));
-  patLocal.forEach(x=>{const k=pkey(x),f=m.get(k);m.set(k,{...x,src:f?'edited':'local'})});return[...m.values()]}
-function upsert(item){const k=pkey(item),i=patLocal.findIndex(x=>pkey(x)===k);const clean={no:item.no||'',name:item.name||'',pat:Number(item.pat)||0,cat:item.cat||'기타',memo:item.memo||''};
-  if(i>=0)patLocal[i]={...patLocal[i],...clean};else patLocal.push(clean);store.set('kk_pat',patLocal)}
-let editing=null;
+const pkey=x=>PatStore.key(x);
+const pats=()=>PatStore.list();
+// 저장은 모두 PatStore(js/pat-store.js → /api/pat, Netlify Blobs)가 맡는다.
+async function save2(fn,okMsg){const s=$('#patStatus');s.classList.remove('err');
+  try{await fn();renderPat();if(okMsg)toast(okMsg);return true}
+  catch(e){s.classList.add('err');s.textContent=`저장하지 못했어요: ${e.message}`;return false}}
+function syncNote(){$('#patSync').textContent=PatStore.isOnline()?`공용 저장소 · ${pats().length}개 · 모임원 모두 같은 목록을 봐요`:'공용 저장소에 연결하지 못해서 이 기기에 마지막으로 받은 목록을 보여줘요. 지금은 저장할 수 없어요.'}
+let editing=null,delArm=null;
 function renderPat(){const q=$('#q').value.trim().toLowerCase();
   const all=pats().sort((a,b)=>(a.cat||'').localeCompare(b.cat||'')||(a.name||'').localeCompare(b.name||''));
   const list=all.filter(x=>!q||[x.name,x.no,x.cat,x.memo].join(' ').toLowerCase().includes(q));
   $('#patList').innerHTML=!all.length?`<div class="empty">아직 등록된 제품이 없어요. 상품정보 캡처를 올려 보세요.</div>`:!list.length?`<div class="empty">'${esc(q)}'에 맞는 제품이 없어요.</div>`:
-  list.map(x=>{const k=pkey(x);return`<div class="item" data-k="${esc(k)}"><div class="t"><b>${esc(x.name)}${x.src!=='file'?`<span class="tag">${x.src==='edited'?'수정됨':'이 기기'}</span>`:''}</b><small>${esc([x.no,x.cat].filter(Boolean).join(' · '))}</small>${x.memo?`<small style="display:block;color:var(--ink)">메모: ${esc(x.memo)}</small>`:''}
+  list.map(x=>{const k=pkey(x);return`<div class="item" data-k="${esc(k)}"><div class="t"><b>${esc(x.name)}</b><small>${esc([x.no,x.cat].filter(Boolean).join(' · '))}</small>${x.memo?`<small style="display:block;color:var(--ink)">메모: ${esc(x.memo)}</small>`:''}
     ${editing===k?`<div class="memoEdit"><input id="memoIn" value="${esc(x.memo||'')}" placeholder="메모 입력" aria-label="메모"><button type="button" class="btn pri" data-act="memosave">저장</button></div>`:''}</div>
-    <span class="pat">${esc(x.pat)}분</span><button type="button" class="btn ghost" data-act="memo">메모</button>${x.src==='local'?`<button type="button" class="btn ghost" data-act="del">삭제</button>`:''}</div>`}).join('');
+    <span class="pat">${esc(x.pat)}분</span><button type="button" class="btn ghost" data-act="memo">메모</button><button type="button" class="btn ghost" data-act="del">${delArm===k?'한 번 더 누르면 삭제':'삭제'}</button></div>`}).join('');
   if(editing){const el=$('#memoIn');if(el)el.focus()}
-  $('#outPat').value=JSON.stringify(pats().map(({src,...r})=>r),null,1)}
+  $('#outPat').value=PatStore.exportJSON();syncNote()}
 $('#q').addEventListener('input',renderPat);
-$('#patList').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const k=b.closest('.item').dataset.k;const x=pats().find(p=>pkey(p)===k);
-  if(b.dataset.act==='memo'){editing=editing===k?null:k}
-  if(b.dataset.act==='memosave'){upsert({...x,memo:$('#memoIn').value.trim()});editing=null;toast('메모를 저장했어요')}
-  if(b.dataset.act==='del'){patLocal=patLocal.filter(p=>pkey(p)!==k);store.set('kk_pat',patLocal);toast('삭제했어요')}
-  renderPat()});
-$('#patForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);
-  upsert({name:f.get('name').trim(),no:f.get('no').trim(),pat:Number(f.get('pat')),cat:f.get('cat').trim(),memo:f.get('memo').trim()});
-  e.target.reset();renderPat();toast('추가했어요')});
+$('#patList').addEventListener('click',async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const k=b.closest('.item').dataset.k;
+  if(b.dataset.act==='memo'){editing=editing===k?null:k;renderPat()}
+  if(b.dataset.act==='memosave'){const memo=$('#memoIn').value.trim();b.disabled=true;if(await save2(()=>PatStore.setMemo(k,memo),'메모를 저장했어요')){editing=null;renderPat()}else b.disabled=false}
+  if(b.dataset.act==='del'){if(delArm!==k){delArm=k;renderPat();setTimeout(()=>{if(delArm===k){delArm=null;renderPat()}},3000);return}
+    delArm=null;await save2(()=>PatStore.remove(k),'삭제했어요')}});
+$('#patForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);
+  const item={name:f.get('name').trim(),no:f.get('no').trim(),pat:Number(f.get('pat')),cat:f.get('cat').trim(),memo:f.get('memo').trim()};
+  if(await save2(()=>PatStore.upsert([item]),'추가했어요'))e.target.reset()});
 $('#copyPat').addEventListener('click',async()=>{const t=$('#outPat');try{await navigator.clipboard.writeText(t.value);toast('복사했어요')}catch(e){t.focus();t.select();toast('선택됐어요. 길게 눌러 복사하세요')}});
 
 /* 상품정보 캡처 → 검토 → 저장 */
@@ -408,9 +411,11 @@ $('#patReview').addEventListener('change',e=>{const row=e.target.closest('.ri');
 $('#patReview').addEventListener('input',e=>{const row=e.target.closest('.ri');if(row&&e.target.dataset.f==='memo')review[row.dataset.i].memo=e.target.value});
 $('#patReview').addEventListener('click',e=>{
   if(e.target.id==='rvCancel'){review=[];renderReview();$('#patStatus').textContent=''}
-  if(e.target.id==='rvSave'){const sel=review.filter(r=>r.on);const known=new Map(pats().map(p=>[pkey(p),p]));
-    sel.forEach(r=>{const old=known.get(pkey(r));upsert({no:r.no,name:r.name,pat:r.pat,cat:r.cat,memo:r.memo||(old&&old.memo)||''})});
-    review=[];renderReview();renderPat();$('#patStatus').textContent=`${sel.length}개 제품을 저장했어요.`;toast('저장했어요')}});
+  if(e.target.id==='rvSave'){const sel=review.filter(r=>r.on);if(!sel.length){toast('저장할 제품을 골라 주세요');return}
+    e.target.disabled=true;e.target.textContent='저장 중…';
+    save2(()=>PatStore.upsert(sel.map(r=>({no:r.no,name:r.name,pat:r.pat,cat:r.cat,memo:r.memo||''}))),'저장했어요').then(ok=>{
+      if(ok){review=[];renderReview();$('#patStatus').textContent=`${sel.length}개 제품을 공용 저장소에 저장했어요.`}
+      else{e.target.disabled=false;e.target.textContent='선택 항목 저장'}})}});
 async function readPat(files){const s=$('#patStatus'),drop=$('#patDrop'),pg=progress($('#patProg'));s.classList.remove('err');drop.classList.add('busy');pg.start();
   try{for(let k=0;k<files.length;k++){
       const parts=await slices(files[k]);
@@ -434,7 +439,8 @@ addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.
 
 const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);return r.json()});
 Promise.all([get('data/fees.json'),get('data/pat.json').catch(()=>[])]).then(([f,p])=>{
-  F=f;patFile=Array.isArray(p)?p:[];buildCalc();buildFees();renderPat()
+  F=f;buildCalc();buildFees();renderPat();
+  PatStore.load(Array.isArray(p)?p:[]).catch(()=>{}).finally(renderPat)
 }).catch(()=>{$('#v-calc').insertAdjacentHTML('afterbegin','<div class="card empty">비용 데이터(data/fees.json)를 불러오지 못했어요.</div>')});
 }
 </script>

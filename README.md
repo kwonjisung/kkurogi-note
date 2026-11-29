@@ -2,11 +2,13 @@
 
 꾸러기 모임 전용 업무 수첩 — 매출계산(최적라우팅 캡처), 제품 PAT(상품정보 캡처), 서비스 비용(계약서 별지 2).
 
-## 데이터 파일
-- `data/fees.json` — 배송비·조립비·부가서비스·양중·서비스 확인 기준
-- `data/pat.json` — 제품별 PAT 목록 (`no`, `name`, `pat`, `cat`, `memo`)
-
-사이트에서 추가·수정한 PAT는 그 기기에만 저장됩니다. "데이터 파일로 옮기기"에서 복사해 `data/pat.json`에 붙여 넣고 커밋하면 모두에게 보입니다.
+## 데이터
+- `data/fees.json` — 배송비·조립비·부가서비스·양중·서비스 확인 기준 (정적 파일)
+- 제품 PAT — **공용 저장소(Netlify Blobs, store `kkurogi-pat`, key `pat`)에 누적 저장**
+  - 서버: `netlify/functions/pat.mjs` → `/api/pat` (GET 목록, POST upsert·memo·delete, etag로 동시 저장 충돌 방지)
+  - 화면 쪽 저장 계층: `js/pat-store.js` (`PatStore`) — 화면 코드는 저장 방식을 몰라도 됨
+  - 배포를 다시 해도 데이터 유지, 모든 기기·모임원이 같은 목록
+  - `data/pat.json` — 저장소가 비어 있을 때 한 번 넣는 초기값 겸 백업 파일 (사이트의 '백업' 메뉴에서 JSON 복사)
 
 ## 캡처 읽기 (Netlify Edge Function)
 - `netlify/edge-functions/read-capture.js` → `/api/read-capture`
