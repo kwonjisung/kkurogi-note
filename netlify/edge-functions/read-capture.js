@@ -28,19 +28,33 @@ export default async (req) => {
   const mime = /^image\/(jpeg|png|webp)$/.test(body.mime) ? body.mime : "image/jpeg";
   if (!img || img.length > 5_500_000) return Response.json({ error: "이미지가 없거나 너무 커요" }, { status: 400 });
   const mode = body.mode === "products" ? "products" : "routing";
-  const model = Netlify.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: mode === "products" ? PRODUCTS : ROUTING }, { inlineData: { mimeType: mime, data: img } }] }],
-      generationConfig: { responseMimeType: "application/json" }
-    })
+  // 503(혼잡)·429(한도)·500이면 잠깐 쉬었다 다시, 그래도 안 되면 다음 모델로 넘어간다.
+  const first = Netlify.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
+  const models = [...new Set([first, "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash"])];
+  const payload = JSON.stringify({
+    contents: [{ parts: [{ text: mode === "products" ? PRODUCTS : ROUTING }, { inlineData: { mimeType: mime, data: img } }] }],
+    generationConfig: { responseMimeType: "application/json" }
   });
-  if (!r.ok) {
-    const t = await r.text().catch(() => "");
-    const hint = r.status === 400 && /API key|API_KEY/i.test(t) ? " — API 키를 확인하세요" : r.status === 404 ? " — 모델 이름(GEMINI_MODEL)을 확인하세요" : r.status === 429 ? " — 사용량 한도에 걸렸어요. 잠시 후 다시" : "";
-    return Response.json({ error: `AI 응답 오류 (${r.status})${hint}` }, { status: 502 });
+  const sleep = ms => new Promise(res => setTimeout(res, ms));
+  let r = null, lastStatus = 0, lastText = "";
+  outer: for (const model of models) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: payload
+      });
+      if (r.ok) break outer;
+      lastStatus = r.status; lastText = await r.text().catch(() => "");
+      if (r.status === 404) continue outer;            // 이 모델이 없으면 다음 모델
+      if (![429, 500, 503].includes(r.status)) break outer; // 키 오류 등은 바로 알림
+      await sleep(attempt === 0 ? 1200 : 2500);
+    }
+  }
+  if (!r || !r.ok) {
+    const hint = lastStatus === 400 && /API key|API_KEY/i.test(lastText) ? " — API 키를 확인하세요"
+      : lastStatus === 404 ? " — 모델 이름(GEMINI_MODEL)을 확인하세요"
+      : lastStatus === 429 ? " — 사용량 한도에 걸렸어요. 잠시 후 다시 시도하세요"
+      : lastStatus === 503 ? " — Gemini가 지금 붐벼요. 잠시 후 다시 시도하세요" : "";
+    return Response.json({ error: `AI 응답 오류 (${lastStatus})${hint}` }, { status: 502 });
   }
   const j = await r.json();
   const text = j?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
