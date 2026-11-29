@@ -30,28 +30,18 @@ body[data-tab=pat]{--tc:var(--t-pat)}body[data-tab=fees]{--tc:var(--t-fees)}
 .panel{background:var(--tc);border-radius:0 0 14px 14px;padding:20px 16px 24px;margin-bottom:12px}
 @media(min-width:600px){.panel{padding:24px 22px 28px}}
 
-/* ---- 인트로: 꾸러기들이 왔다갔다 하며 수납장을 뚝딱 조립하고 사라짐 (약 4초) ---- */
-#intro{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 80% at 50% 40%,#2a2420 0%,#121316 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;transition:opacity .45s,transform .45s}
-#intro.out{opacity:0;transform:translateY(-30px);pointer-events:none}
-#intro .stage{position:relative;width:min(360px,94vw);height:340px}
-#intro svg{position:absolute;left:50%;top:0;width:200px;height:190px;margin-left:-100px;overflow:visible}
-#intro .pc{transform-box:fill-box;transform-origin:center;opacity:0;animation:fly .45s cubic-bezier(.3,1.4,.5,1) forwards}
-@keyframes fly{0%{opacity:0;transform:translate(var(--fx),var(--fy)) rotate(var(--fr))}100%{opacity:1;transform:none}}
-#intro .done{animation:pop .5s ease 2.55s both}
-@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
-#intro .bang{position:absolute;font-weight:800;color:#ffd23f;font-size:20px;opacity:0;animation:bang .5s ease forwards;text-shadow:0 2px 0 #121316}
-@keyframes bang{0%{opacity:0;transform:scale(.4) rotate(-10deg)}30%{opacity:1;transform:scale(1.15) rotate(4deg)}100%{opacity:0;transform:scale(1) translateY(-14px)}}
-#intro .run{position:absolute;bottom:0;width:58px;animation:var(--path) var(--dur) linear var(--del) both}
-#intro .run img{display:block;width:100%;height:auto;animation:hop .26s ease-in-out infinite alternate}
-@keyframes hop{to{transform:translateY(-8px) rotate(3deg)}}
-@keyframes runA{0%{left:-20%;transform:scaleX(1)}26%{left:66%;transform:scaleX(1)}30%{left:66%;transform:scaleX(-1)}56%{left:2%;transform:scaleX(-1)}60%{left:2%;transform:scaleX(1)}100%{left:58%;transform:scaleX(1)}}
-@keyframes runB{0%{left:105%;transform:scaleX(-1)}28%{left:20%;transform:scaleX(-1)}32%{left:20%;transform:scaleX(1)}60%{left:78%;transform:scaleX(1)}64%{left:78%;transform:scaleX(-1)}100%{left:34%;transform:scaleX(-1)}}
-@keyframes runC{0%{left:-25%;transform:scaleX(1)}34%{left:44%;transform:scaleX(1)}38%{left:44%;transform:scaleX(-1)}64%{left:8%;transform:scaleX(-1)}68%{left:8%;transform:scaleX(1)}100%{left:76%;transform:scaleX(1)}}
-#intro h1{margin:18px 0 4px;font-size:30px;opacity:0;animation:title .5s ease 2.7s forwards}
-#intro p{margin:0;color:var(--mute);font-size:13px;opacity:0;animation:title .5s ease 2.9s forwards}
-@keyframes title{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-#intro .skip{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));font-size:12px;color:var(--mute)}
-@media(prefers-reduced-motion:reduce){#intro *{animation-duration:.01s!important;animation-delay:0s!important}}
+/* ---- 인트로: 3D 방 안에서 꾸러기들이 가구를 하나씩 뚝딱 조립 (js/intro3d.js) ---- */
+#intro{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 90% at 50% 35%,#3a312a 0%,#16171b 75%);overflow:hidden;cursor:pointer;transition:opacity .45s,transform .45s}
+#intro.out{opacity:0;transform:scale(1.04);pointer-events:none}
+#intro canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s}
+#intro.live canvas{opacity:1}
+#intro .ttl{position:absolute;left:0;right:0;top:calc(9% + env(safe-area-inset-top));text-align:center;opacity:0;transform:translateY(-8px);transition:opacity .4s,transform .4s;pointer-events:none}
+#intro.fin .ttl{opacity:1;transform:none}
+#intro .ttl h1{margin:0;font-size:30px;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+#intro .ttl p{margin:4px 0 0;color:#e8dccb;font-size:13px}
+#intro .bang{position:absolute;transform:translate(-50%,-50%);font-weight:800;color:#ffd23f;font-size:18px;text-shadow:0 2px 0 #121316,0 0 8px rgba(0,0,0,.4);pointer-events:none;animation:bang .5s ease forwards}
+@keyframes bang{0%{opacity:0;scale:.4}30%{opacity:1;scale:1.15}100%{opacity:0;scale:1;translate:0 -16px}}
+#intro .skip{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;font-size:12px;color:#b9b0a4;pointer-events:none}
 /* 꾸러기 3인방 — 화면 가장자리에서 얼굴을 쏙 내민다 (transform만 써서 가볍게) */
 .hd{position:relative;min-height:118px;display:flex;align-items:flex-end}
 .panel{position:relative;overflow:hidden}
@@ -211,18 +201,9 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </style>
 </head>
 <body class="calc" data-tab="calc">
-<div id="intro" role="img" aria-label="꾸러기들이 수납장을 조립하는 인트로">
-  <div class="stage">
-    <svg viewBox="0 0 180 170" aria-hidden="true"><g class="done"><rect class="pc" x="0" y="150" width="180" height="14" rx="3" fill="#e9dcc8" stroke="#8a6f4e" stroke-width="2" style="--fx:-160px;--fy:60px;--fr:-40deg;animation-delay:0.25s"/><rect class="pc" x="0" y="20" width="14" height="144" rx="3" fill="#e9dcc8" stroke="#8a6f4e" stroke-width="2" style="--fx:-140px;--fy:-40px;--fr:30deg;animation-delay:0.55s"/><rect class="pc" x="166" y="20" width="14" height="144" rx="3" fill="#e9dcc8" stroke="#8a6f4e" stroke-width="2" style="--fx:150px;--fy:-30px;--fr:-30deg;animation-delay:0.85s"/><rect class="pc" x="0" y="10" width="180" height="14" rx="3" fill="#e9dcc8" stroke="#8a6f4e" stroke-width="2" style="--fx:0px;--fy:-170px;--fr:25deg;animation-delay:1.15s"/><rect class="pc" x="59" y="24" width="10" height="126" rx="3" fill="#e9dcc8" stroke="#8a6f4e" stroke-width="2" style="--fx:-120px;--fy:120px;--fr:60deg;animation-delay:1.45s"/><rect class="pc" x="111" y="24" width="10" height="126" rx="3" fill="#e9dcc8" stroke="#8a6f4e" stroke-width="2" style="--fx:130px;--fy:120px;--fr:-60deg;animation-delay:1.7s"/><rect class="pc" x="14" y="82" width="152" height="9" rx="3" fill="#e9dcc8" stroke="#8a6f4e" stroke-width="2" style="--fx:170px;--fy:10px;--fr:15deg;animation-delay:1.95s"/><rect class="pc" x="17" y="92" width="40" height="52" rx="4" fill="#ff8a3d" opacity=".9" style="--fx:0px;--fy:60px;--fr:0deg;animation-delay:2.2s"/><rect class="pc" x="124" y="30" width="40" height="52" rx="4" fill="#ff8a3d" opacity=".9" style="--fx:0px;--fy:60px;--fr:0deg;animation-delay:2.3s"/></g></svg>
-    <span class="bang" style="left:8%;top:40px;animation-delay:.6s">뚝!</span>
-    <span class="bang" style="right:6%;top:30px;animation-delay:1.1s">딱!</span>
-    <span class="bang" style="left:20%;top:120px;animation-delay:1.6s">쾅쾅</span>
-    <span class="bang" style="right:14%;top:110px;animation-delay:2.05s">뚝딱!</span>
-    <div class="run" style="--path:runA;--dur:3.4s;--del:0s;width:80px"><img src="img/peek-a.webp" alt=""></div>
-    <div class="run" style="--path:runB;--dur:3.3s;--del:.2s;width:58px"><img src="img/peek-b.webp" alt=""></div>
-    <div class="run" style="--path:runC;--dur:3.2s;--del:.45s;width:68px"><img src="img/peek-c.webp" alt=""></div>
-  </div>
-  <h1>꾸러기 수첩</h1><p>오늘도 뚝딱, 안전하게!</p>
+<div id="intro" role="img" aria-label="꾸러기들이 방 안에서 옷장·책장·책상·의자를 조립하는 인트로">
+  <canvas></canvas>
+  <div class="ttl"><h1>꾸러기 수첩</h1><p>오늘도 뚝딱, 안전하게!</p></div>
   <span class="skip">화면을 누르면 건너뛰어요</span>
 </div>
 
@@ -371,6 +352,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 <div class="toast" id="toast" role="status"></div>
 
 <script src="js/pat-store.js"></script>
+<script type="module" src="js/intro3d.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -408,12 +390,7 @@ document.addEventListener('click',e=>{const img=e.target.closest('.pk img');if(!
   b.classList.add('on');clearTimeout(pkTimer.get(pk));pk.classList.add('duck');pk.classList.remove('up');
   pkTimer.set(pk,setTimeout(()=>{b.classList.remove('on');pk.classList.remove('duck');pk.classList.add('up')},1300))});
 addEventListener('hashchange',()=>{route();peekShow()});route();peekShow();
-/* ---- 인트로: 앱을 처음 열 때(탭을 닫았다 다시 열 때마다) 한 번, 약 4초 ---- */
-{const el=document.getElementById('intro');let seen=false;try{seen=sessionStorage.getItem('kk_intro')==='1'}catch(e){}
- if(!el){}else if(seen){el.remove()}else{
-  try{sessionStorage.setItem('kk_intro','1')}catch(e){}
-  let gone=false;const end=()=>{if(gone)return;gone=true;el.classList.add('out');setTimeout(()=>{el.remove();peekShow()},460)};
-  el.addEventListener('click',end);setTimeout(end,3900)}}
+addEventListener('kk:intro-end',peekShow);
 
 
 /* ---- 요금 계산 ---- */
