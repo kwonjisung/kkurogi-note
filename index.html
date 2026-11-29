@@ -278,33 +278,47 @@ $('#orders').addEventListener('click',e=>{const b=e.target.closest('button[data-
   if(b.dataset.act==='svcok'){o.svcOk=true}
   if(b.dataset.act==='unadd'){o.adds[b.dataset.id]=Math.max(0,(o.adds[b.dataset.id]||0)-1)}
   renderOrders()});
-$('#addOrder').addEventListener('click',()=>{st.orders.push({id:uid++,seq:st.orders.length+1,name:'직접 추가',pat:0,weight:null,tags:['배송'],address:'',time:'',adds:{}});renderOrders();toast('오더를 추가했어요. PAT·중량을 넣어 주세요')});
+$('#addOrder').addEventListener('click',()=>{st.orders.push({id:uid++,manual:true,seq:null,name:'직접 추가',pat:0,weight:null,tags:['배송'],address:'',time:'',adds:{}});renderOrders();toast('오더를 추가했어요. PAT·중량을 넣어 주세요')});
 let clearArmed=0;
 $('#clear').addEventListener('click',e=>{const b=e.currentTarget;if(Date.now()-clearArmed>3000){clearArmed=Date.now();b.textContent='한 번 더 누르면 지워져요';setTimeout(()=>{b.textContent='새로 시작'},3000);return}
   st.orders=[];clearArmed=0;b.textContent='새로 시작';$('#status').textContent='';renderOrders();toast('모두 지웠어요')});
 
 /* ---- 캡처 읽기 ---- */
-function shrink(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
-  img.onload=()=>{const sc=Math.min(1,1080/img.width);let w=Math.round(img.width*sc),h=Math.round(img.height*sc);
-    if(h>16000){w=Math.round(w*16000/h);h=16000}
-    const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(u);
-    res(c.toDataURL('image/jpeg',0.82).split(',')[1])};
+// 긴 캡처는 겹치게 잘라(조각당 높이 SLICE, 겹침 OVER) 동시에 보내서 응답 시간을 줄인다.
+const SLICE=2200,OVER=380,W=900;
+function slices(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const sc=Math.min(1,W/img.width),w=Math.round(img.width*sc),H=Math.round(img.height*sc),out=[];
+    for(let y=0;y<H;y+=SLICE-OVER){const h=Math.min(SLICE,H-y);const c=document.createElement('canvas');c.width=w;c.height=h;
+      c.getContext('2d').drawImage(img,0,y/sc,img.width,h/sc,0,0,w,h);out.push(c.toDataURL('image/jpeg',0.85).split(',')[1]);if(y+h>=H)break}
+    URL.revokeObjectURL(u);res(out)};
   img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('이미지를 열 수 없어요'))};img.src=u})}
+async function ask(image,mode){
+  const r=await fetch('/api/read-capture',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image,mime:'image/jpeg',mode})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||(r.status===504?'AI 응답이 너무 늦어요. 다시 시도해 주세요 (504)':`서버 오류 (${r.status})`));
+  return j}
+async function pool(items,fn,n=3,tick=()=>{}){const out=new Array(items.length);let i=0,done=0;
+  await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(i<items.length){const k=i++;out[k]=await fn(items[k]);tick(++done)}}));return out}
 const key=o=>`${o.seq}|${(o.name||'').replace(/\s/g,'')}|${o.pat}|${(o.tags||[]).join(',')}`;
+function mergeOrders(list){let added=0,dup=0;
+  list.forEach(o=>{
+    const same=o.seq!=null?st.orders.findIndex(x=>x.seq===o.seq&&!x.manual):-1;
+    if(same>=0){const ex=st.orders[same];if(ex.partial&&!o.partial){st.orders[same]={...o,id:ex.id,adds:ex.adds||{},svc:ex.svc,svcOk:ex.svcOk}}dup++;return}
+    if(o.seq==null&&st.orders.some(x=>key(x)===key(o))){dup++;return}
+    st.orders.push({id:uid++,...o,adds:{}});added++});
+  return{added,dup}}
 async function readFiles(files){
   const s=$('#status'),drop=$('#drop');s.classList.remove('err');drop.classList.add('busy');
   let added=0,dup=0;
-  for(let k=0;k<files.length;k++){
-    s.textContent=`캡처 읽는 중… (${k+1}/${files.length})`;
-    try{const image=await shrink(files[k]);
-      const r=await fetch('/api/read-capture',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image,mime:'image/jpeg',mode:'routing'})});
-      const j=await r.json().catch(()=>({}));
-      if(!r.ok)throw new Error(j.error||`서버 오류 (${r.status})`);
-      const seen=new Set(st.orders.map(key));
-      (j.orders||[]).forEach(o=>{const n={id:uid++,...o,adds:{}};if(seen.has(key(n))){dup++;return}seen.add(key(n));st.orders.push(n);added++});
-    }catch(err){s.classList.add('err');s.textContent=`${k+1}번째 캡처를 읽지 못했어요: ${err.message}`;drop.classList.remove('busy');renderOrders();return}}
+  try{for(let k=0;k<files.length;k++){
+      const parts=await slices(files[k]);
+      s.textContent=`캡처 읽는 중… (${k+1}/${files.length}장, 조각 0/${parts.length})`;
+      const res=await pool(parts,p=>ask(p,'routing'),3,d=>{s.textContent=`캡처 읽는 중… (${k+1}/${files.length}장, 조각 ${d}/${parts.length})`});
+      const m=mergeOrders(res.flatMap(r=>r.orders||[]));added+=m.added;dup+=m.dup}
+  }catch(err){s.classList.add('err');s.textContent=`캡처를 읽지 못했어요: ${err.message}`}
   st.orders.sort((a,b)=>(a.seq??999)-(b.seq??999));
-  drop.classList.remove('busy');s.textContent=`오더 ${added}건을 읽었어요${dup?` (겹친 ${dup}건은 뺐어요)`:''}. 노란 테두리 건을 확인하세요.`;
+  drop.classList.remove('busy');
+  if(!s.classList.contains('err'))s.textContent=`오더 ${added}건을 읽었어요${dup?` (겹친 ${dup}건은 합쳤어요)`:''}. 노란 테두리 건을 확인하세요.`;
   renderOrders()}
 $('#file').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)readFiles(fs)});
 
@@ -382,12 +396,10 @@ $('#patReview').addEventListener('click',e=>{
     sel.forEach(r=>{const old=known.get(pkey(r));upsert({no:r.no,name:r.name,pat:r.pat,cat:r.cat,memo:r.memo||(old&&old.memo)||''})});
     review=[];renderReview();renderPat();$('#patStatus').textContent=`${sel.length}개 제품을 저장했어요.`;toast('저장했어요')}});
 async function readPat(files){const s=$('#patStatus'),drop=$('#patDrop');s.classList.remove('err');drop.classList.add('busy');
-  for(let k=0;k<files.length;k++){s.textContent=`상품정보 읽는 중… (${k+1}/${files.length})`;
-    try{const image=await shrink(files[k]);
-      const r=await fetch('/api/read-capture',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image,mime:'image/jpeg',mode:'products'})});
-      const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||`서버 오류 (${r.status})`);
-      (j.items||[]).forEach(it=>{const n={...it,cat:CATS.includes(it.category)?it.category:'기타',memo:'',on:true};const k2=pkey(n);if(!review.some(x=>pkey(x)===k2))review.push(n)});
-    }catch(err){s.classList.add('err');s.textContent=`${k+1}번째 캡처를 읽지 못했어요: ${err.message}`;break}}
+  try{for(let k=0;k<files.length;k++){s.textContent=`상품정보 읽는 중… (${k+1}/${files.length})`;
+      const parts=await slices(files[k]);const res=await pool(parts,p=>ask(p,'products'));
+      res.flatMap(r=>r.items||[]).forEach(it=>{const n={...it,cat:CATS.includes(it.category)?it.category:'기타',memo:'',on:true};const k2=pkey(n);if(!review.some(x=>pkey(x)===k2))review.push(n)})}
+  }catch(err){s.classList.add('err');s.textContent=`캡처를 읽지 못했어요: ${err.message}`}
   drop.classList.remove('busy');if(!s.classList.contains('err'))s.textContent=review.length?'읽은 내용을 확인하고 저장하세요.':'제품을 찾지 못했어요.';renderReview()}
 $('#patFile').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)readPat(fs)});
 

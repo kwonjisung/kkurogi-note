@@ -8,9 +8,10 @@
 
 사이트에서 추가·수정한 PAT는 그 기기에만 저장됩니다. "데이터 파일로 옮기기"에서 복사해 `data/pat.json`에 붙여 넣고 커밋하면 모두에게 보입니다.
 
-## 캡처 읽기 (Netlify Function)
-- `netlify/functions/read-capture.mjs` → `/api/read-capture`
-- Netlify 환경변수 `GEMINI_API_KEY` 필수, `GEMINI_MODEL` 선택(기본 `gemini-3.8-flash`)
+## 캡처 읽기 (Netlify Edge Function)
+- `netlify/edge-functions/read-capture.js` → `/api/read-capture`
+- 일반 함수의 10초 제한(504)을 피하려고 엣지 함수 사용, 긴 캡처는 브라우저에서 겹치게 잘라 동시에 보냄
+- Netlify 환경변수 `GEMINI_API_KEY` 필수, `GEMINI_MODEL` 선택(기본 `gemini-3.5-flash-lite`)
 - 키는 서버에만 있고 브라우저에는 보이지 않습니다.
 
 ## 배포

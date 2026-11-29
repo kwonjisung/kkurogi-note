@@ -1,12 +1,13 @@
-// 최적라우팅 캡처 1장을 Gemini로 읽어 오더 목록(JSON)으로 돌려준다.
-// Netlify 환경변수: GEMINI_API_KEY (필수), GEMINI_MODEL (선택, 기본 gemini-3.8-flash)
+// 캡처 1장(또는 조각)을 Gemini로 읽어 JSON으로 돌려주는 Netlify Edge Function.
+// 일반 함수의 10초 제한(504)을 피하려고 엣지에서 실행 — AI 응답을 기다리는 시간은 CPU 제한에 들어가지 않음.
+// Netlify 환경변수: GEMINI_API_KEY (필수), GEMINI_MODEL (선택, 기본 gemini-3.5-flash-lite)
 const ROUTING = `이 이미지는 이케아 배송 앱 '최적라우팅' 화면 캡처다. 오더 카드를 위에서부터 모두 읽어 JSON으로만 답하라.
 각 카드 구성: 왼쪽 위 순번 숫자, 고객 이름 뒤 괄호 안 "(N분)" = 조립시간 PAT, 주소, 태그 배지(배송, 설치, 서비스, 비대면, 반품(E1), 회수 등), 시간대, "중량 X kg", "부피 X m³".
 규칙:
 - pat: 이름 뒤 괄호 숫자(분). 없으면 0.
 - weight: "중량" 뒤 kg 숫자. 없으면 null.
 - tags: 카드의 배지 글자를 그대로 배열로.
-- 화면 위/아래에서 잘려 이름이나 순번이 안 보이는 카드는 partial을 true로.
+- 이미지는 긴 화면의 일부 조각일 수 있다. 위/아래 끝에서 잘려 순번·이름·중량 중 하나라도 안 보이는 카드는 partial을 true로.
 - 추측하지 말고 보이는 값만. 읽기 애매한 숫자는 가장 가능성 높은 값을 넣고 unsure를 true로.
 형식: {"orders":[{"seq":1,"name":"홍길동","pat":0,"tags":["배송"],"weight":55.1,"address":"서울 양천구 ...","time":"09:00-11:00","partial":false,"unsure":false}]}`;
 
@@ -19,7 +20,7 @@ const PRODUCTS = `이 이미지는 이케아 배송 앱의 '상품정보' 화면
 
 export default async (req) => {
   if (req.method !== "POST") return Response.json({ error: "POST only" }, { status: 405 });
-  const key = process.env.GEMINI_API_KEY;
+  const key = Netlify.env.get("GEMINI_API_KEY");
   if (!key) return Response.json({ error: "GEMINI_API_KEY가 설정되지 않았어요" }, { status: 500 });
   let body;
   try { body = await req.json(); } catch { return Response.json({ error: "잘못된 요청" }, { status: 400 }); }
@@ -27,7 +28,7 @@ export default async (req) => {
   const mime = /^image\/(jpeg|png|webp)$/.test(body.mime) ? body.mime : "image/jpeg";
   if (!img || img.length > 5_500_000) return Response.json({ error: "이미지가 없거나 너무 커요" }, { status: 400 });
   const mode = body.mode === "products" ? "products" : "routing";
-  const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+  const model = Netlify.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": key },
@@ -36,7 +37,11 @@ export default async (req) => {
       generationConfig: { responseMimeType: "application/json" }
     })
   });
-  if (!r.ok) return Response.json({ error: `AI 응답 오류 (${r.status})` }, { status: 502 });
+  if (!r.ok) {
+    const t = await r.text().catch(() => "");
+    const hint = r.status === 400 && /API key|API_KEY/i.test(t) ? " — API 키를 확인하세요" : r.status === 404 ? " — 모델 이름(GEMINI_MODEL)을 확인하세요" : r.status === 429 ? " — 사용량 한도에 걸렸어요. 잠시 후 다시" : "";
+    return Response.json({ error: `AI 응답 오류 (${r.status})${hint}` }, { status: 502 });
+  }
   const j = await r.json();
   const text = j?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
   let out;
