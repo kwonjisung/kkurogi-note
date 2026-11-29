@@ -21,9 +21,17 @@ body.calc .wrap{padding-bottom:150px}
 h1{font-size:22px;font-weight:700;margin:0 0 14px}
 h2{font-size:20px;font-weight:700;margin:0 0 4px}
 h3{font-size:15px;font-weight:600;color:var(--mute);margin:24px 0 8px}
-.tabs{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:20px}
-.tabs a{color:var(--mute);text-decoration:none;font-size:15px;padding:8px 0;min-height:44px;display:inline-flex;align-items:center}
-.tabs a[aria-current=page]{color:var(--acc);font-weight:700}
+:root{--t-calc:#3a2f2a;--t-pat:#2b3044;--t-fees:#29392f;--tc:var(--t-calc)}
+body[data-tab=pat]{--tc:var(--t-pat)}body[data-tab=fees]{--tc:var(--t-fees)}
+.tabs{display:flex;gap:6px;margin:0;padding:0}
+.tabs a{flex:1 1 0;display:flex;align-items:center;justify-content:center;min-height:48px;padding:10px 8px;border-radius:14px 14px 0 0;
+  color:var(--mute);text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap;filter:brightness(.72);transition:filter .15s}
+.tabs a[href="#calc"]{background:var(--t-calc)}.tabs a[href="#pat"]{background:var(--t-pat)}.tabs a[href="#fees"]{background:var(--t-fees)}
+.tabs a:hover{filter:brightness(.9)}
+.tabs a[aria-current=page]{filter:none;color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--acc)}
+.panel{background:var(--tc);border-radius:0 0 14px 14px;padding:20px 16px 24px;margin-bottom:12px}
+@media(min-width:600px){.panel{padding:24px 22px 28px}}
+@media(prefers-reduced-motion:reduce){.tabs a{transition:none}}
 section[hidden]{display:none}
 .sub{color:var(--mute);margin:0 0 16px;font-size:14px}
 .card{background:var(--card);border-radius:12px}
@@ -139,13 +147,14 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
-<body class="calc">
+<body class="calc" data-tab="calc">
 <div class="wrap">
 <h1>꾸러기 수첩</h1>
 <nav class="tabs" aria-label="메뉴">
   <a href="#calc">매출계산</a><a href="#pat">제품 PAT</a><a href="#fees">서비스 비용</a>
 </nav>
 
+<div class="panel">
 <section id="v-calc">
   <div class="grid">
     <label class="field card">지역 (고정)<select id="zone" disabled></select></label>
@@ -221,6 +230,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <ul class="plain" id="cancel"></ul>
 </section>
 </div>
+</div>
 
 <div class="bar" aria-live="polite"><div>
   <div class="line" id="sumLine">오더 0건</div>
@@ -267,7 +277,7 @@ let uid=Date.now();
 const views=['calc','pat','fees'];
 function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'calc';
   views.forEach(x=>{$('#v-'+x).hidden=x!==v});
-  document.body.classList.toggle('calc',v==='calc');
+  document.body.classList.toggle('calc',v==='calc');document.body.dataset.tab=v;
   document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'))}
 addEventListener('hashchange',route);route();
 
