@@ -251,7 +251,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.16 · 2026.11.29</span></h1>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.17 · 2026.11.29</span></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
     <div class="pk" data-n="2"><img src="img/peek-b.webp" width="171" height="360" alt="" data-who="b"></div>
@@ -491,7 +491,7 @@ function price(o){const lines=[],warns=[];
   return{lines,warns,sum:lines.reduce((s,l)=>s+l[1],0)}}
 
 /* ---- 오더 목록 ---- */
-function renderOrders(){
+function renderOrders(){if(tidy())toast('잘린 카드 조각을 합쳤어요');
   let total=0,chk=0;
   const svcOpts=F.serviceCheck.options,def=svcOpts.find(y=>y.default).id,addOpts=F.addons.filter(x=>x.fee>0);
   $('#orders').innerHTML=!st.orders.length?`<div class="card empty">캡처를 올리면 오더별 매출이 여기에 나와요.</div>`:st.orders.map((o,i)=>{
@@ -588,6 +588,18 @@ function fillCard(ex,o){const full=!o.partial&&ex.partial?o:ex,other=full===o?ex
   m.tags=[...new Set([...(full.tags||[]),...(other.tags||[])])];
   m.partial=!!(ex.partial&&o.partial)&&!complete(m);m.unsure=!!(ex.unsure||o.unsure);
   return{...m,id:ex.id,adds:ex.adds||{},svc:ex.svc,svcOk:ex.svcOk,tripOff:ex.tripOff}}
+// 저장된 오더 정리: 잘린 반쪽 카드를 짝 카드에 합치고, 값이 다 찬 카드는 잘림 표시를 지움 (예전 버전에서 저장된 '이름 없음'도 여기서 정리)
+function tidy(){let n=0;
+  st.orders.forEach(o=>{if(o.partial&&complete(o))o.partial=false});
+  // 마지막으로 남은 잘린 카드끼리 한 번 더 맞춰 본다 (순번이 나중에 채워진 경우)
+  for(let i=st.orders.length-1;i>=0;i--){const o=st.orders[i];if(!o.partial)continue;
+    const j=st.orders.findIndex((x,k)=>k!==i&&sameCard(x,o));if(j>=0){st.orders[j]=fillCard(st.orders[j],o);st.orders.splice(i,1);n++}}
+  // 위가 잘려 순번·이름이 없는 조각 ↔ 아래가 잘려 중량·주소가 없는 조각: 서로 비어 있는 칸이 맞물리고 태그가 겹치는 후보가 딱 하나면 같은 카드
+  const tagOk=(x,y)=>{const a=x.tags||[],b=y.tags||[];return !a.length||!b.length||a.every(t=>b.includes(t))||b.every(t=>a.includes(t))};
+  for(let i=st.orders.length-1;i>=0;i--){const o=st.orders[i];if(!o.partial||o.seq!=null||sq(o.name))continue;
+    const c=st.orders.map((x,k)=>[x,k]).filter(([x,k])=>k!==i&&x.partial&&x.seq!=null&&tagOk(x,o)&&((Number(o.weight)>0&&!(Number(x.weight)>0))||(sq(o.address)&&!sq(x.address))));
+    if(c.length===1){const j=c[0][1];st.orders[j]=fillCard(st.orders[j],o);st.orders.splice(i,1);n++}}
+  return n}
 function mergeOrders(list){let added=0,dup=0;
   // 온전한 카드를 먼저 넣고 잘린 카드는 나중에 맞춰 붙인다
   list=list.map(o=>o.partial&&complete(o)?{...o,partial:false}:o);
@@ -595,14 +607,7 @@ function mergeOrders(list){let added=0,dup=0;
     const i=st.orders.findIndex(x=>sameCard(x,o));
     if(i>=0){st.orders[i]=fillCard(st.orders[i],o);dup++;return}
     st.orders.push({id:uid++,...o,adds:{}});added++});
-  // 마지막으로 남은 잘린 카드끼리 한 번 더 맞춰 본다 (순번이 나중에 채워진 경우)
-  for(let i=st.orders.length-1;i>=0;i--){const o=st.orders[i];if(!o.partial)continue;
-    const j=st.orders.findIndex((x,k)=>k!==i&&sameCard(x,o));if(j>=0){st.orders[j]=fillCard(st.orders[j],o);st.orders.splice(i,1);added--;dup++}}
-  // 위가 잘려 순번·이름이 없는 조각 ↔ 아래가 잘려 중량·주소가 없는 조각: 서로 비어 있는 칸이 맞물리고 태그가 겹치는 후보가 딱 하나면 같은 카드
-  const tagOk=(x,y)=>{const a=x.tags||[],b=y.tags||[];return !a.length||!b.length||a.every(t=>b.includes(t))||b.every(t=>a.includes(t))};
-  for(let i=st.orders.length-1;i>=0;i--){const o=st.orders[i];if(!o.partial||o.seq!=null||sq(o.name))continue;
-    const c=st.orders.map((x,k)=>[x,k]).filter(([x,k])=>k!==i&&x.partial&&x.seq!=null&&tagOk(x,o)&&((Number(o.weight)>0&&!(Number(x.weight)>0))||(sq(o.address)&&!sq(x.address))));
-    if(c.length===1){const j=c[0][1];st.orders[j]=fillCard(st.orders[j],o);st.orders.splice(i,1);added--;dup++}}
+  const r=tidy();added-=r;dup+=r;
   return{added:Math.max(0,added),dup}}
 async function readFiles(files){
   const s=$('#status'),drop=$('#drop'),pg=progress($('#prog'));s.classList.remove('err');drop.classList.add('busy');pg.start();
