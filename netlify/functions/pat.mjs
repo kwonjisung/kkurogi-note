@@ -1,7 +1,8 @@
 // 제품 PAT 공용 저장소 — Netlify Blobs에 JSON 한 덩어리(key "pat")로 누적 저장한다.
 // 배포를 다시 해도 데이터가 남고, 모든 기기·모임원이 같은 목록을 본다.
 // GET  /api/pat                      → { items, updatedAt }
-// POST /api/pat { op:"upsert", items } → 제품번호(없으면 이름) 기준 추가·갱신, 메모는 새 값이 비면 유지
+// POST /api/pat { op:"upsert", items } → 제품번호(없으면 이름) 기준 추가·갱신, 메모는 새 값이 비면 유지,
+//                                       PAT가 바뀌면 이전 값은 history[{pat, until}]에 기록
 // POST /api/pat { op:"memo", key, memo }
 // POST /api/pat { op:"delete", key }
 import { getStore } from "@netlify/blobs";
@@ -52,7 +53,13 @@ export default async (req) => {
         for (const n of incoming) {
           const i = idx.get(pkey(n));
           if (i == null) { idx.set(pkey(n), items.length); items.push({ ...n, addedAt: new Date().toISOString() }); }
-          else items[i] = { ...items[i], ...n, memo: n.memo || items[i].memo || "", updatedAt: new Date().toISOString() };
+          else {
+            const ex = items[i], now = new Date().toISOString();
+            // PAT가 바뀌면 이전 값을 history에 남긴다 (최근 30건).
+            const changed = ex.pat !== n.pat;
+            const history = changed ? [...(ex.history || []), { pat: ex.pat, until: now }].slice(-30) : (ex.history || []);
+            items[i] = { ...ex, ...n, memo: n.memo || ex.memo || "", history, updatedAt: now, ...(changed ? { changedAt: now } : {}) };
+          }
         }
         return items;
       });

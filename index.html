@@ -106,7 +106,9 @@ ul.plain{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}ul.pl
 .ri .nm{font-weight:600;font-size:15px}.ri small{color:var(--mute)}
 .ri .more{grid-column:2/4;display:flex;gap:8px;flex-wrap:wrap}
 .ri select,.ri .memo,.memoEdit input{height:38px;border:0;border-radius:8px;background:var(--line);color:var(--ink);padding:0 10px;font-size:15px}
-.ri .memo{flex:1 1 160px}.ri .w{color:var(--warn);font-size:12px;grid-column:2/4}
+.ri .memo{flex:1 1 160px}
+.chg{display:block;color:var(--warn);font-size:12px}
+.hist{display:block;color:var(--mute);font-size:12px}.ri .w{color:var(--warn);font-size:12px;grid-column:2/4}
 .memoEdit{display:flex;gap:8px;width:100%;margin-top:6px}.memoEdit input{flex:1}
 .tag{font-size:11px;color:var(--acc);border:1px solid var(--acc);border-radius:6px;padding:0 5px;margin-left:6px;font-weight:400}
 .empty{padding:26px 16px;text-align:center;color:var(--mute);font-size:14px}
@@ -366,6 +368,9 @@ const CATS=['선반·수납장','서랍장','옷장','침대','매트리스','�
 $('#cats').innerHTML=CATS.map(c=>`<option value="${esc(c)}">`).join('');
 const pkey=x=>PatStore.key(x);
 const pats=()=>PatStore.list();
+const md=iso=>{const d=new Date(iso);return isNaN(d)?'':`${d.getMonth()+1}/${d.getDate()}`};
+function changeLine(x){const h=x.history||[];if(!h.length)return'';const last=h[h.length-1];
+  return`<small class="chg">PAT 변경 ${esc(last.pat)}분 → ${esc(x.pat)}분 (${esc(md(x.changedAt||last.until))})</small>`+(h.length>1?`<small class="hist">이전 기록: ${h.map(r=>`${esc(r.pat)}분`).join(' → ')} → ${esc(x.pat)}분</small>`:'')}
 // 저장은 모두 PatStore(js/pat-store.js → /api/pat, Netlify Blobs)가 맡는다.
 async function save2(fn,okMsg){const s=$('#patStatus');s.classList.remove('err');
   try{await fn();renderPat();if(okMsg)toast(okMsg);return true}
@@ -376,7 +381,7 @@ function renderPat(){const q=$('#q').value.trim().toLowerCase();
   const all=pats().sort((a,b)=>(a.cat||'').localeCompare(b.cat||'')||(a.name||'').localeCompare(b.name||''));
   const list=all.filter(x=>!q||[x.name,x.no,x.cat,x.memo].join(' ').toLowerCase().includes(q));
   $('#patList').innerHTML=!all.length?`<div class="empty">아직 등록된 제품이 없어요. 상품정보 캡처를 올려 보세요.</div>`:!list.length?`<div class="empty">'${esc(q)}'에 맞는 제품이 없어요.</div>`:
-  list.map(x=>{const k=pkey(x);return`<div class="item" data-k="${esc(k)}"><div class="t"><b>${esc(x.name)}</b><small>${esc([x.no,x.cat].filter(Boolean).join(' · '))}</small>${x.memo?`<small style="display:block;color:var(--ink)">메모: ${esc(x.memo)}</small>`:''}
+  list.map(x=>{const k=pkey(x);return`<div class="item" data-k="${esc(k)}"><div class="t"><b>${esc(x.name)}${(x.history||[]).length?'<span class="tag">변경됨</span>':''}</b><small>${esc([x.no,x.cat].filter(Boolean).join(' · '))}</small>${changeLine(x)}${x.memo?`<small style="display:block;color:var(--ink)">메모: ${esc(x.memo)}</small>`:''}
     ${editing===k?`<div class="memoEdit"><input id="memoIn" value="${esc(x.memo||'')}" placeholder="메모 입력" aria-label="메모"><button type="button" class="btn pri" data-act="memosave">저장</button></div>`:''}</div>
     <span class="pat">${esc(x.pat)}분</span><button type="button" class="btn ghost" data-act="memo">메모</button><button type="button" class="btn ghost" data-act="del">${delArm===k?'한 번 더 누르면 삭제':'삭제'}</button></div>`}).join('');
   if(editing){const el=$('#memoIn');if(el)el.focus()}
@@ -397,12 +402,13 @@ let review=[];
 function renderReview(){
   if(!review.length){$('#patReview').innerHTML='';return}
   const known=new Map(pats().map(p=>[pkey(p),p]));
-  $('#patReview').innerHTML=`<div class="card rv"><div class="hd"><b>읽어 온 제품 ${review.length}개</b><span><button type="button" class="btn pri" id="rvSave">선택 항목 저장</button> <button type="button" class="btn ghost" id="rvCancel">취소</button></span></div>
+  const nNew=review.filter(r=>!known.get(pkey(r))).length,nChg=review.filter(r=>{const o=known.get(pkey(r));return o&&Number(o.pat)!==Number(r.pat)}).length;
+  $('#patReview').innerHTML=`<div class="card rv"><div class="hd"><b>읽어 온 제품 ${review.length}개 <small style="color:var(--mute);font-weight:400">· 새 제품 ${nNew} · PAT 변경 ${nChg}</small></b><span><button type="button" class="btn pri" id="rvSave">선택 항목 저장</button> <button type="button" class="btn ghost" id="rvCancel">취소</button></span></div>
   ${review.map((r,i)=>{const old=known.get(pkey(r));return`<div class="ri" data-i="${i}">
     <input type="checkbox" data-f="on" ${r.on?'checked':''} aria-label="${esc(r.name)} 저장">
     <div><div class="nm">${esc(r.name)}</div><small>${esc(r.no||'제품번호 없음')}${r.qty?` · 수량 ${esc(r.qty)}개`:''}</small></div>
     <span class="pat">${esc(r.pat)}분</span>
-    ${old?`<div class="w">이미 등록된 제품이에요 (${esc(old.pat)}분). 저장하면 새 값으로 바뀌고 메모는 유지돼요.</div>`:''}
+    ${old?(Number(old.pat)!==Number(r.pat)?`<div class="w">PAT가 바뀌었어요: 등록된 값 ${esc(old.pat)}분 → 캡처 ${esc(r.pat)}분. 저장하면 ${esc(r.pat)}분으로 바뀌고, 이전 값은 변경 기록으로 남아요. 바꾸지 않으려면 체크를 빼세요.</div>`:`<div class="w" style="color:var(--mute)">이미 등록된 제품이에요 (PAT 같음). 저장해도 PAT는 그대로고 메모는 유지돼요.</div>`):''}
     ${r.unsure?`<div class="w">AI가 확실히 못 읽었어요. 값을 확인하세요.</div>`:''}
     <div class="more"><select data-f="cat" aria-label="분류">${CATS.map(c=>`<option${c===r.cat?' selected':''}>${esc(c)}</option>`).join('')}</select>
     <input class="memo" data-f="memo" value="${esc(r.memo||'')}" placeholder="메모 (선택)" aria-label="메모"></div></div>`}).join('')}</div>`}

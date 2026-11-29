@@ -40,6 +40,6 @@
     upsert: list => call("POST", { op: "upsert", items: list }),
     setMemo: (k, memo) => call("POST", { op: "memo", key: k, memo }),
     remove: k => call("POST", { op: "delete", key: k }),
-    exportJSON: () => JSON.stringify(items.map(({ no, name, pat, cat, memo }) => ({ no, name, pat, cat, memo })), null, 1)
+    exportJSON: () => JSON.stringify(items.map(({ no, name, pat, cat, memo, history, changedAt }) => ({ no, name, pat, cat, memo, ...(history && history.length ? { history, changedAt } : {}) })), null, 1)
   };
 })();
