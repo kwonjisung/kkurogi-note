@@ -15,7 +15,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;overflow-x:clip}
 .wrap{max-width:720px;margin:auto;padding:26px 20px 40px}
-body.calc .wrap{padding-bottom:250px}
+body.calc .wrap{padding-bottom:270px}
 h1{font-size:22px;font-weight:700;margin:0 0 14px}
 h2{font-size:20px;font-weight:700;margin:0 0 4px}
 h3{font-size:15px;font-weight:600;color:var(--mute);margin:24px 0 8px}
@@ -30,7 +30,7 @@ body[data-tab=pat]{--tc:var(--t-pat)}body[data-tab=fees]{--tc:var(--t-fees)}
 .panel{background:var(--tc);border-radius:0 0 14px 14px;padding:20px 16px 24px;margin-bottom:12px}
 @media(min-width:600px){.panel{padding:24px 22px 28px}}
 /* 꾸러기 3인방 — 화면 가장자리에서 얼굴을 쏙 내민다 (transform만 써서 가볍게) */
-.hd{position:relative;min-height:108px;display:flex;align-items:flex-end}
+.hd{position:relative;min-height:118px;display:flex;align-items:flex-end}
 .panel{position:relative;overflow:hidden}
 .pk{position:absolute;overflow:hidden;pointer-events:none;z-index:2;height:auto}
 .pk img{display:block;width:100%;height:auto;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;
@@ -42,23 +42,24 @@ body[data-tab=pat]{--tc:var(--t-pat)}body[data-tab=fees]{--tc:var(--t-fees)}
 .hd h1{padding-right:150px}
 /* 제목 옆: 세 명이 탭 뒤에서 나란히 고개를 내밀고, 번갈아 통통 움직인다 */
 .crew{position:absolute;right:2px;bottom:0;display:flex;align-items:flex-end;pointer-events:none}
-.crew .pk{position:relative;width:47px;margin-left:-5px}
-.crew .pk:nth-child(2){width:51px}
+.crew .pk{position:relative;margin-left:-5px}
+/* 키: 1번·4번은 크고(약 110px) 2번·3번은 작게(약 88px) — 그림 비율이 달라 폭으로 높이를 맞춤 */
+.crew .pk[data-n="1"]{width:56px}.crew .pk[data-n="2"]{width:42px}.crew .pk[data-n="3"]{width:51px}.crew .pk[data-n="4"]{width:64px}
 .crew .pk:nth-child(1) img{rotate:-7deg}.crew .pk:nth-child(3) img{rotate:5deg}.crew .pk:nth-child(4) img{rotate:9deg}
 .crew .pk.up img{animation:bob 3.6s ease-in-out infinite}
 .crew .pk:nth-child(1).up img{animation-delay:.4s}.crew .pk:nth-child(2).up img{animation-delay:1.3s}.crew .pk:nth-child(3).up img{animation-delay:2.2s}.crew .pk:nth-child(4).up img{animation-delay:3.1s}
 .crew .pk:nth-child(1){transition-delay:0s}
 @keyframes bob{0%,70%,100%{translate:0 0}78%{translate:0 -7px}86%{translate:0 0}92%{translate:0 -3px}}
-@media(max-width:360px){.crew .pk{width:40px}.crew .pk:nth-child(2){width:43px}.hd h1{padding-right:124px}.hd{min-height:90px}}
+@media(max-width:360px){.crew{zoom:.82}.hd h1{padding-right:124px}.hd{min-height:100px}}
 @media(prefers-reduced-motion:reduce){.crew .pk.up img{animation:none}}
-.pk-b{right:0;bottom:16px;width:84px}
+.pk-b{right:0;bottom:16px;width:68px}
 #v-pat{padding-bottom:150px}
-.pk-c{position:fixed;right:max(8px,calc((100vw - 720px)/2 + 8px));width:74px;bottom:calc(84px + env(safe-area-inset-bottom))}
+.pk-c{position:fixed;right:max(8px,calc((100vw - 720px)/2 + 8px));width:86px;bottom:calc(84px + env(safe-area-inset-bottom))}
 body:not(.calc) .pk-c{display:none}
 .pk-foot{position:relative;height:150px;margin:18px -16px -24px}
 @media(min-width:600px){.pk-foot{margin:18px -22px -28px}}
-.pk-foot .pk{right:18px;bottom:0;width:80px}
-.pk-foot .pk-fd{right:96px;width:80px}
+.pk-foot .pk{right:18px;bottom:0;width:72px}
+.pk-foot .pk-fd{right:96px;width:88px}
 .bub{position:fixed;z-index:30;background:#fff;color:#121316;font-size:13px;font-weight:700;padding:6px 10px;border-radius:12px;white-space:nowrap;
   opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.35)}
 .bub.on{opacity:1;transform:none}
@@ -190,10 +191,10 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 <div class="wrap">
 <div class="hd"><h1>꾸러기 수첩</h1>
   <div class="crew" aria-hidden="true">
-    <div class="pk"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
-    <div class="pk"><img src="img/peek-b.webp" width="171" height="360" alt="" data-who="b"></div>
-    <div class="pk"><img src="img/peek-c.webp" width="191" height="330" alt="" data-who="c"></div>
-    <!-- 네 번째 멤버: 같은 그림체 캐리커처가 오면 다시 넣기 (img/peek-d.webp 교체) -->
+    <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
+    <div class="pk" data-n="2"><img src="img/peek-b.webp" width="171" height="360" alt="" data-who="b"></div>
+    <div class="pk" data-n="3"><img src="img/peek-c.webp" width="191" height="330" alt="" data-who="c"></div>
+    <!-- 네 번째 멤버(키 큼): 같은 그림체 캐리커처가 오면 <div class="pk" data-n="4"> 로 다시 넣기 -->
   </div></div>
 <nav class="tabs" aria-label="메뉴">
   <a href="#calc">매출계산</a><a href="#pat">제품 PAT</a><a href="#fees">서비스 비용</a>
