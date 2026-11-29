@@ -1,7 +1,7 @@
 // 꾸러기 수첩 인트로 (약 5.5초, 손에는 망치·드릴 번갈아, 캐릭터는 다리까지 나오는 전신 그림 img/full-*.webp) — 3D 방 안에서 세 명이 각자 박스를 들고 들어와
 // 가구마다 박스 3~4개를 쌓아 들고 와서 바닥에 펼쳐 놓고 조립한다.
 // 조립하며 나온 잔쓰레기·충진재는 정사각형 상자에 모으고, 완성한 가구를 휴대폰으로 찰칵찰칵 찍은 뒤
-// 납작해진 박스 더미와 쓰레기 상자를 들고 나간다.
+// 다 깐 박스는 접어서 애착박스(정사각형 상자)에 넣고, 나갈 땐 애착박스만 들고 나간다.
 //   1번(브이)  → 큰 옷장 3칸 (안에 서랍·옷걸이 봉, 가운데 칸 문은 열어 둠)
 //   2번(드릴)  → 책장 2칸 (책은 넣지 않음 — 우리 일이 아님)
 //   3번(손인사) → 책상 + 의자 (+ 스탠드)
@@ -289,7 +289,7 @@ function run(THREE) {
       c.boxes.forEach((g, bi) => {
         g.rotation.set(0, 0.785, 0);
         if (carry === 'full') { g.visible = true; g.position.set(cx0, carryY + bi * 0.17, cz0); g.scale.set(1, 1, 1); g.tape.visible = true; }
-        else if (carry === 'flat') { g.visible = !gone; g.position.set(cx0, carryY + bi * 0.035, cz0); g.scale.set(1, 0.18, 1); g.tape.visible = false; }
+        else if (carry === 'flat') { g.visible = false; } // 다 깐 박스는 이미 정리됨 — 나갈 땐 애착박스만
         else if (s < c.out[0][2]) {
           // 도착하면 하나씩 바닥 자리로 내려놓기 → 부품이 빠져나갈수록 납작해짐
           const land = clamp01((s - c.in[1][2] - bi * 0.07) / 0.22), [sx, sz] = c.slots[bi];
@@ -297,10 +297,17 @@ function run(THREE) {
           const hy = lerp(1, 0.18, smooth(used));
           g.visible = true; g.scale.set(1, hy, 1); g.tape.visible = used < 0.08;
           g.position.set(lerp(cx0, sx, smooth(land)), lerp(carryY + bi * 0.17, 0.08 * hy, smooth(land)) + Math.sin(Math.PI * land) * 0.25, lerp(cz0, sz, smooth(land)));
+          // 다 비운 박스는 차곡차곡 접혀서 애착박스(정사각형 상자) 속으로 쏙
+          const lastT = c.perBox[bi].length ? Math.max(...c.perBox[bi].map(p => p.t)) : c.in[1][2];
+          const tuck = clamp01((s - lastT - 0.35) / 0.35);
+          if (tuck > 0) { const [tx, tz] = c.bin0, e = smooth(tuck);
+            g.position.set(lerp(sx, tx, e), 0.05 + Math.sin(Math.PI * tuck) * 0.7 + e * 0.25, lerp(sz, tz, e));
+            g.scale.set(lerp(1, 0.35, e), lerp(hy, 0.12, e), lerp(1, 0.35, e)); g.rotation.set(0, 0.785 + e * 2, 0);
+            if (tuck >= 1) g.visible = false; }
         } else g.visible = false;
       });
       const bin = c.bin;
-      if (carry === 'flat') { bin.visible = !gone; bin.position.set(cx0, carryY + c.slots.length * 0.035 + 0.02, cz0); bin.rotation.set(0, 0.785, 0); }
+      if (carry === 'flat') { bin.visible = !gone; bin.position.set(cx0, carryY - 0.1, cz0); bin.rotation.set(0, 0.785, 0); } // 애착박스만 들고 퇴장
       else if (carry === 'full' || s < c.in[1][2] + 0.15) bin.visible = false;
       else if (s < c.out[0][2]) { bin.visible = true; bin.position.set(c.bin0[0], 0, c.bin0[1]); bin.rotation.set(0, 0.3, 0);
         const pop = clamp01((s - c.in[1][2] - 0.15) / 0.25); bin.scale.setScalar(back(pop) || 0.01); }
