@@ -56,7 +56,7 @@ body[data-tab=pat]{--tc:var(--t-pat)}body[data-tab=fees]{--tc:var(--t-fees)}
 .pk.side img{transform:translateX(105%) rotate(-16deg);transform-origin:100% 100%}
 .pk.side.up img{transform:translateX(28%) rotate(-16deg)}
 .pk.duck img{transition-duration:.18s}
-.hd h1{padding-right:150px}
+.hd h1{padding-right:200px}
 /* 제목 옆: 세 명이 탭 뒤에서 나란히 고개를 내밀고, 번갈아 통통 움직인다 */
 .crew{position:absolute;right:2px;bottom:0;display:flex;align-items:flex-end;pointer-events:none}
 .crew .pk{position:relative;margin-left:-5px}
@@ -67,7 +67,8 @@ body[data-tab=pat]{--tc:var(--t-pat)}body[data-tab=fees]{--tc:var(--t-fees)}
 .crew .pk:nth-child(1).up img{animation-delay:.4s}.crew .pk:nth-child(2).up img{animation-delay:1.3s}.crew .pk:nth-child(3).up img{animation-delay:2.2s}.crew .pk:nth-child(4).up img{animation-delay:3.1s}
 .crew .pk:nth-child(1){transition-delay:0s}
 @keyframes bob{0%,70%,100%{translate:0 0}78%{translate:0 -7px}86%{translate:0 0}92%{translate:0 -3px}}
-@media(max-width:360px){.crew{zoom:.82}.hd h1{padding-right:124px}.hd{min-height:100px}}
+@media(max-width:400px){.crew{zoom:.82}.hd h1{padding-right:166px}.hd{min-height:100px}}
+@media(max-width:340px){.crew{zoom:.7}.hd h1{padding-right:140px}}
 @media(prefers-reduced-motion:reduce){.crew .pk.up img{animation:none}}
 .pk-b{right:0;bottom:16px;width:68px}
 
@@ -230,7 +231,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
     <div class="pk" data-n="2"><img src="img/peek-b.webp" width="171" height="360" alt="" data-who="b"></div>
     <div class="pk" data-n="3"><img src="img/peek-c.webp" width="191" height="330" alt="" data-who="c"></div>
-    <!-- 네 번째 멤버(키 큼): 같은 그림체 캐리커처가 오면 <div class="pk" data-n="4"> 로 다시 넣기 -->
+    <div class="pk" data-n="4"><img src="img/peek-d.webp" width="195" height="340" alt="" data-who="d"></div>
   </div></div>
 <nav class="tabs" aria-label="메뉴">
   <a href="#calc">매출계산</a><a href="#pat">제품 PAT</a><a href="#fees">서비스 비용</a>
