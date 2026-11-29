@@ -1,6 +1,7 @@
 // 꾸러기 수첩 인트로 (5초, 캐릭터는 다리까지 나오는 전신 그림 img/full-*.webp) — 3D 방 안에서 세 명이 각자 박스를 들고 들어와
 // 가구마다 박스 3~4개를 쌓아 들고 와서 바닥에 펼쳐 놓고 조립한다.
-// 조립하며 나온 잔쓰레기·충진재는 정사각형 상자에 모으고, 나갈 때 납작해진 박스 더미와 함께 들고 나간다.
+// 조립하며 나온 잔쓰레기·충진재는 정사각형 상자에 모으고, 완성한 가구를 휴대폰으로 찰칵찰칵 찍은 뒤
+// 납작해진 박스 더미와 쓰레기 상자를 들고 나간다.
 //   1번(브이)  → 큰 옷장 3칸 (안에 서랍·옷걸이 봉, 가운데 칸 문은 열어 둠)
 //   2번(드릴)  → 책장 2칸 (책은 넣지 않음 — 우리 일이 아님)
 //   3번(손인사) → 책상 + 의자 (+ 스탠드)
@@ -152,11 +153,11 @@ function run(THREE) {
   // ---------- 꾸러기 세 명: 각자 박스를 들고 들어와 자기 자리에서만 일함 ----------
   const crew = [
     { src: 'img/full-a.webp', h: 1.75, ar: 0.40, box: [-2.2, -0.6], slots: [[-2.35, -1.75], [-2.35, -0.95], [-2.35, -0.15], [-2.35, 0.65]], bin0: [-1.5, 1.1], work: [[-1.95, -1.7], [-1.95, 0.5]],
-      in: [[3.6, 3.8, 0], [-1.85, -0.6, 0.95]], out: [[-1.85, -0.6, 3.75], [3.8, 2.6, 4.55]] },
+      in: [[3.6, 3.8, 0], [-1.85, -0.6, 0.95]], photo: { t: 3.72, at: [-1.3, 0.7], aim: [-3.2, 1.2, -0.6] }, out: [[-1.3, 0.7, 4.2], [3.8, 2.6, 4.9]] },
     { src: 'img/full-b.webp', h: 1.42, ar: 0.37, box: [-2.15, -2.45], slots: [[-2.7, -2.5], [-1.85, -2.5], [-1.0, -2.5]], bin0: [-0.6, -1.75], work: [[-2.6, -2.15], [-1.5, -2.15]],
-      in: [[3.8, 1.6, 0.1], [-1.55, -2.0, 1.0]], out: [[-1.55, -2.0, 3.8], [3.9, 1.0, 4.6]] },
+      in: [[3.8, 1.6, 0.1], [-1.55, -2.0, 1.0]], photo: { t: 3.8, at: [-1.2, -2.0], aim: [-2.15, 1.0, -3.3] }, out: [[-1.2, -2.0, 4.28], [3.9, 1.0, 4.95]] },
     { src: 'img/full-c.webp', h: 1.42, ar: 0.46, box: [0.45, -1.6], slots: [[0.35, -2.2], [0.35, -1.45], [2.85, -1.55]], bin0: [2.6, -0.7], work: [[0.7, -1.3], [2.4, -1.3]],
-      in: [[3.8, 0.0, 0.05], [0.9, -1.2, 0.9]], out: [[0.9, -1.2, 3.7], [3.9, -0.2, 4.5]] },
+      in: [[3.8, 0.0, 0.05], [0.9, -1.2, 0.9]], photo: { t: 3.68, at: [1.6, -0.9], aim: [1.6, 0.6, -2.5] }, out: [[1.6, -0.9, 4.16], [3.9, -0.2, 4.85]] },
     // 4번(키 큼): 새 그림이 오면 여기에 추가 — 예) 침대 담당, src: 'img/full-d.webp', h: 1.75, 오른쪽 앞 공간 사용
   ];
   const loader = new THREE.TextureLoader();
@@ -170,6 +171,11 @@ function run(THREE) {
     c.sh = new THREE.Mesh(new THREE.CircleGeometry(0.28, 20), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false }));
     c.sh.rotation.x = -Math.PI / 2; c.sh.position.y = 0.012; scene.add(c.sh);
     // 가구 하나에 납작한 택배 박스 3~4개
+    // 사진 찍을 휴대폰
+    c.phone = new THREE.Group(); const ph = mesh(0.19, 0.32, 0.03, mat(0x22252b, 0.4)); c.phone.add(ph);
+    const scr = mesh(0.16, 0.27, 0.005, new THREE.MeshBasicMaterial({ color: 0x9fd3ff })); scr.position.z = 0.014; c.phone.add(scr);
+    c.phone.traverse(o => { if (o.material) { o.material.depthTest = false; } o.renderOrder = 12; });
+    c.phone.visible = false; scene.add(c.phone); c.shots = [c.photo.t + 0.14, c.photo.t + 0.32]; c.shot = 0;
     c.boxes = c.slots.map(() => { const g = new THREE.Group(); const b = mesh(0.9, 0.16, 0.42, boxM); g.add(b);
       const tp = mesh(0.92, 0.02, 0.1, tapeM); tp.position.y = 0.085; g.add(tp); g.tape = tp; scene.add(g); return g; });
     // 잔쓰레기·충진재를 모으는 정사각형 상자 (위가 열려 있음)
@@ -203,6 +209,14 @@ function run(THREE) {
     el.appendChild(sp); setTimeout(() => sp.remove(), 520);
   };
 
+  // 찰칵: 가구 쪽에 하얀 플래시 + '찰칵!' 글자
+  const flash = c => {
+    const v = new THREE.Vector3(...c.photo.aim).project(cam);
+    const fx = (v.x + 1) / 2 * W(), fy = (1 - v.y) / 2 * H();
+    const f = document.createElement('i'); f.className = 'flash'; f.style.left = fx + 'px'; f.style.top = fy + 'px'; el.appendChild(f);
+    const t = document.createElement('span'); t.className = 'bang snap'; t.textContent = '찰칵!'; t.style.left = fx + 'px'; t.style.top = (fy - 34) + 'px'; el.appendChild(t);
+    setTimeout(() => { f.remove(); t.remove(); }, 450);
+  };
   const t0 = performance.now(); let popped = 0;
   el.classList.add('live');
   (function frame(now) {
@@ -213,10 +227,15 @@ function run(THREE) {
     crew.forEach((c, i) => {
       let x, z, dir = 0, moving = false, carry = null;
       if (s < c.in[1][2]) { [x, z, dir] = along(c.in, s); moving = s > c.in[0][2]; carry = 'full'; }
-      else if (s < c.out[0][2]) { // 자기 자리 안에서만 왔다갔다
+      else if (s < c.photo.t) { // 자기 자리 안에서만 왔다갔다
         const p = (s - c.in[1][2]) * 1.1 + i * 0.7, k = (Math.sin(p * Math.PI) + 1) / 2;
         x = lerp(c.work[0][0], c.work[1][0], k); z = lerp(c.work[0][1], c.work[1][1], k);
         dir = Math.cos(p * Math.PI) * ((c.work[1][0] - c.work[0][0]) + (c.work[0][1] - c.work[1][1])); moving = true;
+      } else if (s < c.out[0][2]) { // 완성한 가구 앞에서 찰칵찰칵 사진
+        const k = smooth(clamp01((s - c.photo.t) / 0.12)), p = (c.photo.t - c.in[1][2]) * 1.1 + i * 0.7, kk = (Math.sin(p * Math.PI) + 1) / 2;
+        const wx = lerp(c.work[0][0], c.work[1][0], kk), wz = lerp(c.work[0][1], c.work[1][1], kk);
+        x = lerp(wx, c.photo.at[0], k); z = lerp(wz, c.photo.at[1], k);
+        const a2 = c.photo.aim; dir = (a2[0] - x) + (z - a2[2]); moving = k < 1;
       } else if (s < c.out[1][2]) { [x, z, dir] = along(c.out, s); moving = true; carry = 'flat'; }
       else { [x, z] = [c.out[1][0], c.out[1][1]]; }
       const gone = s >= c.out[1][2] - 0.02;
@@ -225,6 +244,10 @@ function run(THREE) {
       c.sh.position.set(x, 0.012, z);
       if (dir > 0.01) c.face = 1; else if (dir < -0.01) c.face = -1;
       const w = c.h * c.ar; c.s.scale.set((c.face || 1) * w, c.h, 1);
+      const shooting = s >= c.photo.t + 0.08 && s < c.out[0][2] - 0.04;
+      c.phone.visible = shooting && !gone;
+      if (shooting) { const side = c.face || 1; c.phone.position.set(x + 0.18 * side, c.h * 0.62, z - 0.18 * side); c.phone.rotation.set(0, 0.785, 0); }
+      while (c.shot < c.shots.length && s >= c.shots[c.shot]) { if (s - c.shots[c.shot] < 0.25) flash(c); c.shot++; }
       const holding = carry != null;
       if (c.holding !== holding) { c.holding = holding;
         c.carryMats.forEach(m => { m.depthTest = !holding; m.needsUpdate = true; });
@@ -273,9 +296,9 @@ function run(THREE) {
       j.o.position.set(lerp(fx, tx, k), 0.2 + Math.sin(Math.PI * k) * 1.1 + lerp(0, 0.3, k), lerp(fz, tz, k));
       j.o.rotation.set(j.spin + k * 6, k * 5, j.spin);
     });
-    const z = clamp01((s - 4.4) / 0.6);
+    const z = clamp01((s - 4.5) / 0.5);
     cam.zoom = 1 + smooth(z) * 0.05; cam.updateProjectionMatrix();
-    if (s > 4.3) el.classList.add('fin');
+    if (s > 4.45) el.classList.add('fin');
     renderer.render(scene, cam);
     if (FREEZE != null) { if (now - t0 < 1500) requestAnimationFrame(frame); return; }
     if (s > END) { done(); return; }

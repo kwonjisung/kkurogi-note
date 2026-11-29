@@ -42,6 +42,9 @@ body[data-tab=pat]{--tc:var(--t-pat)}body[data-tab=fees]{--tc:var(--t-fees)}
 #intro .ttl p{margin:4px 0 0;color:#e8dccb;font-size:13px}
 #intro .bang{position:absolute;transform:translate(-50%,-50%);font-weight:800;color:#ffd23f;font-size:18px;text-shadow:0 2px 0 #121316,0 0 8px rgba(0,0,0,.4);pointer-events:none;animation:bang .5s ease forwards}
 @keyframes bang{0%{opacity:0;scale:.4}30%{opacity:1;scale:1.15}100%{opacity:0;scale:1;translate:0 -16px}}
+#intro .flash{position:absolute;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(255,255,255,.5) 35%,rgba(255,255,255,0) 70%);pointer-events:none;animation:flash .42s ease-out forwards}
+@keyframes flash{0%{opacity:0;scale:.6}15%{opacity:1;scale:1}100%{opacity:0;scale:1.3}}
+#intro .bang.snap{color:#fff;font-size:16px}
 #intro .skip{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;font-size:12px;color:#b9b0a4;pointer-events:none}
 /* 꾸러기 3인방 — 화면 가장자리에서 얼굴을 쏙 내민다 (transform만 써서 가볍게) */
 .hd{position:relative;min-height:118px;display:flex;align-items:flex-end}
