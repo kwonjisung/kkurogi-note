@@ -212,7 +212,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <p class="note" id="asmNote"></p>
   <h3>부가서비스</h3>
   <div class="card"><table id="tAdd"></table></div>
-  <h3>서비스 건 확인 (PAT 없는 '서비스')</h3>
+  <h3>서비스 건 기준 (출장조립)</h3>
   <ul class="plain" id="svcNote"></ul>
   <h3>양중비·사다리차</h3>
   <div class="card"><table class="stack" id="tLift"></table></div>
@@ -280,9 +280,16 @@ function asmFee(p){const a=F.assembly;const t=a.tiers.find(t=>p>=t.from&&p<=t.to
   if(t&&p<a.perPatFrom)return{fee:t.fee,label:`조립 ${p}분`};
   return{fee:Math.max(a.minimum,p*a.perPat),label:`조립 ${p}분 × ${a.perPat}`}}
 const has=(o,w)=>(o.tags||[]).some(t=>t.includes(w));
+// 같은 고객(이름, 주소가 있으면 주소 앞부분까지)으로 배송 카드가 있는지
+const nm=x=>(x.name||'').replace(/\(.*?\)|\s/g,'');
+const ad=x=>(x.address||'').replace(/\s/g,'').slice(0,12);
+function hasDeliveryFor(o){return st.orders.some(x=>x!==o&&has(x,'배송')&&nm(x)&&nm(x)===nm(o)&&(!ad(x)||!ad(o)||ad(x)===ad(o)))}
+// 서비스(조립시간 있음)인데 같은 고객의 배송이 없으면 출장조립 → 출장비 자동 추가
+function isTripAssembly(o){return (Number(o.pat)||0)>0&&(has(o,'서비스')||has(o,'설치'))&&!has(o,'배송')&&!hasDeliveryFor(o)}
 function price(o){const lines=[],warns=[];
   const pat=Number(o.pat)||0,kg=Number(o.weight)||0;
   if(pat>0){const a=asmFee(pat);lines.push([a.label,a.fee])}
+  if(isTripAssembly(o)&&!o.tripOff){const t=F.addons.find(x=>x.id==='trip');lines.push(['출장비 (배송 없는 조립)',t?t.fee:0])}
   if(has(o,'배송')||(!pat&&kg>0&&!has(o,'서비스'))){
     if(kg>0){const d=delFee(kg);lines.push([d.label,d.fee]);if(d.warn)warns.push(d.label)}
     else warns.push('중량을 못 읽었어요. 중량을 넣어 주세요')}
@@ -309,6 +316,7 @@ function renderOrders(){
       <div class="edit">
         <label>PAT<input type="number" inputmode="numeric" min="0" data-f="pat" value="${esc(o.pat||'')}" placeholder="0"></label>
         <label>kg<input type="number" inputmode="decimal" min="0" data-f="weight" value="${esc(o.weight??'')}" placeholder="0"></label>
+        ${isTripAssembly(o)?`<button type="button" class="btn" data-act="trip">${o.tripOff?'출장비 다시 넣기':'출장비 빼기'}</button>`:''}
         ${svc?`<select data-f="svc" aria-label="서비스 종류">${svcOpts.map(x=>`<option value="${esc(x.id)}"${(o.svc||def)===x.id?' selected':''}>${esc(x.name)} ${num(x.fee)}</option>`).join('')}</select>${o.svcOk?'':`<button type="button" class="btn" data-act="svcok">확인함</button>`}`:''}
         <select data-f="add" aria-label="부가서비스 추가"><option value="">+ 부가서비스</option>${addOpts.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} ${num(x.fee)}</option>`).join('')}</select>
         ${Object.entries(o.adds||{}).filter(([,n])=>n>0).map(([id,n])=>{const x=F.addons.find(a=>a.id===id);return x?`<span class="chip">${esc(x.name)} ×${n}<button type="button" data-act="unadd" data-id="${esc(id)}" aria-label="${esc(x.name)} 하나 빼기">−</button></span>`:''}).join('')}
@@ -329,6 +337,7 @@ $('#orders').addEventListener('change',e=>{const el=e.target,card=el.closest('.o
 $('#orders').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const i=Number(b.closest('.o').dataset.i),o=st.orders[i];
   if(b.dataset.act==='del'){st.orders.splice(i,1);toast('삭제했어요')}
   if(b.dataset.act==='svcok'){o.svcOk=true}
+  if(b.dataset.act==='trip'){o.tripOff=!o.tripOff}
   if(b.dataset.act==='unadd'){o.adds[b.dataset.id]=Math.max(0,(o.adds[b.dataset.id]||0)-1)}
   renderOrders()});
 $('#addOrder').addEventListener('click',()=>{st.orders.push({id:uid++,manual:true,seq:null,name:'직접 추가',pat:0,weight:null,tags:['배송'],address:'',time:'',adds:{}});renderOrders();toast('오더를 추가했어요. PAT·중량을 넣어 주세요')});
@@ -397,7 +406,7 @@ function buildFees(){
   $('#tAsm').innerHTML=`<thead><tr><th>PAT 구간</th><th class="n">조립비</th></tr></thead><tbody>${a.tiers.map(t=>`<tr><td>${t.from}–${t.to}분</td><td class="n">${won(t.fee)}</td></tr>`).join('')}<tr><td>${a.perPatFrom}분 이상</td><td class="n">분당 ${won(a.perPat)}</td></tr></tbody>`;
   $('#asmNote').textContent=`계약서에는 조립 최소금액 ${won(a.minimum)}, 최소 PAT ${a.minimumPat}분으로 적혀 있어요. 매출계산은 38분 이상일 때 PAT×478원과 최소금액 중 큰 값을 써요. 38분 미만에도 최소금액이 적용되는지는 회사에 확인하세요.`;
   $('#tAdd').innerHTML=`<thead><tr><th>항목</th><th class="n">지급가</th></tr></thead><tbody>${F.addons.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${won(x.fee)}</td></tr>`).join('')}<tr><td>PAT 1분당</td><td class="n">${won(a.perPat)}</td></tr></tbody>`;
-  $('#svcNote').innerHTML=`<li>${esc(F.serviceCheck.note)}</li>`+F.serviceCheck.options.map(x=>`<li>${esc(x.name)}: ${won(x.fee)}${x.default?' (기본)':''}</li>`).join('');
+  $('#svcNote').innerHTML=(F.tripRule?`<li>${esc(F.tripRule)}</li>`:'')+`<li>${esc(F.serviceCheck.note)}</li>`+F.serviceCheck.options.map(x=>`<li>${esc(x.name)}: ${won(x.fee)}${x.default?' (기본)':''}</li>`).join('');
   $('#tLift').innerHTML=`<thead><tr><th>층수</th><th>무게</th><th>지급</th><th>비고</th></tr></thead><tbody>${F.liftRules.map(r=>`<tr><td>${esc(r.floor)}</td><td>${esc(r.weight)}</td><td>${esc(r.pay)}</td><td>${esc(r.memo)}</td></tr>`).join('')}</tbody>`;
   $('#liftNotes').innerHTML=F.liftNotes.map(n=>`<li>${esc(n)}</li>`).join('');
   $('#cancel').innerHTML=F.cancel.notes.map(n=>`<li>${esc(n)}</li>`).join('')}
