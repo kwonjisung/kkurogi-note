@@ -184,12 +184,6 @@
       "name": "사다리차",
       "fee": 0,
       "unit": "건"
-    },
-    {
-      "id": "saver",
-      "name": "알뜰배송",
-      "fee": 0,
-      "unit": "건"
     }
   ],
   "liftRules": [
