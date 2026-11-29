@@ -283,7 +283,6 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="pk pk-c"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
-<div class="bub" id="bub" aria-hidden="true"></div>
 <div class="bar" aria-live="polite"><div>
   <div class="line" id="sumLine">오더 0건</div>
   <div class="tot"><span>예상 매출</span><strong id="total">0원</strong></div>
@@ -334,13 +333,15 @@ function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'cal
 /* ---- 꾸러기 3인방: 탭을 바꿀 때마다 쏙 나오고, 누르면 한마디 하고 숨었다 다시 나온다 ---- */
 const LINES={a:['브이! 오늘도 화이팅','PAT 확인했지?','출발 전 스트레칭!'],b:['드릴 충전했어?','벽고정 잊지 마!','조립은 나한테 맡겨'],c:['안녕! 안전운전~','캡처 올려봐!','오늘 매출 대박 기원']};
 function peekShow(){const all=[...document.querySelectorAll('.pk')];all.forEach(p=>p.classList.remove('up'));all.forEach((p,i)=>setTimeout(()=>p.classList.add('up'),300+(p.closest('.crew')?i*140:200)))}
-let bubT=0;
-document.addEventListener('click',e=>{const img=e.target.closest('.pk img');if(!img)return;const pk=img.parentElement,b=$('#bub');
+// 캐릭터마다 말풍선·타이머를 따로 둬서, 여러 명을 연달아 눌러도 모두 다시 올라온다
+const pkTimer=new WeakMap(),pkBub=new WeakMap();
+document.addEventListener('click',e=>{const img=e.target.closest('.pk img');if(!img)return;const pk=img.parentElement;
+  let b=pkBub.get(pk);if(!b){b=document.createElement('div');b.className='bub';b.setAttribute('aria-hidden','true');document.body.appendChild(b);pkBub.set(pk,b)}
   const say=LINES[img.dataset.who]||['헤헤'];b.textContent=say[Math.floor(Math.random()*say.length)];
   const r=pk.getBoundingClientRect(),bw=b.offsetWidth||140;
   b.style.left=Math.max(8,Math.min(innerWidth-bw-8,r.left+r.width/2-bw/2))+'px';b.style.top=Math.max(8,r.top-36)+'px';
-  b.classList.add('on');clearTimeout(bubT);pk.classList.add('duck');pk.classList.remove('up');
-  bubT=setTimeout(()=>{b.classList.remove('on');pk.classList.remove('duck');pk.classList.add('up')},1300)});
+  b.classList.add('on');clearTimeout(pkTimer.get(pk));pk.classList.add('duck');pk.classList.remove('up');
+  pkTimer.set(pk,setTimeout(()=>{b.classList.remove('on');pk.classList.remove('duck');pk.classList.add('up')},1300))});
 addEventListener('hashchange',()=>{route();peekShow()});route();peekShow();
 
 /* ---- 요금 계산 ---- */
