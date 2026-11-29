@@ -57,6 +57,7 @@ body[data-tab=pat]{--tc:var(--t-pat)}body[data-tab=fees]{--tc:var(--t-fees)}
 .pk.side.up img{transform:translateX(28%) rotate(-16deg)}
 .pk.duck img{transition-duration:.18s}
 .hd h1{padding-right:200px}
+.ver{display:inline-block;font-size:11px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 8px;vertical-align:4px;margin-left:4px;white-space:nowrap}
 /* 제목 옆: 세 명이 탭 뒤에서 나란히 고개를 내밀고, 번갈아 통통 움직인다 */
 .crew{position:absolute;right:2px;bottom:0;display:flex;align-items:flex-end;pointer-events:none}
 .crew .pk{position:relative;margin-left:-5px}
@@ -226,7 +227,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩</h1>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.0 · 2026.11.29</span></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
     <div class="pk" data-n="2"><img src="img/peek-b.webp" width="171" height="360" alt="" data-who="b"></div>
