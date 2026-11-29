@@ -234,7 +234,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.0 · 2026.11.29</span></h1>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.1 · 2026.11.29</span></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
     <div class="pk" data-n="2"><img src="img/peek-b.webp" width="171" height="360" alt="" data-who="b"></div>
@@ -621,22 +621,20 @@ function confirmPatChanges(list){
    const c=e.target.closest('[data-close]');if(c){close(c.closest('.modal'));return}
    if(e.target.classList&&e.target.classList.contains('modal')&&e.target.id!=='chgModal')close(e.target)});
  document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;document.querySelectorAll('.modal:not([hidden])').forEach(m=>{if(m.id!=='chgModal')close(m)})});}
-let editing=null,delArm=null;
+let editing=null;
 function renderPat(){const q=$('#q').value.trim().toLowerCase();
   const all=pats().sort((a,b)=>(a.cat||'').localeCompare(b.cat||'')||(a.name||'').localeCompare(b.name||''));
   const list=all.filter(x=>!q||[x.name,x.no,x.cat,x.memo].join(' ').toLowerCase().includes(q));
   $('#patList').innerHTML=!all.length?`<div class="empty">아직 등록된 제품이 없어요. 상품정보 캡처를 올려 보세요.</div>`:!list.length?`<div class="empty">'${esc(q)}'에 맞는 제품이 없어요.</div>`:
-  list.map(x=>{const k=pkey(x);return`<div class="item" data-k="${esc(k)}"><div class="t"><b>${esc(x.name)}${(x.history||[]).length?'<span class="tag">변경됨</span>':''}</b><small>${esc([x.no,x.cat].filter(Boolean).join(' · '))}</small>${changeLine(x)}${x.memo?`<small style="display:block;color:var(--ink)">메모: ${esc(x.memo)}</small>`:''}
+  list.map(x=>{const k=pkey(x);return`<div class="item" data-k="${esc(k)}"><div class="t"><b>${esc(x.name)}${(x.history||[]).length?'<span class="tag">변경됨</span>':''}</b><small>${esc([x.no,x.cat].filter(Boolean).join(' · '))}</small>${changeLine(x)}${x.memo?`<small style="display:block;color:var(--ink)">${esc(x.memo.replace(/^메모\s*[:：]\s*/,""))}</small>`:''}
     ${editing===k?`<div class="memoEdit"><input id="memoIn" value="${esc(x.memo||'')}" placeholder="메모 입력" aria-label="메모"><button type="button" class="btn pri" data-act="memosave">저장</button></div>`:''}</div>
-    <span class="pat">${esc(x.pat)}분</span><button type="button" class="btn ghost" data-act="memo">메모</button><button type="button" class="btn ghost" data-act="del">${delArm===k?'한 번 더 누르면 삭제':'삭제'}</button></div>`}).join('');
+    <span class="pat">${esc(x.pat)}분</span><button type="button" class="btn ghost" data-act="memo">메모</button></div>`}).join('');
   if(editing){const el=$('#memoIn');if(el)el.focus()}
   $('#outPat').value=PatStore.exportJSON();syncNote()}
 $('#q').addEventListener('input',renderPat);
 $('#patList').addEventListener('click',async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const k=b.closest('.item').dataset.k;
   if(b.dataset.act==='memo'){editing=editing===k?null:k;renderPat()}
-  if(b.dataset.act==='memosave'){const memo=$('#memoIn').value.trim();b.disabled=true;if(await save2(()=>PatStore.setMemo(k,memo),'메모를 저장했어요')){editing=null;renderPat()}else b.disabled=false}
-  if(b.dataset.act==='del'){if(delArm!==k){delArm=k;renderPat();setTimeout(()=>{if(delArm===k){delArm=null;renderPat()}},3000);return}
-    delArm=null;await save2(()=>PatStore.remove(k),'삭제했어요')}});
+  if(b.dataset.act==='memosave'){const memo=$('#memoIn').value.trim().replace(/^메모\s*[:：]\s*/,'');b.disabled=true;if(await save2(()=>PatStore.setMemo(k,memo),'메모를 저장했어요')){editing=null;renderPat()}else b.disabled=false}});
 $('#patForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);
   const item={name:f.get('name').trim(),no:f.get('no').trim(),pat:Number(f.get('pat')),cat:f.get('cat').trim(),memo:f.get('memo').trim()};
   const list=await confirmPatChanges([item]);if(!list)return;
