@@ -10,6 +10,7 @@
 //   3번(손인사) → 책상 + 의자 (+ 스탠드)
 //   4번(햄버거) → 침대 (다리·옆판·머리판·갈빗살·매트리스·베개·이불)
 // Three.js는 js/vendor에 함께 둠(CDN 의존 없음). 3D를 못 띄우면 인트로를 건너뜀.
+import { makeSfx } from './intro-sfx.js';
 const el = document.getElementById('intro');
 const done = (() => { let gone = false; return () => {
   if (gone || !el) return; gone = true;
@@ -37,6 +38,15 @@ else {
 
 function run(THREE) {
   const END = 5.45; // 마지막 사람이 나간 뒤(약 4.95초) 0.5초 멈췄다가 끝
+  // 효과음 (영상 만들기용 멈춤 모드에선 끔). 브라우저가 막으면 '소리 켜기' 버튼으로 켬
+  const sfx = FREEZE == null ? (() => { try { return makeSfx(); } catch (e) { return null; } })() : null;
+  const sndBtn = el.querySelector('.snd');
+  const sndLabel = () => { if (!sndBtn || !sfx) return; const off = sfx.blocked || !sfx.on; sndBtn.textContent = off ? '🔇 소리 켜기' : '🔊 소리'; sndBtn.setAttribute('aria-pressed', String(!off)); };
+  if (sfx && sndBtn) {
+    sndBtn.hidden = false;
+    sndBtn.addEventListener('click', async e => { e.stopPropagation(); if (sfx.blocked) { await sfx.unlock(); if (!sfx.on) sfx.toggle(); } else sfx.toggle(); sndLabel(); });
+    sfx.unlock().then(sndLabel); sndLabel();
+  }
   const canvas = el.querySelector('canvas');
   const W = () => el.clientWidth, H = () => el.clientHeight;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -176,7 +186,7 @@ function run(THREE) {
     { src: 'img/full-c.webp', h: 1.42, ar: 0.46, box: [0.45, -1.6], slots: [[0.35, -2.2], [0.35, -1.45], [2.85, -1.55]], bin0: [2.6, -0.7], work: [[0.7, -1.3], [2.4, -1.3]],
       in: [[3.8, 0.0, 0.05], [0.9, -1.2, 0.9]], photo: { t: 3.68, at: [1.6, -0.9], aim: [1.6, 0.6, -2.5] }, ball: { rest: [3.15, -0.3] }, out: [[1.6, -0.9, 4.16], [2.5, -0.35, 4.36], [2.05, 0.45, 4.55], [3.0, 1.0, 4.72], [3.95, 1.5, 4.88]] },
     { src: 'img/full-d.webp', h: 1.75, ar: 0.42, box: [0.9, 1.8], slots: [[0.85, 0.95], [0.85, 1.75], [0.85, 2.55]], bin0: [0.25, 3.0], work: [[1.4, 3.1], [2.9, 3.1]],
-      in: [[3.9, 3.9, 0.15], [1.7, 3.1, 0.95]], photo: { t: 3.76, at: [3.25, 3.05], aim: [2.2, 0.5, 1.75] }, out: [[3.25, 3.05, 4.24], [3.9, 3.9, 4.92]] },
+      in: [[3.9, 3.9, 0.15], [1.7, 3.1, 0.95]], photo: { t: 3.76, at: [3.25, 3.05], aim: [2.2, 0.5, 1.75] }, dropDrill: { t: 2.3, len: 0.7 }, out: [[3.25, 3.05, 4.24], [3.9, 3.9, 4.92]] },
   ];
   const loader = new THREE.TextureLoader();
   
@@ -254,7 +264,8 @@ function run(THREE) {
     sp.style.left = ((v.x + 1) / 2 * W()) + 'px'; sp.style.top = ((1 - v.y) / 2 * H() - 18) + 'px';
     el.appendChild(sp); if (FREEZE == null) setTimeout(() => sp.remove(), 520);
   };
-  const pop = (v3, i) => {
+  const pop = (v3, i, snd = true) => {
+    if (snd && sfx) sfx.ttukttak();
     const v = v3.clone().project(cam);
     const sp = document.createElement('span'); sp.className = 'bang'; sp.textContent = words[i % words.length]; if (FREEZE != null) sp.dataset.born = window.__introT ?? FREEZE;
     sp.style.left = ((v.x + 1) / 2 * W()) + 'px'; sp.style.top = ((1 - v.y) / 2 * H() - 18) + 'px';
@@ -275,6 +286,14 @@ function run(THREE) {
     const d = new THREE.Mesh(new THREE.CircleGeometry(0.06, 12), new THREE.MeshBasicMaterial({ color: 0x2a211a })); d.position.z = 0.002; g.add(d);
     g.visible = false; room.add(g); return g;
   });
+  // 4번이 드릴을 떨어뜨려 찍힌 바닥 자국 (패인 자리 + 잔금)
+  const dent = new THREE.Group(); dent.visible = false; dent.renderOrder = 1; scene.add(dent);
+  { const dm = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, depthWrite: false });
+    const pit = new THREE.Mesh(new THREE.CircleGeometry(0.11, 7), dm(0x5a3a22)); pit.rotation.x = -Math.PI / 2; pit.scale.set(1.3, 0.8, 1); dent.add(pit);
+    const core = new THREE.Mesh(new THREE.CircleGeometry(0.05, 6), dm(0x2e1e12)); core.rotation.x = -Math.PI / 2; core.position.y = 0.002; dent.add(core);
+    [0.3, 1.6, 2.6, 3.9, 5.0].forEach((ang, k) => { const L = 0.13 + (k % 2) * 0.08, cr = new THREE.Mesh(new THREE.PlaneGeometry(L, 0.018), dm(0x3a2616));
+      cr.rotation.x = -Math.PI / 2; cr.rotation.z = ang; cr.position.set(Math.cos(ang) * (0.08 + L / 2), 0.003, -Math.sin(ang) * (0.08 + L / 2)); dent.add(cr); });
+    dent.traverse(o => { o.renderOrder = 1; }); }
   // 벌집을 다 뚫고 나면 그 위에 거울을 걸어 싹 가린다
   const mirror = new THREE.Group(); mirror.position.set(-0.36, 1.52, -3.47); mirror.visible = false; room.add(mirror);
   { const fr = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.04), new THREE.MeshBasicMaterial({ color: 0x8a5a34 })); mirror.add(fr);
@@ -299,6 +318,7 @@ function run(THREE) {
 
   // 찰칵: 가구 쪽에 하얀 플래시 + '찰칵!' 글자
   const flash = c => {
+    if (sfx) sfx.click();
     const v = new THREE.Vector3(...c.photo.aim).project(cam);
     const fx = (v.x + 1) / 2 * W(), fy = (1 - v.y) / 2 * H();
     const f = document.createElement('i'); f.className = 'flash'; if (FREEZE != null) f.dataset.born = window.__introT ?? FREEZE; f.style.left = fx + 'px'; f.style.top = fy + 'px'; el.appendChild(f);
@@ -309,7 +329,7 @@ function run(THREE) {
   const t0 = performance.now(); let popped = 0;
   el.classList.add('live');
   (function frame(now) {
-    if (!el.isConnected) { renderer.dispose(); return; }
+    if (!el.isConnected) { renderer.dispose(); if (sfx) sfx.close(); return; }
     const s = FREEZE != null ? (window.__introT ?? FREEZE) : (now - t0) / 1000;
     room.position.y = s < 0.3 ? -0.4 * (1 - s / 0.3) : 0;
 
@@ -321,6 +341,9 @@ function run(THREE) {
         const p = (D.start - c.in[1][2]) * 1.1 + i * 0.7, kk = (Math.sin(p * Math.PI) + 1) / 2;
         x = lerp(lerp(c.work[0][0], c.work[1][0], kk), D.spot[0], k); z = lerp(lerp(c.work[0][1], c.work[1][1], kk), D.spot[1], k);
         dir = 1; moving = k < 1; c.drilling = s >= D.t0;
+      }
+      else if (c.dropDrill && c.dropDrill.from && s >= c.dropDrill.t && s < c.dropDrill.t + c.dropDrill.len) { // 앗! 드릴 떨어뜨림 — 멈칫
+        x = c.dropDrill.from[3]; z = c.dropDrill.from[4]; dir = 0;
       }
       else if (s < c.photo.t) { // 자기 자리 안에서만 왔다갔다
         const p = (s - c.in[1][2]) * 1.1 + i * 0.7, k = (Math.sin(p * Math.PI) + 1) / 2;
@@ -342,6 +365,7 @@ function run(THREE) {
         // 부르르 떨다가 발밑 불꽃 뿜으며 하늘로 슝
         const t1 = c.out[0][2]; carry = 'flat'; x = c.photo.at[0]; z = c.photo.at[1];
         const dt = s - t1 - 0.12; c.lift = dt > 0 ? 22 * dt * dt + dt * 1.5 : 0;
+        if (dt > 0 && !c.whooshed) { c.whooshed = true; if (sfx) sfx.whoosh(); }
         if (dt <= 0) x += Math.sin(s * 90) * 0.03;
       } else if (s < c.out[c.out.length - 1][2]) { [x, z, dir] = along(c.out, s); moving = true; carry = 'flat'; }
       else { const L = c.out[c.out.length - 1]; [x, z] = [L[0], L[1]]; }
@@ -373,13 +397,27 @@ function run(THREE) {
       const bashing = c.exit === 'hammer' && s >= c.out[0][2] + 0.15 && s < c.out[0][2] + 0.47;
       c.hammer.visible = (working && !useDrill) || bashing; c.drill.visible = working && useDrill && !bashing;
       if (bashing) { c.hammer.position.set(x - 0.22, c.h * 0.5, z); c.hammer.rotation.set(0, 0.785, 0.6 + Math.abs(Math.sin((s - c.out[0][2]) * 30)) * 1.2);
-        for (const ht of [0.2, 0.3, 0.4]) { const T = c.out[0][2] + ht; if (s >= T && !(c.hits || (c.hits = {}))[ht]) { c.hits[ht] = 1; if (s - T < 0.1) pop(new THREE.Vector3(-3.45, 1.1, 1.65), 4); } } }
+        for (const ht of [0.2, 0.3, 0.4]) { const T = c.out[0][2] + ht; if (s >= T && !(c.hits || (c.hits = {}))[ht]) { c.hits[ht] = 1; if (s - T < 0.1) { pop(new THREE.Vector3(-3.45, 1.1, 1.65), 4, false); if (sfx) sfx.bang(); } } } }
       if (c.hammer.visible && !bashing) { c.hammer.position.set(hx, hy, hz); c.hammer.rotation.set(0, 0.785, side0 * (-0.4 - Math.abs(Math.sin(s * 14 + i)) * 1.0)); } // 쾅쾅 내려치기
       const combing = c.drillWall && s >= c.drillWall.t0 && s < c.photo.t;
       if (combing) { c.hammer.visible = false; c.drill.visible = true;
         const n = Math.min(combPos.length - 1, Math.floor((s - c.drillWall.t0) / c.drillWall.dt)), [cx1, cy1] = combPos[n];
         c.drill.position.set(cx1 - 0.18, cy1 - 0.2, -3.25); c.drill.rotation.set(Math.sin(s * 60) * 0.06, Math.PI / 2, 0.05); }
       else if (c.drill.visible) { c.drill.position.set(hx, hy, hz); c.drill.rotation.set(Math.sin(s * 40) * 0.05, side0 > 0 ? 0.785 : 0.785 + Math.PI, 0); }        // 드르륵 떨림
+      if (c.dropDrill) { // 4번: 작업하다 드릴을 바닥에 툭 떨어뜨림 → 바닥이 찍힘
+        const D = c.dropDrill, a = s - D.t;
+        if (a >= 0 && a < D.len) {
+          if (!D.from) D.from = [hx, hy, hz, x, z, side0];
+          const [fx, fy, fz] = D.from, k = clamp01(a / 0.2), b = a > 0.2 ? Math.abs(Math.sin((a - 0.2) * 14)) * 0.12 * Math.max(0, 1 - (a - 0.2) / 0.3) : 0;
+          c.hammer.visible = false; c.drill.visible = true;
+          c.drill.position.set(fx + 0.4 * k * D.from[5], lerp(fy, 0.07, k * k) + b, fz + 0.4 * k);
+          c.drill.rotation.set(k * 0.4, 0.785, k * 1.55 * D.from[5]);
+          if (a >= 0.2 && !D.hit) { D.hit = true; dent.position.set(fx + 0.4 * D.from[5], 0.016, fz + 0.4);
+            if (FREEZE == null || a - 0.2 < 0.05) { popWord(new THREE.Vector3(fx + 0.4 * D.from[5], 0.3, fz + 0.4), '쿵!'); popWord(new THREE.Vector3(x, c.h + 0.15, z), '앗!'); }
+            if (sfx) sfx.thud(); }
+        } else if (a < 0) D.from = null;
+        dent.visible = a >= 0.2; if (dent.visible) dent.scale.setScalar(Math.min(1.6, 0.6 + (a - 0.2) * 8));
+      }
       const shooting = s >= c.photo.t + 0.08 && s < c.out[0][2] - 0.04;
       c.phone.visible = shooting && !gone;
       if (shooting) { const side = c.face || 1; c.phone.position.set(x + 0.18 * side, c.h * 0.62, z - 0.18 * side); c.phone.rotation.set(0, 0.785, 0); }
@@ -424,6 +462,7 @@ function run(THREE) {
 
     { const B = crew[1], D = B.drillWall;
       comb.forEach((g, k) => { g.visible = s >= D.t0 + k * D.dt + 0.06; });
+      { const hn = Math.floor((s - D.t0) / D.dt); if (sfx && hn >= 0 && hn < combPos.length && hn !== D.lastN) { D.lastN = hn; sfx.drill(0.085, 0.9); } }
       const n = Math.floor((s - D.t0) / D.dt), on = s >= D.t0 && s < D.t0 + combPos.length * D.dt;
       dust.forEach((m, j) => { const k = ((s - D.t0) / D.dt - n) + j * 0.25; m.visible = on && k < 1;
         if (m.visible) { const [px, py] = combPos[Math.min(n, combPos.length - 1)]; m.position.set(px + j * 0.03, py - k * 0.25, -3.42 + k * 0.15); m.scale.setScalar(0.5 + k); m.material.opacity = 0.8 * (1 - k); } });
@@ -432,7 +471,7 @@ function run(THREE) {
       mirror.visible = s >= m0;
       if (mirror.visible) { const e = k < 1 ? 1 - Math.pow(1 - k, 3) * Math.cos(k * 9) : 1; mirror.position.y = 1.52 + 0.5 * (1 - e); mirror.rotation.z = (1 - k) * 0.12;
         const g = mirror.userData.glint, q = clamp01((s - m0 - 0.18) / 0.35); g.position.x = -0.32 + q * 0.64; g.material.opacity = q > 0 && q < 1 ? 0.85 * Math.sin(q * Math.PI) : 0; }
-      if (s >= m0 + 0.12 && !D.mir) { D.mir = 1; if (FREEZE == null || s - m0 - 0.12 < 0.05) popWord(new THREE.Vector3(-0.36, 2.15, -3.4), '짠~ 거울!'); } }
+      if (s >= m0 + 0.12 && !D.mir) { D.mir = 1; if (sfx) sfx.chime(); if (FREEZE == null || s - m0 - 0.12 < 0.05) popWord(new THREE.Vector3(-0.36, 2.15, -3.4), '짠~ 거울!'); } }
     { const A = crew[0], t1 = A.out[0][2]; const g = smooth(clamp01((s - t1 - 0.2) / 0.25)); hole.scale.set(Math.max(0.001, g), Math.max(0.001, g), 1); }
     { const B = crew[1], t1 = B.out[0][2], on = s >= t1 + 0.05 && s < B.out[1][2];
       fire.visible = on; if (on) { fire.position.set(B.photo.at[0], (B.lift || 0) + 0.05, B.photo.at[1]); fire.scale.set(1, 0.8 + Math.random() * 0.5, 1); }
@@ -459,9 +498,15 @@ function run(THREE) {
       j.o.position.set(lerp(fx, tx, k), 0.2 + Math.sin(Math.PI * k) * 1.1 + lerp(0, 0.3, k), lerp(fz, tz, k));
       j.o.rotation.set(j.spin + k * 6, k * 5, j.spin);
     });
+    // 일하는 동안 뚝딱뚝딱·드르륵 배경 소리 (일하는 사람 중 한 명씩 번갈아)
+    if (sfx && s >= (frame.next || 0)) {
+      const busy = crew.filter(c => !(c.drillWall && s >= c.drillWall.t0 && s < c.photo.t) && !(c.dropDrill && s >= c.dropDrill.t && s < c.dropDrill.t + c.dropDrill.len) && s < c.photo.t && (c.hammer.visible || c.drill.visible));
+      if (busy.length) { const c = busy[Math.floor(Math.random() * busy.length)]; if (c.drill.visible) sfx.drill(0.12, 0.6); else sfx.tok(0.75); }
+      frame.next = s + 0.15 + Math.random() * 0.1;
+    }
     const z = clamp01((s - 4.85) / 0.5);
     cam.zoom = 1 + smooth(z) * 0.05; cam.updateProjectionMatrix();
-    if (s > 4.6) el.classList.add('fin');
+    if (s > 4.6) { if (!el.classList.contains('fin') && sfx) sfx.ding(); el.classList.add('fin'); }
     renderer.render(scene, cam);
     if (FREEZE != null) { // 영상 만들기용: 효과 글자·플래시·제목을 인트로 시각에 맞춰 멈춰 그림
       el.querySelectorAll('[data-born]').forEach(n => { const age = s - +n.dataset.born; if (age > 0.52 || age < 0) n.remove(); else { n.style.animationPlayState = 'paused'; n.style.animationDelay = (-age) + 's'; } });
