@@ -282,10 +282,12 @@ function run(THREE) {
       while (c.shot < c.shots.length && s >= c.shots[c.shot]) { if (s - c.shots[c.shot] < 0.25) flash(c); c.shot++; }
       const holding = carry != null;
       if (c.holding !== holding) { c.holding = holding;
-        c.carryMats.forEach(m => { m.depthTest = !holding; m.needsUpdate = true; });
+        // 사람 그림(투명 스프라이트)은 투명 단계에서 그려지므로, 들고 있는 박스도 투명 단계로 옮겨 사람보다 나중에(앞에) 그림
+        c.carryMats.forEach(m => { m.depthTest = !holding; m.transparent = holding; m.needsUpdate = true; });
         [...c.boxes, c.bin].forEach(g => g.traverse(o => { o.renderOrder = holding ? 11 : 0; })); }
       // 들고 들어올 땐 박스 3~4개를 쌓아서, 나갈 땐 납작한 박스 더미 + 쓰레기 상자를 들고
-      const carryY = 0.5 + c.s.position.y, cx0 = x + 0.34, cz0 = z + 0.34;
+      // 들고 다니는 박스는 가슴~얼굴 높이로 번쩍 (얼굴이 가려져도 됨), 항상 사람 앞에 보이게
+      const carryY = c.h * 0.42 + c.s.position.y, cx0 = x + 0.3, cz0 = z + 0.3;
       c.boxes.forEach((g, bi) => {
         g.rotation.set(0, 0.785, 0);
         if (carry === 'full') { g.visible = true; g.position.set(cx0, carryY + bi * 0.17, cz0); g.scale.set(1, 1, 1); g.tape.visible = true; }
@@ -307,7 +309,7 @@ function run(THREE) {
         } else g.visible = false;
       });
       const bin = c.bin;
-      if (carry === 'flat') { bin.visible = !gone; bin.position.set(cx0, carryY - 0.1, cz0); bin.rotation.set(0, 0.785, 0); } // 애착박스만 들고 퇴장
+      if (carry === 'flat') { bin.visible = !gone; bin.position.set(cx0, c.h * 0.5 + c.s.position.y, cz0); bin.rotation.set(0, 0.785, 0); bin.scale.setScalar(1.15); } // 애착박스만 얼굴 앞에 번쩍 들고 퇴장
       else if (carry === 'full' || s < c.in[1][2] + 0.15) bin.visible = false;
       else if (s < c.out[0][2]) { bin.visible = true; bin.position.set(c.bin0[0], 0, c.bin0[1]); bin.rotation.set(0, 0.3, 0);
         const pop = clamp01((s - c.in[1][2] - 0.15) / 0.25); bin.scale.setScalar(back(pop) || 0.01); }
