@@ -67,6 +67,13 @@ body[data-tab=pat]{--tc:var(--t-pat)}body[data-tab=fees]{--tc:var(--t-fees)}
 .crew .pk.up img{animation:bob 3.6s ease-in-out infinite}
 .crew .pk:nth-child(1).up img{animation-delay:.4s}.crew .pk:nth-child(2).up img{animation-delay:1.3s}.crew .pk:nth-child(3).up img{animation-delay:2.2s}.crew .pk:nth-child(4).up img{animation-delay:3.1s}
 .crew .pk:nth-child(1){transition-delay:0s}
+/* 누르면: 앞으로 나와(크게·앞쪽 겹침) 말하듯 고개 들썩 */
+.crew .pk{transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.crew .pk.talk{overflow:visible;z-index:5;transform:translateY(6px) scale(1.22);transform-origin:50% 100%}
+.crew .pk.talk img{animation:talk .32s ease-in-out infinite alternate!important}
+.crew:has(.talk) .pk:not(.talk) img{filter:brightness(.72)}
+@keyframes talk{0%{transform:translateY(0) rotate(-3deg)}100%{transform:translateY(-4px) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){.crew .pk.talk img{animation:none!important}}
 @keyframes bob{0%,70%,100%{translate:0 0}78%{translate:0 -7px}86%{translate:0 0}92%{translate:0 -3px}}
 @media(max-width:400px){.crew{zoom:.82}.hd h1{padding-right:166px}.hd{min-height:100px}}
 @media(max-width:340px){.crew{zoom:.7}.hd h1{padding-right:140px}}
@@ -404,9 +411,10 @@ document.addEventListener('click',e=>{const img=e.target.closest('.pk img');if(!
   let b=pkBub.get(pk);if(!b){b=document.createElement('div');b.className='bub';b.setAttribute('aria-hidden','true');document.body.appendChild(b);pkBub.set(pk,b)}
   const say=[...(LINES[img.dataset.who]||[]),...COMMON];b.textContent=say[Math.floor(Math.random()*say.length)];
   const r=pk.getBoundingClientRect(),bw=b.offsetWidth||140;
-  b.style.left=Math.max(8,Math.min(innerWidth-bw-8,r.left+r.width/2-bw/2))+'px';b.style.top=Math.max(8,r.top-36)+'px';
-  b.classList.add('on');clearTimeout(pkTimer.get(pk));pk.classList.add('duck');pk.classList.remove('up');
-  pkTimer.set(pk,setTimeout(()=>{b.classList.remove('on');pk.classList.remove('duck');pk.classList.add('up')},1300))});
+  b.style.left=Math.max(8,Math.min(innerWidth-bw-8,r.left+r.width/2-bw/2))+'px';b.style.top=Math.max(8,r.top-(pk.closest('.crew')?52:36))+'px';
+  // 누른 사람이 나머지 앞으로 쑥 나와서 말하듯 들썩, 끝나면 제자리
+  b.classList.add('on');clearTimeout(pkTimer.get(pk));pk.classList.add('up','talk');
+  pkTimer.set(pk,setTimeout(()=>{b.classList.remove('on');pk.classList.remove('talk')},1600))});
 addEventListener('hashchange',()=>{route();peekShow()});route();peekShow();
 addEventListener('kk:intro-end',peekShow);
 // 방법 팝업의 참고 이미지: 누르면 전체 화면으로 크게 (아무 곳이나 누르거나 Esc로 닫기)
