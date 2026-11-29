@@ -51,6 +51,8 @@ export function makeSfx() {
       o.connect(f).connect(am).connect(g).connect(master); o.start(t); lfo.start(t); o.stop(t + dur + 0.02); lfo.stop(t + dur + 0.02); },
     // 쿵: 드릴이 바닥에 떨어지는 소리 (묵직 + 플라스틱 달그락)
     thud() { if (!ok()) return; tone('sine', 130, 50, 0.16, 0.5); burst(0.06, 0.2, 'lowpass', 700); tone('triangle', 900, 500, 0.04, 0.12, 0.09); burst(0.02, 0.1, 'bandpass', 2500, 3, 0.16); },
+    // 슥: 붓질 (부드러운 쓱 소리)
+    brush() { if (!ok()) return; burst(0.09, 0.09, 'bandpass', jit(3500), 0.7); },
     // 쾅: 벽 뚫는 묵직한 소리
     bang() { if (!ok()) return; tone('sine', 160, 55, 0.18, 0.5); burst(0.12, 0.22, 'lowpass', 900); },
     // 찰칵: 셔터 두 번 딸깍

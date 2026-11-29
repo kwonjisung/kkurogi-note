@@ -186,7 +186,7 @@ function run(THREE) {
     { src: 'img/full-c.webp', h: 1.42, ar: 0.46, box: [0.45, -1.6], slots: [[0.35, -2.2], [0.35, -1.45], [2.85, -1.55]], bin0: [2.6, -0.7], work: [[0.7, -1.3], [2.4, -1.3]],
       in: [[3.8, 0.0, 0.05], [0.9, -1.2, 0.9]], photo: { t: 3.68, at: [1.6, -0.9], aim: [1.6, 0.6, -2.5] }, ball: { rest: [3.15, -0.3] }, out: [[1.6, -0.9, 4.16], [2.5, -0.35, 4.36], [2.05, 0.45, 4.55], [3.0, 1.0, 4.72], [3.95, 1.5, 4.88]] },
     { src: 'img/full-d.webp', h: 1.75, ar: 0.42, box: [0.9, 1.8], slots: [[0.85, 0.95], [0.85, 1.75], [0.85, 2.55]], bin0: [0.25, 3.0], work: [[1.4, 3.1], [2.9, 3.1]],
-      in: [[3.9, 3.9, 0.15], [1.7, 3.1, 0.95]], photo: { t: 3.76, at: [3.25, 3.05], aim: [2.2, 0.5, 1.75] }, dropDrill: { t: 2.3, len: 0.7 }, out: [[3.25, 3.05, 4.24], [3.9, 3.9, 4.92]] },
+      in: [[3.9, 3.9, 0.15], [1.7, 3.1, 0.95]], photo: { t: 3.76, at: [3.25, 3.05], aim: [2.2, 0.5, 1.75] }, dropDrill: { t: 2.3, len: 1.25 }, out: [[3.25, 3.05, 4.24], [3.9, 3.9, 4.92]] },
   ];
   const loader = new THREE.TextureLoader();
   
@@ -286,14 +286,27 @@ function run(THREE) {
     const d = new THREE.Mesh(new THREE.CircleGeometry(0.06, 12), new THREE.MeshBasicMaterial({ color: 0x2a211a })); d.position.z = 0.002; g.add(d);
     g.visible = false; room.add(g); return g;
   });
-  // 4번이 드릴을 떨어뜨려 찍힌 바닥 자국 (패인 자리 + 잔금)
-  const dent = new THREE.Group(); dent.visible = false; dent.renderOrder = 1; scene.add(dent);
-  { const dm = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, depthWrite: false });
-    const pit = new THREE.Mesh(new THREE.CircleGeometry(0.11, 7), dm(0x5a3a22)); pit.rotation.x = -Math.PI / 2; pit.scale.set(1.3, 0.8, 1); dent.add(pit);
-    const core = new THREE.Mesh(new THREE.CircleGeometry(0.05, 6), dm(0x2e1e12)); core.rotation.x = -Math.PI / 2; core.position.y = 0.002; dent.add(core);
-    [0.3, 1.6, 2.6, 3.9, 5.0].forEach((ang, k) => { const L = 0.13 + (k % 2) * 0.08, cr = new THREE.Mesh(new THREE.PlaneGeometry(L, 0.018), dm(0x3a2616));
-      cr.rotation.x = -Math.PI / 2; cr.rotation.z = ang; cr.position.set(Math.cos(ang) * (0.08 + L / 2), 0.003, -Math.sin(ang) * (0.08 + L / 2)); dent.add(cr); });
-    dent.traverse(o => { o.renderOrder = 1; }); }
+  // 4번이 드릴을 떨어뜨려 찍힌 동그란 바닥 자국 → 나중에 메우고 마감 페인트로 칠함(살짝 티 나게)
+  const dent = new THREE.Group(); dent.visible = false; scene.add(dent);
+  const dm = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, depthWrite: false });
+  const flat = (geo, col, y, ro) => { const m = new THREE.Mesh(geo, dm(col)); m.rotation.x = -Math.PI / 2; m.position.y = y; m.renderOrder = ro; return m; };
+  dent.add(flat(new THREE.CircleGeometry(0.11, 28), 0x5a3a22, 0, 1));
+  dent.add(flat(new THREE.RingGeometry(0.095, 0.11, 28), 0x3e2716, 0.001, 1));
+  dent.add(flat(new THREE.CircleGeometry(0.055, 24), 0x2e1e12, 0.002, 1));
+  [0.5, 2.1, 3.6, 5.2].forEach((ang, k) => { const L = 0.04 + (k % 2) * 0.025, cr = flat(new THREE.PlaneGeometry(L, 0.012), 0x3a2616, 0.002, 1);
+    cr.rotation.z = ang; cr.position.x = Math.cos(ang) * (0.11 + L / 2); cr.position.z = -Math.sin(ang) * (0.11 + L / 2); dent.add(cr); });
+  // 메운 자리: 바닥보다 살짝 밝은 마감 페인트 + 살짝 진한 테두리 (감쪽같진 않게)
+  const patch = new THREE.Group(); patch.scale.setScalar(0.001); dent.add(patch);
+  patch.add(flat(new THREE.CircleGeometry(0.15, 32), 0xa9804f, 0.004, 2));
+  patch.add(flat(new THREE.CircleGeometry(0.135, 32), 0xdcb98c, 0.005, 2));
+  patch.add(flat(new THREE.CircleGeometry(0.06, 20), 0xe6c89f, 0.006, 2));
+  // 4번이 쥐는 붓 (손잡이 + 털 + 페인트 묻은 끝)
+  const brush = new THREE.Group(); brush.visible = false; scene.add(brush);
+  { const bm = c => new THREE.MeshBasicMaterial({ color: c, depthTest: false });
+    const h = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.26, 0.035), bm(0x8a5a34)); h.position.y = 0.17; brush.add(h);
+    const f = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.04, 0.05), bm(0xb8bcc2)); f.position.y = 0.04; brush.add(f);
+    const t = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.05, 0.045), bm(0xdcb98c)); t.position.y = 0.0; brush.add(t);
+    brush.scale.setScalar(1.5); brush.traverse(o => { o.renderOrder = 12; }); }
   // 벌집을 다 뚫고 나면 그 위에 거울을 걸어 싹 가린다
   const mirror = new THREE.Group(); mirror.position.set(-0.36, 1.52, -3.47); mirror.visible = false; room.add(mirror);
   { const fr = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.04), new THREE.MeshBasicMaterial({ color: 0x8a5a34 })); mirror.add(fr);
@@ -404,19 +417,26 @@ function run(THREE) {
         const n = Math.min(combPos.length - 1, Math.floor((s - c.drillWall.t0) / c.drillWall.dt)), [cx1, cy1] = combPos[n];
         c.drill.position.set(cx1 - 0.18, cy1 - 0.2, -3.25); c.drill.rotation.set(Math.sin(s * 60) * 0.06, Math.PI / 2, 0.05); }
       else if (c.drill.visible) { c.drill.position.set(hx, hy, hz); c.drill.rotation.set(Math.sin(s * 40) * 0.05, side0 > 0 ? 0.785 : 0.785 + Math.PI, 0); }        // 드르륵 떨림
-      if (c.dropDrill) { // 4번: 작업하다 드릴을 바닥에 툭 떨어뜨림 → 바닥이 찍힘
+      if (c.dropDrill) { // 4번: 드릴 툭 → 바닥 찍힘 → 드릴 줍고 → 붓으로 메워 마감 칠
         const D = c.dropDrill, a = s - D.t;
         if (a >= 0 && a < D.len) {
           if (!D.from) D.from = [hx, hy, hz, x, z, side0];
-          const [fx, fy, fz] = D.from, k = clamp01(a / 0.2), b = a > 0.2 ? Math.abs(Math.sin((a - 0.2) * 14)) * 0.12 * Math.max(0, 1 - (a - 0.2) / 0.3) : 0;
-          c.hammer.visible = false; c.drill.visible = true;
-          c.drill.position.set(fx + 0.4 * k * D.from[5], lerp(fy, 0.07, k * k) + b, fz + 0.4 * k);
-          c.drill.rotation.set(k * 0.4, 0.785, k * 1.55 * D.from[5]);
-          if (a >= 0.2 && !D.hit) { D.hit = true; dent.position.set(fx + 0.4 * D.from[5], 0.016, fz + 0.4);
-            if (FREEZE == null || a - 0.2 < 0.05) { popWord(new THREE.Vector3(fx + 0.4 * D.from[5], 0.3, fz + 0.4), '쿵!'); popWord(new THREE.Vector3(x, c.h + 0.15, z), '앗!'); }
+          const [fx, fy, fz] = D.from, sd = D.from[5], dx = fx + 0.4 * sd, dz = fz + 0.4;
+          c.hammer.visible = false; c.drill.visible = a < 0.55;
+          if (a < 0.55) { const k = clamp01(a / 0.2), b = a > 0.2 ? Math.abs(Math.sin((a - 0.2) * 14)) * 0.12 * Math.max(0, 1 - (a - 0.2) / 0.3) : 0;
+            c.drill.position.set(fx + 0.4 * k * sd, lerp(fy, 0.07, k * k) + b, fz + 0.4 * k); c.drill.rotation.set(k * 0.4, 0.785, k * 1.55 * sd); }
+          if (a >= 0.2 && !D.hit) { D.hit = true; dent.position.set(dx, 0.016, dz);
+            if (FREEZE == null || a - 0.2 < 0.05) { popWord(new THREE.Vector3(dx, 0.3, dz), '쿵!'); popWord(new THREE.Vector3(x, c.h + 0.15, z), '앗!'); }
             if (sfx) sfx.thud(); }
-        } else if (a < 0) D.from = null;
+          // 0.7~1.2초: 붓으로 슥슥 메우기
+          const r = a - 0.7; brush.visible = r >= 0 && r < 0.5;
+          if (brush.visible) { const sw = Math.sin(r * 34); brush.position.set(dx + sw * 0.1, 0.03 + Math.abs(Math.cos(r * 34)) * 0.03, dz - sw * 0.05); brush.rotation.set(0, 0.785, -0.5 + sw * 0.35);
+            const st = Math.floor(r / 0.1); if (st !== D.stroke) { D.stroke = st; if (sfx) sfx.brush(); }
+            if (r < 0.05 && !D.said1) { D.said1 = 1; if (FREEZE == null || r < 0.05) popWord(new THREE.Vector3(dx, 0.4, dz), '슥슥~'); } }
+          if (a >= 1.15 && !D.said2) { D.said2 = 1; if (FREEZE == null || a - 1.15 < 0.05) popWord(new THREE.Vector3(x, c.h + 0.15, z), '감쪽같지?'); }
+        } else { brush.visible = false; if (a < 0) { D.from = null; D.hit = false; } }
         dent.visible = a >= 0.2; if (dent.visible) dent.scale.setScalar(Math.min(1.6, 0.6 + (a - 0.2) * 8));
+        patch.scale.setScalar(Math.max(0.001, smooth(clamp01((a - 0.72) / 0.38))));
       }
       const shooting = s >= c.photo.t + 0.08 && s < c.out[0][2] - 0.04;
       c.phone.visible = shooting && !gone;
