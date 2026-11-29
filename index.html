@@ -39,17 +39,17 @@ body[data-tab=pat]{--tc:var(--t-pat)}body[data-tab=fees]{--tc:var(--t-fees)}
 .pk.side img{transform:translateX(105%) rotate(-16deg);transform-origin:100% 100%}
 .pk.side.up img{transform:translateX(28%) rotate(-16deg)}
 .pk.duck img{transition-duration:.18s}
-.hd h1{padding-right:150px}
+.hd h1{padding-right:182px}
 /* 제목 옆: 세 명이 탭 뒤에서 나란히 고개를 내밀고, 번갈아 통통 움직인다 */
 .crew{position:absolute;right:2px;bottom:0;display:flex;align-items:flex-end;pointer-events:none}
-.crew .pk{position:relative;width:50px;margin-left:-4px}
-.crew .pk:nth-child(2){width:54px}
-.crew .pk:nth-child(1) img{rotate:-7deg}.crew .pk:nth-child(3) img{rotate:7deg}
+.crew .pk{position:relative;width:47px;margin-left:-5px}
+.crew .pk:nth-child(2){width:51px}
+.crew .pk:nth-child(1) img{rotate:-7deg}.crew .pk:nth-child(3) img{rotate:5deg}.crew .pk:nth-child(4) img{rotate:9deg}
 .crew .pk.up img{animation:bob 3.6s ease-in-out infinite}
-.crew .pk:nth-child(1).up img{animation-delay:.6s}.crew .pk:nth-child(2).up img{animation-delay:1.8s}.crew .pk:nth-child(3).up img{animation-delay:3s}
+.crew .pk:nth-child(1).up img{animation-delay:.4s}.crew .pk:nth-child(2).up img{animation-delay:1.3s}.crew .pk:nth-child(3).up img{animation-delay:2.2s}.crew .pk:nth-child(4).up img{animation-delay:3.1s}
 .crew .pk:nth-child(1){transition-delay:0s}
 @keyframes bob{0%,70%,100%{translate:0 0}78%{translate:0 -7px}86%{translate:0 0}92%{translate:0 -3px}}
-@media(max-width:360px){.crew .pk{width:42px}.crew .pk:nth-child(2){width:44px}.hd h1{padding-right:124px}.hd{min-height:94px}}
+@media(max-width:360px){.crew .pk{width:38px}.crew .pk:nth-child(2){width:41px}.hd h1{padding-right:146px}.hd{min-height:90px}}
 @media(prefers-reduced-motion:reduce){.crew .pk.up img{animation:none}}
 .pk-b{right:0;bottom:16px;width:84px}
 #v-pat{padding-bottom:150px}
@@ -58,6 +58,7 @@ body:not(.calc) .pk-c{display:none}
 .pk-foot{position:relative;height:150px;margin:18px -16px -24px}
 @media(min-width:600px){.pk-foot{margin:18px -22px -28px}}
 .pk-foot .pk{right:18px;bottom:0;width:80px}
+.pk-foot .pk-fd{right:96px;width:80px}
 .bub{position:fixed;z-index:30;background:#fff;color:#121316;font-size:13px;font-weight:700;padding:6px 10px;border-radius:12px;white-space:nowrap;
   opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.35)}
 .bub.on{opacity:1;transform:none}
@@ -192,6 +193,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
     <div class="pk"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
     <div class="pk"><img src="img/peek-b.webp" width="171" height="360" alt="" data-who="b"></div>
     <div class="pk"><img src="img/peek-c.webp" width="191" height="330" alt="" data-who="c"></div>
+    <div class="pk"><img src="img/peek-d.webp" width="199" height="340" alt="" data-who="d"></div>
   </div></div>
 <nav class="tabs" aria-label="메뉴">
   <a href="#calc">매출계산</a><a href="#pat">제품 PAT</a><a href="#fees">서비스 비용</a>
@@ -281,7 +283,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <ul class="plain" id="liftNotes"></ul>
   <h3>당일 취소·연기 보전</h3>
   <ul class="plain" id="cancel"></ul>
-  <div class="pk-foot"><div class="pk"><img src="img/peek-c.webp" width="191" height="330" alt="" data-who="c"></div></div>
+  <div class="pk-foot"><div class="pk pk-fd"><img src="img/peek-d.webp" width="199" height="340" alt="" data-who="d"></div><div class="pk"><img src="img/peek-c.webp" width="191" height="330" alt="" data-who="c"></div></div>
 </section>
 </div>
 </div>
@@ -349,7 +351,7 @@ function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'cal
   document.body.classList.toggle('calc',v==='calc');document.body.dataset.tab=v;
   document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'))}
 /* ---- 꾸러기 3인방: 탭을 바꿀 때마다 쏙 나오고, 누르면 한마디 하고 숨었다 다시 나온다 ---- */
-const LINES={a:['브이! 오늘도 화이팅','PAT 확인했지?','출발 전 스트레칭!'],b:['드릴 충전했어?','벽고정 잊지 마!','조립은 나한테 맡겨'],c:['안녕! 안전운전~','캡처 올려봐!','오늘 매출 대박 기원']};
+const LINES={a:['브이! 오늘도 화이팅','PAT 확인했지?','출발 전 스트레칭!'],b:['드릴 충전했어?','벽고정 잊지 마!','조립은 나한테 맡겨'],c:['안녕! 안전운전~','캡처 올려봐!','오늘 매출 대박 기원'],d:['바닷바람 좋다~','오늘도 무사고!','점심은 뭐 먹지?']};
 function peekShow(){const all=[...document.querySelectorAll('.pk')];all.forEach(p=>p.classList.remove('up'));all.forEach((p,i)=>setTimeout(()=>p.classList.add('up'),300+(p.closest('.crew')?i*140:200)))}
 // 캐릭터마다 말풍선·타이머를 따로 둬서, 여러 명을 연달아 눌러도 모두 다시 올라온다
 const pkTimer=new WeakMap(),pkBub=new WeakMap();
