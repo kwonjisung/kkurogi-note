@@ -2,6 +2,7 @@
 // 가구마다 박스 3~4개를 쌓아 들고 와서 바닥에 펼쳐 놓고 조립한다.
 // 조립하며 나온 잔쓰레기·충진재는 정사각형 상자에 모으고, 완성한 가구를 휴대폰으로 찰칵찰칵 찍은 뒤
 // 다 깐 박스는 접어서 애착박스(정사각형 상자)에 넣고, 나갈 땐 애착박스만 들고 나간다.
+// 퇴장: 1번은 옷장 옆 벽을 망치로 뚫고 그 구멍으로, 2번은 로켓처럼 하늘로 슝, 3·4번은 걸어서.
 //   1번(브이)  → 큰 옷장 3칸 (안에 서랍·옷걸이 봉, 문은 마지막에 모두 닫음)
 //   2번(드릴)  → 책장 2칸 (책은 넣지 않음 — 우리 일이 아님)
 //   3번(손인사) → 책상 + 의자 (+ 스탠드)
@@ -167,9 +168,9 @@ function run(THREE) {
   // ---------- 꾸러기 세 명: 각자 박스를 들고 들어와 자기 자리에서만 일함 ----------
   const crew = [
     { src: 'img/full-a.webp', h: 1.75, ar: 0.40, box: [-2.2, -0.6], slots: [[-2.35, -1.75], [-2.35, -0.95], [-2.35, -0.15], [-2.35, 0.65]], bin0: [-1.5, 1.1], work: [[-1.95, -0.8], [-1.95, 0.6]],
-      in: [[3.6, 3.8, 0], [-1.85, -0.6, 0.95]], photo: { t: 3.72, at: [-1.3, 0.7], aim: [-3.2, 1.2, -0.6] }, out: [[-1.3, 0.7, 4.2], [3.8, 2.6, 4.9]] },
+      in: [[3.6, 3.8, 0], [-1.85, -0.6, 0.95]], photo: { t: 3.72, at: [-1.3, 0.7], aim: [-3.2, 1.2, -0.6] }, exit: 'hammer', wallSpot: [-3.05, 1.65], out: [[-1.3, 0.7, 4.2], [-3.8, 1.65, 4.95]] },
     { src: 'img/full-b.webp', h: 1.42, ar: 0.37, box: [-2.15, -2.45], slots: [[-2.7, -2.5], [-1.85, -2.5], [-1.0, -2.5]], bin0: [-0.6, -1.75], work: [[-2.35, -2.15], [-1.35, -2.15]],
-      in: [[3.8, 1.6, 0.1], [-1.55, -2.0, 1.0]], photo: { t: 3.8, at: [-1.2, -2.0], aim: [-2.15, 1.0, -3.3] }, out: [[-1.2, -2.0, 4.28], [3.9, 1.0, 4.95]] },
+      in: [[3.8, 1.6, 0.1], [-1.55, -2.0, 1.0]], photo: { t: 3.8, at: [-1.2, -2.0], aim: [-2.15, 1.0, -3.3] }, exit: 'rocket', out: [[-1.2, -2.0, 4.28], [-1.2, -2.0, 4.98]] },
     { src: 'img/full-c.webp', h: 1.42, ar: 0.46, box: [0.45, -1.6], slots: [[0.35, -2.2], [0.35, -1.45], [2.85, -1.55]], bin0: [2.6, -0.7], work: [[0.7, -1.3], [2.4, -1.3]],
       in: [[3.8, 0.0, 0.05], [0.9, -1.2, 0.9]], photo: { t: 3.68, at: [1.6, -0.9], aim: [1.6, 0.6, -2.5] }, out: [[1.6, -0.9, 4.16], [3.9, -0.2, 4.85]] },
     { src: 'img/full-d.webp', h: 1.75, ar: 0.42, box: [0.9, 1.8], slots: [[0.85, 0.95], [0.85, 1.75], [0.85, 2.55]], bin0: [0.25, 3.0], work: [[1.4, 3.1], [2.9, 3.1]],
@@ -235,6 +236,21 @@ function run(THREE) {
     el.appendChild(sp); setTimeout(() => sp.remove(), 520);
   };
 
+  // 1번이 망치로 뚫는 벽 구멍 (왼쪽 벽, 옷장 옆)
+  const hole = new THREE.Group(); hole.position.set(-3.488, 0.98, 1.65); hole.rotation.y = Math.PI / 2; hole.scale.set(0.001, 0.001, 1); room.add(hole);
+  const rim = new THREE.Mesh(new THREE.CircleGeometry(0.5, 9), new THREE.MeshBasicMaterial({ color: 0xcdbfa9 })); rim.scale.set(1.15, 2.1, 1); rim.rotation.z = 0.3; hole.add(rim);
+  const dark = new THREE.Mesh(new THREE.CircleGeometry(0.5, 11), new THREE.MeshBasicMaterial({ color: 0x17120e })); dark.scale.set(0.95, 1.9, 1); dark.position.z = 0.002; hole.add(dark);
+  for (let k = 0; k < 5; k++) { const cr = new THREE.Mesh(new THREE.PlaneGeometry(0.02, 0.35 + k * 0.06), new THREE.MeshBasicMaterial({ color: 0x5b4c3e }));
+    const a = k * 1.3 + 0.4; cr.position.set(Math.cos(a) * 0.62, Math.sin(a) * 1.15, 0.001); cr.rotation.z = a + Math.PI / 2; hole.add(cr); }
+  // 2번 로켓: 발밑 불꽃 + 연기
+  const fireM = new THREE.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: 0.95, depthTest: false });
+  const fireM2 = new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.95, depthTest: false });
+  const fire = new THREE.Group(); const f1 = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.6, 12), fireM); f1.rotation.x = Math.PI; f1.position.y = -0.3; fire.add(f1);
+  const f2 = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.36, 10), fireM2); f2.rotation.x = Math.PI; f2.position.y = -0.18; fire.add(f2);
+  fire.traverse(o => { o.renderOrder = 9; }); fire.visible = false; scene.add(fire);
+  const smoke = Array.from({ length: 6 }, (_, k) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), new THREE.MeshBasicMaterial({ color: 0xf2f0ec, transparent: true, opacity: 0 }));
+    m.visible = false; scene.add(m); return { m, k }; });
+
   // 찰칵: 가구 쪽에 하얀 플래시 + '찰칵!' 글자
   const flash = c => {
     const v = new THREE.Vector3(...c.photo.aim).project(cam);
@@ -262,19 +278,35 @@ function run(THREE) {
         const wx = lerp(c.work[0][0], c.work[1][0], kk), wz = lerp(c.work[0][1], c.work[1][1], kk);
         x = lerp(wx, c.photo.at[0], k); z = lerp(wz, c.photo.at[1], k);
         const a2 = c.photo.aim; dir = (a2[0] - x) + (z - a2[2]); moving = k < 1;
+      } else if (c.exit === 'hammer' && s < c.out[1][2]) {
+        // ① 옷장 옆 벽으로 → ② 망치로 쾅쾅쾅 → ③ 뚫린 구멍으로 쏙
+        const t1 = c.out[0][2], [hx0, hz0] = c.wallSpot; carry = 'flat';
+        if (s < t1 + 0.15) { const k = smooth(clamp01((s - t1) / 0.15)); x = lerp(c.photo.at[0], hx0, k); z = lerp(c.photo.at[1], hz0, k); dir = -1; moving = true; }
+        else if (s < t1 + 0.47) { x = hx0; z = hz0; dir = -1; c.bash = true; }
+        else { const k = clamp01((s - t1 - 0.47) / 0.28); x = lerp(hx0, -3.85, k); z = hz0; dir = -1; moving = true; c.s.material.opacity = 1 - smooth(clamp01((x + 3.35) / 0.4)); }
+      } else if (c.exit === 'rocket' && s < c.out[1][2]) {
+        // 부르르 떨다가 발밑 불꽃 뿜으며 하늘로 슝
+        const t1 = c.out[0][2]; carry = 'flat'; x = c.photo.at[0]; z = c.photo.at[1];
+        const dt = s - t1 - 0.12; c.lift = dt > 0 ? 22 * dt * dt + dt * 1.5 : 0;
+        if (dt <= 0) x += Math.sin(s * 90) * 0.03;
       } else if (s < c.out[1][2]) { [x, z, dir] = along(c.out, s); moving = true; carry = 'flat'; }
       else { [x, z] = [c.out[1][0], c.out[1][1]]; }
       const gone = s >= c.out[1][2] - 0.02;
       c.s.visible = c.sh.visible = !gone;
-      c.s.position.set(x, moving ? Math.abs(Math.sin(s * 15 + i)) * 0.12 : 0, z);
-      c.sh.position.set(x, 0.012, z);
+      if (!(c.exit === 'hammer' && s >= c.out[0][2] + 0.47)) c.s.material.opacity = 1;
+      const lift = c.exit === 'rocket' && s >= c.out[0][2] ? (c.lift || 0) : 0;
+      c.s.position.set(x, (moving ? Math.abs(Math.sin(s * 15 + i)) * 0.12 : 0) + lift, z);
+      c.sh.position.set(x, 0.012, z); c.sh.material.opacity = 0.22 * Math.max(0, 1 - lift / 2);
       if (dir > 0.01) c.face = 1; else if (dir < -0.01) c.face = -1;
       const w = c.h * c.ar; c.s.scale.set((c.face || 1) * w, c.h, 1);
       const working = s >= c.in[1][2] + 0.15 && s < c.photo.t && !gone;
       const useDrill = Math.floor((s + i * 0.25) / 0.5) % 2 === 1; // 0.5초마다 망치↔드릴
       const side0 = c.face || 1, hx = x + 0.2 * side0, hz = z - 0.2 * side0, hy = c.h * 0.42 + c.s.position.y;
-      c.hammer.visible = working && !useDrill; c.drill.visible = working && useDrill;
-      if (c.hammer.visible) { c.hammer.position.set(hx, hy, hz); c.hammer.rotation.set(0, 0.785, side0 * (-0.4 - Math.abs(Math.sin(s * 14 + i)) * 1.0)); } // 쾅쾅 내려치기
+      const bashing = c.exit === 'hammer' && s >= c.out[0][2] + 0.15 && s < c.out[0][2] + 0.47;
+      c.hammer.visible = (working && !useDrill) || bashing; c.drill.visible = working && useDrill && !bashing;
+      if (bashing) { c.hammer.position.set(x - 0.22, c.h * 0.5, z); c.hammer.rotation.set(0, 0.785, 0.6 + Math.abs(Math.sin((s - c.out[0][2]) * 30)) * 1.2);
+        for (const ht of [0.2, 0.3, 0.4]) { const T = c.out[0][2] + ht; if (s >= T && !(c.hits || (c.hits = {}))[ht]) { c.hits[ht] = 1; if (s - T < 0.1) pop(new THREE.Vector3(-3.45, 1.1, 1.65), 4); } } }
+      if (c.hammer.visible && !bashing) { c.hammer.position.set(hx, hy, hz); c.hammer.rotation.set(0, 0.785, side0 * (-0.4 - Math.abs(Math.sin(s * 14 + i)) * 1.0)); } // 쾅쾅 내려치기
       if (c.drill.visible) { c.drill.position.set(hx, hy, hz); c.drill.rotation.set(Math.sin(s * 40) * 0.05, side0 > 0 ? 0.785 : 0.785 + Math.PI, 0); }        // 드르륵 떨림
       const shooting = s >= c.photo.t + 0.08 && s < c.out[0][2] - 0.04;
       c.phone.visible = shooting && !gone;
@@ -309,7 +341,7 @@ function run(THREE) {
         } else g.visible = false;
       });
       const bin = c.bin;
-      if (carry === 'flat') { bin.visible = !gone; bin.position.set(cx0, c.h * 0.5 + c.s.position.y, cz0); bin.rotation.set(0, 0.785, 0); bin.scale.setScalar(1.15); } // 애착박스만 얼굴 앞에 번쩍 들고 퇴장
+      if (carry === 'flat') { bin.visible = !gone && !(c.exit === 'hammer' && x < -3.25); bin.position.set(cx0, c.h * 0.5 + c.s.position.y, cz0); bin.rotation.set(0, 0.785, 0); bin.scale.setScalar(1.15); } // 애착박스만 얼굴 앞에 번쩍 들고 퇴장
       else if (carry === 'full' || s < c.in[1][2] + 0.15) bin.visible = false;
       else if (s < c.out[0][2]) { bin.visible = true; bin.position.set(c.bin0[0], 0, c.bin0[1]); bin.rotation.set(0, 0.3, 0);
         const pop = clamp01((s - c.in[1][2] - 0.15) / 0.25); bin.scale.setScalar(back(pop) || 0.01); }
@@ -318,6 +350,13 @@ function run(THREE) {
       c.binFill.position.y = 0.03 + Math.min(0.36, got * 0.04);
     });
 
+    { const A = crew[0], t1 = A.out[0][2]; const g = smooth(clamp01((s - t1 - 0.2) / 0.25)); hole.scale.set(Math.max(0.001, g), Math.max(0.001, g), 1); }
+    { const B = crew[1], t1 = B.out[0][2], on = s >= t1 + 0.05 && s < B.out[1][2];
+      fire.visible = on; if (on) { fire.position.set(B.photo.at[0], (B.lift || 0) + 0.05, B.photo.at[1]); fire.scale.set(1, 0.8 + Math.random() * 0.5, 1); }
+      smoke.forEach(sm => { const st = t1 + 0.08 + sm.k * 0.06, k = (s - st) / 0.6;
+        if (k <= 0 || k >= 1) { sm.m.visible = false; return; } sm.m.visible = true;
+        const a = sm.k * 1.05; sm.m.position.set(B.photo.at[0] + Math.cos(a) * k * 0.7, 0.15 + k * 0.2, B.photo.at[1] + Math.sin(a) * k * 0.7);
+        sm.m.scale.setScalar(0.6 + k * 1.6); sm.m.material.opacity = 0.75 * (1 - k); }); }
     parts.forEach(p => {
       const k = (s - p.t) / 0.34;
       if (k <= 0) { p.obj.visible = false; return; }
