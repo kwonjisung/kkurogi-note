@@ -150,8 +150,9 @@ section[hidden]{display:none}
 .chip button{width:28px;height:28px;border:0;background:transparent;color:var(--acc);font-size:15px;cursor:pointer}
 .x{margin-left:auto;background:transparent;border:0;color:var(--mute);font-size:13px;min-height:36px;cursor:pointer}
 .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:14px 20px calc(18px + env(safe-area-inset-bottom))}
-.bar>div{max-width:680px;margin:auto}
+/* 하단 합계: 화면 전체가 아니라 메뉴(탭 패널) 너비에 맞춰 가운데 */
+.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(680px,calc(100% - 40px));box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;box-shadow:0 -6px 18px rgba(0,0,0,.35);padding:12px 16px calc(14px + env(safe-area-inset-bottom))}
+.bar>div{margin:0}
 body:not(.calc) .bar{display:none}
 .bar .line{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar .line em{color:var(--warn);font-style:normal}
@@ -239,7 +240,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.8 · 2026.11.29</span></h1>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.9 · 2026.11.29</span></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
     <div class="pk" data-n="2"><img src="img/peek-b.webp" width="171" height="360" alt="" data-who="b"></div>
