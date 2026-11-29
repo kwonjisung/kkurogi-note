@@ -229,6 +229,10 @@ ul.plain{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}ul.pl
 .memoTxt{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap;color:var(--ink)!important;margin-top:2px}
 .mdel{border:0;background:transparent;color:#ff9d9d;font-size:12px;min-height:30px;padding:0 4px;cursor:pointer}
 tr.hl td{background:rgba(255,138,61,.14);color:var(--acc);font-weight:700}tr.hl td:first-child{border-radius:8px 0 0 8px}tr.hl td:last-child{border-radius:0 8px 8px 0}
+.gs{padding:14px 16px;margin-top:14px}.gsHd{display:flex;justify-content:space-between;align-items:center;gap:8px}.gsHd small{color:var(--mute);font-size:12px}
+.gsRow{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.gsRow .btn{flex:1 1 180px}
+.gsDate{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.gsDate input{height:44px;border:0;border-radius:10px;background:var(--line);color:var(--ink);padding:0 10px;font-size:15px;color-scheme:dark}
+.gsLinks{display:flex;gap:6px;margin-top:6px}.gsLinks[hidden]{display:none}
 .empty{padding:26px 16px;text-align:center;color:var(--mute);font-size:14px}
 details{margin-top:12px}
 summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:40px;display:flex;align-items:center}
@@ -251,7 +255,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.19 · 2026.11.29</span></h1>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.20 · 2026.11.29</span></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
     <div class="pk" data-n="2"><img src="img/peek-b.webp" width="171" height="360" alt="" data-who="b"></div>
@@ -287,6 +291,14 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
     <span><button type="button" class="btn" id="addOrder">+ 직접 추가</button> <button type="button" class="btn clr" id="clear" aria-label="새로 시작 (모두 지우기)">🗑️ 새로 시작</button></span>
   </div>
   <div class="orders" id="orders"></div>
+  <div class="card gs" id="gsBox">
+    <div class="gsHd"><b>📄 내 구글시트에 저장</b><small id="gsState"></small></div>
+    <p class="sub" style="margin:4px 0 10px">내 구글 드라이브의 <b>꾸러기 매출</b> 시트에만 저장돼요. 모임 다른 사람은 볼 수 없어요. 같은 날짜로 다시 저장하면 그날 내용을 새로 바꿔요.</p>
+    <div class="gsRow"><label class="gsDate">날짜<input type="date" id="gsDate"></label>
+      <button type="button" class="btn pri" id="gsSave">구글로 연결하고 저장</button></div>
+    <div class="gsLinks" id="gsLinks" hidden><button type="button" class="btn ghost" id="gsOpen">시트 열기 ↗</button><button type="button" class="btn ghost" id="gsUnlink">연결 해제</button></div>
+    <div class="status" id="gsStatus" role="status"></div>
+  </div>
   <p class="note">PAT·중량은 AI가 읽은 값이에요. 잘못 읽은 값은 각 오더에서 고칠 수 있어요. 벽고정·양중 같은 부가서비스는 목록 캡처에 나오지 않으니 오더마다 직접 추가하세요.</p>
 </section>
 
@@ -406,6 +418,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 <div class="toast" id="toast" role="status"></div>
 
 <script src="js/pat-store.js"></script>
+<script src="js/gsheet.js"></script>
 <script type="module" src="js/intro3d.js"></script>
 <script>
 {
@@ -825,6 +838,27 @@ dropZone($('#drop'),readFiles);dropZone($('#patDrop'),readPat);
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.preventDefault());
 
 const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);return r.json()});
+/* 내 구글시트 저장 (js/gsheet.js) */
+{const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
+ const d=$('#gsDate');d.value=today();
+ const ui=()=>{const ok=GSheet.ready(),ln=GSheet.linked();
+   $('#gsSave').textContent=!ok?'준비 중 (관리자 설정 필요)':ln?'📄 시트에 저장':'구글로 연결하고 저장';$('#gsSave').disabled=!ok;
+   $('#gsState').textContent=!ok?'':ln?'연결됨':'아직 연결 안 됨';$('#gsLinks').hidden=!ln};
+ GSheet.ui=ui;
+ $('#gsSave').addEventListener('click',async e=>{const b=e.currentTarget,s=$('#gsStatus');
+   if(!st.orders.length){toast('저장할 오더가 없어요');return}
+   if(!d.value){toast('날짜를 골라 주세요');d.focus();return}
+   const rows=st.orders.map(o=>{const p=price(o);return{...o,items:p.lines.map(l=>`${l[0]} ${num(l[1])}`).join(' / '),sum:p.sum,warn:p.warns.length>0}});
+   const total=rows.reduce((t,r)=>t+r.sum,0);
+   b.disabled=true;s.classList.remove('err');s.textContent=GSheet.linked()?'시트에 저장하는 중…':'구글 로그인 창에서 허용해 주세요…';
+   try{const r=await GSheet.save(d.value,rows,total);s.textContent=`${d.value} · 오더 ${rows.length}건 · ${won(total)} 저장했어요${r.replaced?' (그날 내용을 새로 바꿈)':''}`;toast('내 구글시트에 저장했어요')}
+   catch(err){s.classList.add('err');s.textContent=err.message}
+   b.disabled=false;ui()});
+ $('#gsOpen').addEventListener('click',()=>GSheet.open());
+ $('#gsUnlink').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='한 번 더 누르면 해제';setTimeout(()=>{b.dataset.arm='';b.textContent='연결 해제'},3000);return}
+   b.dataset.arm='';b.textContent='연결 해제';GSheet.unlink();$('#gsStatus').textContent='연결을 해제했어요. 시트는 내 드라이브에 그대로 남아 있어요.';ui()});
+ ui();}
+get('data/config.json').then(c=>{GSheet.init(c);GSheet.ui()}).catch(()=>{});
 Promise.all([get('data/fees.json'),get('data/pat.json').catch(()=>[])]).then(([f,p])=>{
   F=f;buildCalc();buildFees();renderPat();
   PatStore.load(Array.isArray(p)?p:[]).catch(()=>{}).finally(renderPat)
