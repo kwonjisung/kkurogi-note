@@ -251,7 +251,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.18 · 2026.11.29</span></h1>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.19 · 2026.11.29</span></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
     <div class="pk" data-n="2"><img src="img/peek-b.webp" width="171" height="360" alt="" data-who="b"></div>
@@ -548,14 +548,39 @@ function decode(file){
   if(window.createImageBitmap)return createImageBitmap(file).catch(()=>{throw fail()});
   return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
     img.onload=()=>{URL.revokeObjectURL(u);res(img)};img.onerror=()=>{URL.revokeObjectURL(u);rej(fail())};img.src=u})}
+// 자를 자리 찾기: 글씨·카드 테두리가 하나도 없는 '빈 줄'(카드와 카드 사이 틈)에서만 자른다.
+// 찾을 구간만 가로 540px 이하로 그려서 줄마다 '그 줄의 바탕색과 다른 점'이 몇 개인지 센다 → 0~2개인 줄이 4줄 이상 이어지면 틈.
+// 카드 안의 빈 여백은 양옆 카드 테두리 때문에 걸러진다. 틈이 없으면 -1 (예전처럼 크게 겹쳐 자름).
+function findCut(img,iw,ih,from,to,target){
+  const sc=Math.min(1,540/iw),aw=Math.max(1,Math.round(iw*sc)),y0=Math.max(0,Math.floor(from)),y1=Math.min(ih,Math.ceil(to));
+  const ah=Math.round((y1-y0)*sc);if(ah<8)return -1;
+  const c=document.createElement('canvas');c.width=aw;c.height=ah;const g=c.getContext('2d',{willReadFrequently:true});
+  g.drawImage(img,0,y0,iw,y1-y0,0,0,aw,ah);const d=g.getImageData(0,0,aw,ah).data;c.width=c.height=0;
+  const clean=new Uint8Array(ah),hist=new Uint32Array(256);
+  for(let y=0;y<ah;y++){hist.fill(0);const o=y*aw*4;
+    for(let x=0;x<aw;x++){const i=o+x*4;hist[(d[i]*77+d[i+1]*150+d[i+2]*29)>>8]++}
+    let m=0;for(let v=1;v<256;v++)if(hist[v]>hist[m])m=v;            // 그 줄에서 가장 많은 색 = 바탕
+    let off=0;for(let v=0;v<256;v++)if(Math.abs(v-m)>=3)off+=hist[v];
+    clean[y]=off<=2?1:0}
+  const runs=[];let st=-1;
+  for(let y=0;y<=ah;y++){const q=y<ah&&clean[y];if(q&&st<0)st=y;if(!q&&st>=0){if(y-st>=4)runs.push([st,y-1]);st=-1}}
+  if(!runs.length)return -1;
+  const t=(target-y0)*sc;runs.sort((r1,r2)=>Math.abs((r1[0]+r1[1])/2-t)-Math.abs((r2[0]+r2[1])/2-t));
+  const [s0,e0]=runs[0];return Math.round(y0+((s0+e0)/2)/sc)}
 async function slices(file){
   const img=await decode(file);const iw=img.width,ih=img.height;
   const sc=Math.min(1,W/iw),w=Math.round(iw*sc),H=Math.round(ih*sc),out=[];
   const c=document.createElement('canvas');c.width=w;const g=c.getContext('2d');
   const over=Math.min(SLICE-600,Math.max(OVER,Math.round(w*1.25)));
-  for(let y=0;y<H;y+=SLICE-over){const h=Math.min(SLICE,H-y);c.height=h;
-    g.drawImage(img,0,y/sc,iw,h/sc,0,0,w,h);out.push(await toJpeg(c));await nextFrame();if(y+h>=H)break}
-  if(img.close)img.close();c.width=c.height=0;
+  const cuts=[];// [시작, 끝] (줄인 이미지 픽셀)
+  for(let y=0;y<H;){
+    if(H-y<=SLICE){cuts.push([y,H]);break}
+    let cut=-1;try{cut=findCut(img,iw,ih,(y+SLICE*.55)/sc,(y+SLICE)/sc,(y+SLICE)/sc)}catch(e){}
+    if(cut>0){const cy=Math.round(cut*sc);cuts.push([y,cy]);y=cy}            // 빈 줄에서 깔끔하게 → 겹칠 필요 없음
+    else{cuts.push([y,y+SLICE]);y+=SLICE-over}}                             // 못 찾으면 크게 겹쳐서
+  for(const [y0,y1] of cuts){const h=y1-y0;c.height=h;
+    g.drawImage(img,0,y0/sc,iw,h/sc,0,0,w,h);out.push(await toJpeg(c));await nextFrame()}
+  if(img.close)img.close();c.width=c.height=0;slices.last=cuts;
   return out}
 async function ask(image,mode){
   const r=await fetch('/api/read-capture',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image,mime:'image/jpeg',mode})});
