@@ -1,5 +1,6 @@
 // 꾸러기 수첩 인트로 (5초, 캐릭터는 다리까지 나오는 전신 그림 img/full-*.webp) — 3D 방 안에서 세 명이 각자 박스를 들고 들어와
-// 박스를 열어 가구를 조립하고, 납작해진 박스를 들고 나간다.
+// 가구마다 박스 3~4개를 쌓아 들고 와서 바닥에 펼쳐 놓고 조립한다.
+// 조립하며 나온 잔쓰레기·충진재는 정사각형 상자에 모으고, 나갈 때 납작해진 박스 더미와 함께 들고 나간다.
 //   1번(브이)  → 큰 옷장 3칸 (안에 서랍·옷걸이 봉, 가운데 칸 문은 열어 둠)
 //   2번(드릴)  → 책장 2칸
 //   3번(손인사) → 책상 + 의자 (+ 모니터·스탠드)
@@ -143,25 +144,41 @@ function run(THREE) {
 
   // ---------- 꾸러기 세 명: 각자 박스를 들고 들어와 자기 자리에서만 일함 ----------
   const crew = [
-    { src: 'img/full-a.webp', h: 1.75, ar: 0.40, box: [-2.2, -0.6], work: [[-2.25, -1.7], [-2.25, 0.5]],
+    { src: 'img/full-a.webp', h: 1.75, ar: 0.40, box: [-2.2, -0.6], slots: [[-2.35, -1.75], [-2.35, -0.95], [-2.35, -0.15], [-2.35, 0.65]], bin0: [-1.5, 1.1], work: [[-2.25, -1.7], [-2.25, 0.5]],
       in: [[3.6, 3.8, 0], [-1.85, -0.6, 0.95]], out: [[-1.85, -0.6, 3.75], [3.8, 2.6, 4.55]] },
-    { src: 'img/full-b.webp', h: 1.42, ar: 0.37, box: [-2.15, -2.45], work: [[-2.6, -2.75], [-1.6, -2.75]],
+    { src: 'img/full-b.webp', h: 1.42, ar: 0.37, box: [-2.15, -2.45], slots: [[-2.7, -2.5], [-1.85, -2.5], [-1.0, -2.5]], bin0: [-0.6, -1.75], work: [[-2.6, -2.75], [-1.6, -2.75]],
       in: [[3.8, 1.6, 0.1], [-1.55, -2.2, 1.0]], out: [[-1.55, -2.2, 3.8], [3.9, 1.0, 4.6]] },
-    { src: 'img/full-c.webp', h: 1.42, ar: 0.46, box: [0.45, -1.6], work: [[0.7, -2.1], [2.4, -1.9]],
+    { src: 'img/full-c.webp', h: 1.42, ar: 0.46, box: [0.45, -1.6], slots: [[0.35, -2.2], [0.35, -1.45], [2.85, -1.55]], bin0: [2.6, -0.7], work: [[0.7, -2.1], [2.4, -1.9]],
       in: [[3.8, 0.0, 0.05], [0.9, -1.35, 0.9]], out: [[0.9, -1.35, 3.7], [3.9, -0.2, 4.5]] },
   ];
   const loader = new THREE.TextureLoader();
-  const boxM = mat(0xc9a06a, 0.95), tapeM = mat(0xe8d3a8, 0.8);
+  const boxM = mat(0xc9a06a, 0.95), tapeM = mat(0xe8d3a8, 0.8), binM = mat(0xb88d55, 0.95);
   crew.forEach(c => {
     const tx = loader.load(c.src); tx.colorSpace = THREE.SRGBColorSpace;
     c.s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true })); c.s.center.set(0.5, 0); scene.add(c.s);
     const img = new Image(); img.onload = () => { c.ar = img.width / img.height; }; img.src = c.src;
     c.sh = new THREE.Mesh(new THREE.CircleGeometry(0.28, 20), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false }));
     c.sh.rotation.x = -Math.PI / 2; c.sh.position.y = 0.012; scene.add(c.sh);
-    c.boxG = new THREE.Group(); scene.add(c.boxG);
-    c.boxBody = mesh(0.9, 0.55, 0.42, boxM); c.boxG.add(c.boxBody);
-    c.tape = mesh(0.92, 0.08, 0.44, tapeM); c.tape.position.y = 0.2; c.boxG.add(c.tape);
+    // 가구 하나에 납작한 택배 박스 3~4개
+    c.boxes = c.slots.map(() => { const g = new THREE.Group(); const b = mesh(0.9, 0.16, 0.42, boxM); g.add(b);
+      const tp = mesh(0.92, 0.02, 0.1, tapeM); tp.position.y = 0.085; g.add(tp); g.tape = tp; scene.add(g); return g; });
+    // 잔쓰레기·충진재를 모으는 정사각형 상자 (위가 열려 있음)
+    c.bin = new THREE.Group(); scene.add(c.bin);
+    const S = 0.46, wallT = 0.03;
+    for (const [w, h, d, x, y, z] of [[S, 0.03, S, 0, 0.015, 0], [wallT, S, S, -S / 2, S / 2, 0], [wallT, S, S, S / 2, S / 2, 0], [S, S, wallT, 0, S / 2, -S / 2], [S, S, wallT, 0, S / 2, S / 2]]) {
+      const m = mesh(w, h, d, binM); m.position.set(x, y, z); c.bin.add(m);
+    }
+    const fill = mesh(S - 0.06, 0.02, S - 0.06, mat(0xf3efe6, 1)); c.bin.add(fill); c.binFill = fill;
   });
+  parts.forEach((p, i) => { const c = crew[p.crewI]; c.n = (c.n || 0) + 1; p.bi = (c.n - 1) % c.slots.length; });
+  crew.forEach(c => { c.perBox = c.slots.map((_, bi) => parts.filter(p => crew[p.crewI] === c && p.bi === bi)); });
+  // 잔쓰레기(비닐·스티로폼·종이 충진재): 박스에서 튀어나와 정사각형 상자로 쏙
+  const junkM = [mat(0xffffff, 0.6), mat(0xe9e2d2, 1), mat(0xd8c3a0, 1), mat(0xcfe3f0, 0.3)];
+  const junk = [];
+  crew.forEach((c, ci) => { for (let k = 0; k < 9; k++) {
+    const o = mesh(0.07 + (k % 3) * 0.03, 0.04 + (k % 2) * 0.04, 0.06 + ((k + 1) % 3) * 0.03, junkM[(k + ci) % 4]);
+    o.visible = false; scene.add(o); junk.push({ o, ci, bi: k % c.slots.length, t: 1.15 + k * 0.27 + ci * 0.06, spin: k * 1.7 });
+  } });
   const lerp = (a, b, k) => a + (b - a) * k;
   const clamp01 = k => Math.max(0, Math.min(1, k));
   const smooth = k => k * k * (3 - 2 * k);
@@ -198,28 +215,50 @@ function run(THREE) {
       c.sh.position.set(x, 0.012, z);
       if (dir > 0.01) c.face = 1; else if (dir < -0.01) c.face = -1;
       const w = c.h * c.ar; c.s.scale.set((c.face || 1) * w, c.h, 1);
-      const B = c.boxG;
-      if (carry === 'full') { B.visible = true; B.position.set(x + 0.32, 0.62 + c.s.position.y, z + 0.32); B.rotation.set(0, 0.785, 0); B.scale.set(1, 1, 1); c.tape.visible = true; }
-      else if (carry === 'flat') { B.visible = !gone; B.position.set(x + 0.3, 0.7 + c.s.position.y, z + 0.3); B.rotation.set(0, 0.785, 0); B.scale.set(0.95, 1.0, 0.12); c.tape.visible = false; }
-      else if (s < c.out[0][2]) { // 내려놓은 박스: 열리고 부품이 빠져나가며 납작해짐
-        B.visible = true; B.rotation.set(0, 0.785, 0);
-        const open = clamp01((s - c.in[1][2] - 0.05) / 0.3), flat = clamp01((s - 1.2) / 2.2);
-        B.scale.set(1 + open * 0.05, lerp(1, 0.12, flat), 1); B.position.set(c.box[0], 0.28 * lerp(1, 0.12, flat), c.box[1]);
-        c.tape.visible = open < 0.5;
-      } else B.visible = false;
+      // 들고 들어올 땐 박스 3~4개를 쌓아서, 나갈 땐 납작한 박스 더미 + 쓰레기 상자를 들고
+      const carryY = 0.5 + c.s.position.y, cx0 = x + 0.34, cz0 = z + 0.34;
+      c.boxes.forEach((g, bi) => {
+        g.rotation.set(0, 0.785, 0);
+        if (carry === 'full') { g.visible = true; g.position.set(cx0, carryY + bi * 0.17, cz0); g.scale.set(1, 1, 1); g.tape.visible = true; }
+        else if (carry === 'flat') { g.visible = !gone; g.position.set(cx0, carryY + bi * 0.035, cz0); g.scale.set(1, 0.18, 1); g.tape.visible = false; }
+        else if (s < c.out[0][2]) {
+          // 도착하면 하나씩 바닥 자리로 내려놓기 → 부품이 빠져나갈수록 납작해짐
+          const land = clamp01((s - c.in[1][2] - bi * 0.07) / 0.22), [sx, sz] = c.slots[bi];
+          const used = c.perBox[bi].filter(p => s > p.t + 0.1).length / Math.max(1, c.perBox[bi].length);
+          const hy = lerp(1, 0.18, smooth(used));
+          g.visible = true; g.scale.set(1, hy, 1); g.tape.visible = used < 0.08;
+          g.position.set(lerp(cx0, sx, smooth(land)), lerp(carryY + bi * 0.17, 0.08 * hy, smooth(land)) + Math.sin(Math.PI * land) * 0.25, lerp(cz0, sz, smooth(land)));
+        } else g.visible = false;
+      });
+      const bin = c.bin;
+      if (carry === 'flat') { bin.visible = !gone; bin.position.set(cx0, carryY + c.slots.length * 0.035 + 0.02, cz0); bin.rotation.set(0, 0.785, 0); }
+      else if (carry === 'full' || s < c.in[1][2] + 0.15) bin.visible = false;
+      else if (s < c.out[0][2]) { bin.visible = true; bin.position.set(c.bin0[0], 0, c.bin0[1]); bin.rotation.set(0, 0.3, 0);
+        const pop = clamp01((s - c.in[1][2] - 0.15) / 0.25); bin.scale.setScalar(back(pop) || 0.01); }
+      else bin.visible = false;
+      const got = junk.filter(j => j.ci === i && s > j.t + 0.4).length;
+      c.binFill.position.y = 0.03 + Math.min(0.36, got * 0.04);
     });
 
     parts.forEach(p => {
       const k = (s - p.t) / 0.34;
       if (k <= 0) { p.obj.visible = false; return; }
       p.obj.visible = true;
-      const c = crew[p.crewI], e = back(clamp01(k)), kk = clamp01(k);
-      p.obj.position.set(lerp(c.box[0], p.to.x, kk), lerp(0.3, p.to.y, e) + Math.sin(Math.PI * kk) * 0.9, lerp(c.box[1], p.to.z, kk));
+      const c = crew[p.crewI], e = back(clamp01(k)), kk = clamp01(k), [fx, fz] = c.slots[p.bi];
+      p.obj.position.set(lerp(fx, p.to.x, kk), lerp(0.2, p.to.y, e) + Math.sin(Math.PI * kk) * 0.9, lerp(fz, p.to.z, kk));
       p.obj.scale.setScalar(0.5 + 0.5 * kk);
       if (p.door) p.obj.rotation.y = lerp(p.ryOpen, p.ryFin, smooth(clamp01((s - 3.55) / 0.35)));
       if (k >= 1 && !p.popped) { p.popped = true; if (popped++ % 6 === 0) pop(p.to, popped); }
     });
 
+    junk.forEach(j => {
+      const c = crew[j.ci], k = (s - j.t) / 0.4;
+      if (k <= 0 || k >= 1 || s >= c.out[0][2]) { j.o.visible = false; return; }
+      const [fx, fz] = c.slots[j.bi], [tx, tz] = c.bin0;
+      j.o.visible = true;
+      j.o.position.set(lerp(fx, tx, k), 0.2 + Math.sin(Math.PI * k) * 1.1 + lerp(0, 0.3, k), lerp(fz, tz, k));
+      j.o.rotation.set(j.spin + k * 6, k * 5, j.spin);
+    });
     const z = clamp01((s - 4.4) / 0.6);
     cam.zoom = 1 + smooth(z) * 0.12; cam.updateProjectionMatrix();
     if (s > 4.3) el.classList.add('fin');
