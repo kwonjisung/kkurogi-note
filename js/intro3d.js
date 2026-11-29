@@ -231,9 +231,9 @@ function run(THREE) {
   const words = ['뚝!', '딱!', '뚝딱!', '척!', '쾅쾅'];
   const pop = (v3, i) => {
     const v = v3.clone().project(cam);
-    const sp = document.createElement('span'); sp.className = 'bang'; sp.textContent = words[i % words.length];
+    const sp = document.createElement('span'); sp.className = 'bang'; sp.textContent = words[i % words.length]; if (FREEZE != null) sp.dataset.born = window.__introT ?? FREEZE;
     sp.style.left = ((v.x + 1) / 2 * W()) + 'px'; sp.style.top = ((1 - v.y) / 2 * H() - 18) + 'px';
-    el.appendChild(sp); setTimeout(() => sp.remove(), 520);
+    el.appendChild(sp); if (FREEZE == null) setTimeout(() => sp.remove(), 520);
   };
 
   // 1번이 망치로 뚫는 벽 구멍 (왼쪽 벽, 옷장 옆)
@@ -255,15 +255,15 @@ function run(THREE) {
   const flash = c => {
     const v = new THREE.Vector3(...c.photo.aim).project(cam);
     const fx = (v.x + 1) / 2 * W(), fy = (1 - v.y) / 2 * H();
-    const f = document.createElement('i'); f.className = 'flash'; f.style.left = fx + 'px'; f.style.top = fy + 'px'; el.appendChild(f);
-    const t = document.createElement('span'); t.className = 'bang snap'; t.textContent = '찰칵!'; t.style.left = fx + 'px'; t.style.top = (fy - 34) + 'px'; el.appendChild(t);
-    setTimeout(() => { f.remove(); t.remove(); }, 450);
+    const f = document.createElement('i'); f.className = 'flash'; if (FREEZE != null) f.dataset.born = window.__introT ?? FREEZE; f.style.left = fx + 'px'; f.style.top = fy + 'px'; el.appendChild(f);
+    const t = document.createElement('span'); t.className = 'bang snap'; if (FREEZE != null) t.dataset.born = window.__introT ?? FREEZE; t.textContent = '찰칵!'; t.style.left = fx + 'px'; t.style.top = (fy - 34) + 'px'; el.appendChild(t);
+    if (FREEZE == null) setTimeout(() => { f.remove(); t.remove(); }, 450);
   };
   const t0 = performance.now(); let popped = 0;
   el.classList.add('live');
   (function frame(now) {
     if (!el.isConnected) { renderer.dispose(); return; }
-    const s = FREEZE ?? (now - t0) / 1000;
+    const s = FREEZE != null ? (window.__introT ?? FREEZE) : (now - t0) / 1000;
     room.position.y = s < 0.3 ? -0.4 * (1 - s / 0.3) : 0;
 
     crew.forEach((c, i) => {
@@ -380,7 +380,11 @@ function run(THREE) {
     cam.zoom = 1 + smooth(z) * 0.05; cam.updateProjectionMatrix();
     if (s > 4.6) el.classList.add('fin');
     renderer.render(scene, cam);
-    if (FREEZE != null) { if (now - t0 < 1500) requestAnimationFrame(frame); return; }
+    if (FREEZE != null) { // 영상 만들기용: 효과 글자·플래시·제목을 인트로 시각에 맞춰 멈춰 그림
+      el.querySelectorAll('[data-born]').forEach(n => { const age = s - +n.dataset.born; if (age > 0.52 || age < 0) n.remove(); else { n.style.animationPlayState = 'paused'; n.style.animationDelay = (-age) + 's'; } });
+      const ttl = el.querySelector('.ttl'); if (ttl) { ttl.style.transition = 'none'; const k = clamp01((s - 4.6) / 0.4); ttl.style.opacity = k; ttl.style.transform = `translateY(${(1 - k) * -8}px)`; }
+      canvas.style.transition = 'none'; canvas.style.opacity = 1;
+      requestAnimationFrame(frame); return; }
     if (s > END) { done(); return; }
     requestAnimationFrame(frame);
   })(t0);
