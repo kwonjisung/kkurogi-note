@@ -117,6 +117,10 @@ ul.plain{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}ul.pl
 .mrow .d{font-size:15px;white-space:nowrap}.mrow .d s{color:var(--mute)}.mrow .d strong{color:var(--acc)}
 .mact{display:flex;gap:8px;margin-top:14px}.mact .btn{flex:1}
 @media(min-width:600px){.modal{align-items:center}}
+.how ol.steps{margin:6px 0 12px;padding-left:20px;font-size:15px}.how ol.steps li{margin:6px 0}
+.how h2{color:var(--ink)}.how{border-color:var(--line)}
+.sample{margin:0;text-align:center}.sample img{max-width:100%;height:auto;max-height:52vh;width:auto;border-radius:12px;border:1px solid var(--line)}
+.sample figcaption{font-size:12px;color:var(--mute);margin-top:6px}
 .chg{display:block;color:var(--warn);font-size:12px}
 .hist{display:block;color:var(--mute);font-size:12px}.ri .w{color:var(--warn);font-size:12px;grid-column:2/4}
 .memoEdit{display:flex;gap:8px;width:100%;margin-top:6px}.memoEdit input{flex:1}
@@ -164,7 +168,10 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 
 <section id="v-pat" hidden>
   <h2>제품 PAT</h2>
-  <p class="sub">제품별 1개당 조립시간(PAT)이에요.</p>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+    <p class="sub" style="margin:0">제품별 1개당 조립시간(PAT)이에요.</p>
+    <button type="button" class="btn" id="howBtn" aria-haspopup="dialog">PAT 업데이트 방법</button>
+  </div>
   <label class="drop card" id="patDrop">
     <b>상품정보 캡처로 추가</b>
     <span>눌러서 고르거나 끌어다 놓으세요 · 제품번호·상품명·PAT·분류를 채워요</span>
@@ -225,6 +232,20 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
     <p class="sub" style="margin-bottom:6px">변경된 PAT로 제품정보를 변경하시겠습니까? 바꾸지 않을 제품은 체크를 빼세요. 이전 값은 변경 기록으로 남아요.</p>
     <div id="chgList"></div>
     <div class="mact"><button type="button" class="btn" id="chgKeep">모두 기존 유지</button><button type="button" class="btn pri" id="chgOk">선택한 제품 변경</button></div>
+  </div>
+</div>
+<div class="modal" id="howModal" hidden role="dialog" aria-modal="true" aria-labelledby="howTitle">
+  <div class="mbox how">
+    <h2 id="howTitle">PAT 업데이트 방법</h2>
+    <ol class="steps">
+      <li>배송앱에서 오더를 열고 <b>상품정보</b> 탭을 눌러요.</li>
+      <li>아래 예시처럼 <b>제품번호 · 상품명 · PAT · 수량</b>이 보이게 화면을 캡처해요. 제품이 많으면 여러 장으로 나눠 찍어도 돼요.</li>
+      <li>꾸러기 수첩 <b>제품 PAT</b> 탭의 <b>상품정보 캡처로 추가</b>에 사진을 올려요. 컴퓨터에서는 끌어다 놓아도 돼요.</li>
+      <li>읽어 온 내용을 확인하고 분류·메모를 고친 뒤 <b>선택 항목 저장</b>을 눌러요. PAT가 바뀐 제품은 변경할지 한 번 더 물어봐요.</li>
+    </ol>
+    <figure class="sample"><img src="img/pat-sample.jpg" width="420" height="856" alt="배송앱 상품정보 화면 예시: 제품번호, 상품명, PAT, 수량이 표로 보이는 화면" loading="lazy">
+      <figcaption>캡처 예시 · PAT는 1개당 시간이에요 (예: 39분 × 1개 + 10분 × 5개 + 9분 × 11개 = 총 188분)</figcaption></figure>
+    <div class="mact"><button type="button" class="btn pri" id="howClose">확인</button></div>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -411,6 +432,11 @@ function confirmPatChanges(list){
     const esc_=e=>{if(e.key==='Escape')done(null)};document.addEventListener('keydown',esc_);
     $('#chgOk').onclick=()=>done(true);$('#chgKeep').onclick=()=>done(false);
     m.onclick=e=>{if(e.target===m)done(null)}})}
+// PAT 업데이트 방법 팝업
+{const m=$('#howModal'),open=()=>{m.hidden=false;$('#howClose').focus()},close=()=>{m.hidden=true;$('#howBtn').focus()};
+ $('#howBtn').addEventListener('click',open);$('#howClose').addEventListener('click',close);
+ m.addEventListener('click',e=>{if(e.target===m)close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden)close()});}
 let editing=null,delArm=null;
 function renderPat(){const q=$('#q').value.trim().toLowerCase();
   const all=pats().sort((a,b)=>(a.cat||'').localeCompare(b.cat||'')||(a.name||'').localeCompare(b.name||''));
