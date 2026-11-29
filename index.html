@@ -236,7 +236,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.6 · 2026.11.29</span></h1>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.7 · 2026.11.29</span></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
     <div class="pk" data-n="2"><img src="img/peek-b.webp" width="171" height="360" alt="" data-who="b"></div>
@@ -467,7 +467,7 @@ function price(o){const lines=[],warns=[];
     lines.push(['서비스 · '+opt.name,opt.fee]);if(!o.svcOk)warns.push('무슨 서비스인지 확인 필요 (기본: 출장조립)')}
   F.unpricedTags.forEach(t=>{if(has(o,t))warns.push(`${t} 건 단가는 계약서에 없어요. 확인 필요`)});
   F.addons.forEach(x=>{const n=(o.adds||{})[x.id]||0;if(n>0)lines.push([`${x.name} ×${n}`,x.fee*n])});
-  if(o.partial)warns.push('캡처에서 잘린 카드예요. 다른 캡처와 겹치는지 확인하세요');
+  if(o.partial&&!complete(o))warns.push('캡처에서 잘린 카드예요. 다른 캡처와 겹치는지 확인하세요');
   if(o.unsure)warns.push('AI가 숫자를 확실히 못 읽었어요. 값을 확인하세요');
   return{lines,warns,sum:lines.reduce((s,l)=>s+l[1],0)}}
 
@@ -519,6 +519,7 @@ $('#clrOk').addEventListener('click',()=>{st.orders=[];$('#clrModal').hidden=tru
 
 /* ---- 캡처 읽기 ---- */
 // 긴 캡처는 겹치게 잘라(조각당 높이 SLICE, 겹침 OVER) 동시에 보내서 응답 시간을 줄인다.
+// 조각끼리 겹치는 높이는 카드 1장보다 커야(가로폭의 약 1.25배) 모든 카드가 어느 한 조각엔 통째로 들어간다
 const SLICE=2200,OVER=380,W=900;
 const nextFrame=()=>new Promise(r=>requestAnimationFrame?requestAnimationFrame(()=>r()):setTimeout(r,0));
 const blobB64=blob=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=()=>rej(new Error('이미지를 변환하지 못했어요'));fr.readAsDataURL(blob)});
@@ -532,7 +533,8 @@ async function slices(file){
   const img=await decode(file);const iw=img.width,ih=img.height;
   const sc=Math.min(1,W/iw),w=Math.round(iw*sc),H=Math.round(ih*sc),out=[];
   const c=document.createElement('canvas');c.width=w;const g=c.getContext('2d');
-  for(let y=0;y<H;y+=SLICE-OVER){const h=Math.min(SLICE,H-y);c.height=h;
+  const over=Math.min(SLICE-600,Math.max(OVER,Math.round(w*1.25)));
+  for(let y=0;y<H;y+=SLICE-over){const h=Math.min(SLICE,H-y);c.height=h;
     g.drawImage(img,0,y/sc,iw,h/sc,0,0,w,h);out.push(await toJpeg(c));await nextFrame();if(y+h>=H)break}
   if(img.close)img.close();c.width=c.height=0;
   return out}
@@ -548,13 +550,41 @@ function progress(el){const bar=el.querySelector('i');
     set(f){const p=Math.round(Math.max(0,Math.min(1,f))*100);el.classList.remove('wait');bar.style.width=p+'%';el.setAttribute('aria-valuenow',String(p))},
     end(){this.set(1);setTimeout(()=>el.classList.remove('on','wait'),600)}}}
 const key=o=>`${o.seq}|${(o.name||'').replace(/\s/g,'')}|${o.pat}|${(o.tags||[]).join(',')}`;
+const sq=v=>(v||'').replace(/\s/g,'');
+// 계산에 필요한 값(순번·이름, 배송·반품이면 중량)이 다 있으면 잘린 카드로 보지 않는다
+const needKg=o=>(o.tags||[]).some(t=>t.includes('배송')||t.includes('반품'));
+const complete=o=>o.seq!=null&&!!sq(o.name)&&(!needKg(o)||Number(o.weight)>0);
+// 같은 카드인지: 순번이 같거나, (한쪽 순번이 잘렸으면) 주소+중량 또는 이름+PAT+중량이 모두 같으면 같은 카드
+function sameCard(a,b){
+  if(a.manual||b.manual)return false;
+  if(a.seq!=null&&b.seq!=null)return a.seq===b.seq;
+  const wa=Number(a.weight)||0,wb=Number(b.weight)||0,wEq=wa>0&&wa===wb;
+  if(wEq&&sq(a.address)&&sq(a.address)===sq(b.address))return true;
+  if(wEq&&sq(a.name)&&sq(a.name)===sq(b.name)&&(Number(a.pat)||0)===(Number(b.pat)||0))return true;
+  return false}
+// 잘린 카드끼리/잘린 카드와 온전한 카드를 합쳐 빈 칸을 채운다 (온전한 쪽 값을 우선)
+function fillCard(ex,o){const full=!o.partial&&ex.partial?o:ex,other=full===o?ex:o,m={...other,...full};
+  for(const k of ['seq','name','address','time','weight'])if(m[k]==null||m[k]==='')m[k]=other[k];
+  if(!(Number(m.pat)>0)&&Number(other.pat)>0)m.pat=other.pat;
+  m.tags=[...new Set([...(full.tags||[]),...(other.tags||[])])];
+  m.partial=!!(ex.partial&&o.partial)&&!complete(m);m.unsure=!!(ex.unsure||o.unsure);
+  return{...m,id:ex.id,adds:ex.adds||{},svc:ex.svc,svcOk:ex.svcOk,tripOff:ex.tripOff}}
 function mergeOrders(list){let added=0,dup=0;
-  list.forEach(o=>{
-    const same=o.seq!=null?st.orders.findIndex(x=>x.seq===o.seq&&!x.manual):-1;
-    if(same>=0){const ex=st.orders[same];if(ex.partial&&!o.partial){st.orders[same]={...o,id:ex.id,adds:ex.adds||{},svc:ex.svc,svcOk:ex.svcOk}}dup++;return}
-    if(o.seq==null&&st.orders.some(x=>key(x)===key(o))){dup++;return}
+  // 온전한 카드를 먼저 넣고 잘린 카드는 나중에 맞춰 붙인다
+  list=list.map(o=>o.partial&&complete(o)?{...o,partial:false}:o);
+  [...list].sort((a,b)=>(a.partial?1:0)-(b.partial?1:0)).forEach(o=>{
+    const i=st.orders.findIndex(x=>sameCard(x,o));
+    if(i>=0){st.orders[i]=fillCard(st.orders[i],o);dup++;return}
     st.orders.push({id:uid++,...o,adds:{}});added++});
-  return{added,dup}}
+  // 마지막으로 남은 잘린 카드끼리 한 번 더 맞춰 본다 (순번이 나중에 채워진 경우)
+  for(let i=st.orders.length-1;i>=0;i--){const o=st.orders[i];if(!o.partial)continue;
+    const j=st.orders.findIndex((x,k)=>k!==i&&sameCard(x,o));if(j>=0){st.orders[j]=fillCard(st.orders[j],o);st.orders.splice(i,1);added--;dup++}}
+  // 위가 잘려 순번·이름이 없는 조각 ↔ 아래가 잘려 중량·주소가 없는 조각: 서로 비어 있는 칸이 맞물리고 태그가 겹치는 후보가 딱 하나면 같은 카드
+  const tagOk=(x,y)=>{const a=x.tags||[],b=y.tags||[];return !a.length||!b.length||a.every(t=>b.includes(t))||b.every(t=>a.includes(t))};
+  for(let i=st.orders.length-1;i>=0;i--){const o=st.orders[i];if(!o.partial||o.seq!=null||sq(o.name))continue;
+    const c=st.orders.map((x,k)=>[x,k]).filter(([x,k])=>k!==i&&x.partial&&x.seq!=null&&tagOk(x,o)&&((Number(o.weight)>0&&!(Number(x.weight)>0))||(sq(o.address)&&!sq(x.address))));
+    if(c.length===1){const j=c[0][1];st.orders[j]=fillCard(st.orders[j],o);st.orders.splice(i,1);added--;dup++}}
+  return{added:Math.max(0,added),dup}}
 async function readFiles(files){
   const s=$('#status'),drop=$('#drop'),pg=progress($('#prog'));s.classList.remove('err');drop.classList.add('busy');pg.start();
   let added=0,dup=0;
