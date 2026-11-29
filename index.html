@@ -218,6 +218,13 @@ ul.plain{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}ul.pl
 .hist{display:block;color:var(--mute);font-size:12px}.ri .w{color:var(--warn);font-size:12px;grid-column:2/4}
 .memoEdit{display:flex;gap:8px;width:100%;margin-top:6px}.memoEdit input{flex:1}
 .tag{font-size:11px;color:var(--acc);border:1px solid var(--acc);border-radius:6px;padding:0 5px;margin-left:6px;font-weight:400}
+.psort{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-2px 0 10px}
+.psort select{height:40px;border:0;border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px;font-size:14px}
+.pchk{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);min-height:40px;cursor:pointer}.pchk input{width:20px;height:20px;accent-color:var(--acc)}
+#pCount{margin-left:auto;font-size:13px;color:var(--mute)}
+.pager{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:10px 0 4px}.pager:empty{display:none}
+.pager button{min-width:40px;min-height:40px;border:0;border-radius:10px;background:var(--card);color:var(--ink);font-size:14px;cursor:pointer}
+.pager button[aria-current="page"]{background:var(--acc);color:#121316;font-weight:700}.pager button:disabled{opacity:.35;cursor:default}
 .empty{padding:26px 16px;text-align:center;color:var(--mute);font-size:14px}
 details{margin-top:12px}
 summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:40px;display:flex;align-items:center}
@@ -240,7 +247,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.10 · 2026.11.29</span></h1>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.11 · 2026.11.29</span></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
     <div class="pk" data-n="2"><img src="img/peek-b.webp" width="171" height="360" alt="" data-who="b"></div>
@@ -299,7 +306,10 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <h2 class="sec2">PAT 조회</h2>
   <p class="note" id="patSync" style="margin:0 0 10px"></p>
   <input class="search" id="q" type="search" placeholder="제품번호나 이름으로 검색 (예: 303.629.19, KALLAX)" aria-label="PAT 조회">
+  <div class="psort"><select id="pSort" aria-label="정렬"><option value="cat">분류·이름순</option><option value="hi">PAT 높은순</option><option value="lo">PAT 낮은순</option></select>
+    <label class="pchk"><input type="checkbox" id="pMemo"> 메모 있는 것 우선</label><span id="pCount"></span></div>
   <div class="card" id="patList"></div>
+  <div class="pager" id="pPager"></div>
   <details><summary>+ 직접 입력으로 등록</summary>
     <form class="card form" id="patForm">
       <label>제품명<input name="name" required placeholder="예: MALM 서랍장 6칸"></label>
@@ -673,17 +683,29 @@ function confirmPatChanges(list){
    const c=e.target.closest('[data-close]');if(c){close(c.closest('.modal'));return}
    if(e.target.classList&&e.target.classList.contains('modal')&&e.target.id!=='chgModal')close(e.target)});
  document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;document.querySelectorAll('.modal:not([hidden])').forEach(m=>{if(m.id!=='chgModal')close(m)})});}
-let editing=null;
+let editing=null,pPage=0;const PER=50;
 function renderPat(){const q=$('#q').value.trim().toLowerCase();
-  const all=pats().sort((a,b)=>(a.cat||'').localeCompare(b.cat||'')||(a.name||'').localeCompare(b.name||''));
-  const list=all.filter(x=>!q||[x.name,x.no,x.cat,x.memo].join(' ').toLowerCase().includes(q));
+  const byName=(a,b)=>(a.cat||'').localeCompare(b.cat||'')||(a.name||'').localeCompare(b.name||'');
+  const mode=$('#pSort').value,memoFirst=$('#pMemo').checked,hasM=x=>x.memo&&x.memo.trim()?1:0;
+  const cmp=(a,b)=>(memoFirst?hasM(b)-hasM(a):0)||(mode==='hi'?(+b.pat||0)-(+a.pat||0):mode==='lo'?(+a.pat||0)-(+b.pat||0):0)||byName(a,b);
+  const all=pats().sort(cmp);
+  const found=all.filter(x=>!q||[x.name,x.no,x.cat,x.memo].join(' ').toLowerCase().includes(q));
+  // 50개씩 페이지로
+  const pages=Math.max(1,Math.ceil(found.length/PER));if(pPage>=pages)pPage=pages-1;
+  const list=found.slice(pPage*PER,pPage*PER+PER);
+  $('#pCount').textContent=found.length?`${found.length}개${pages>1?` · ${pPage+1}/${pages}쪽`:''}`:'';
+  $('#pPager').innerHTML=pages<2?'':`<button type="button" data-pg="${pPage-1}" ${pPage?'':'disabled'} aria-label="이전 쪽">‹</button>`+
+    Array.from({length:pages},(_,i)=>i).filter(i=>i===0||i===pages-1||Math.abs(i-pPage)<=2).map((i,k,arr)=>(k&&i-arr[k-1]>1?'<span style="align-self:center;color:var(--mute)">…</span>':'')+`<button type="button" data-pg="${i}" ${i===pPage?'aria-current="page"':''}>${i+1}</button>`).join('')+
+    `<button type="button" data-pg="${pPage+1}" ${pPage<pages-1?'':'disabled'} aria-label="다음 쪽">›</button>`;
   $('#patList').innerHTML=!all.length?`<div class="empty">아직 등록된 제품이 없어요. 상품정보 캡처를 올려 보세요.</div>`:!list.length?`<div class="empty">'${esc(q)}'에 맞는 제품이 없어요.</div>`:
   list.map(x=>{const k=pkey(x);return`<div class="item" data-k="${esc(k)}"><div class="t"><b>${esc(x.name)}${(x.history||[]).length?'<span class="tag">변경됨</span>':''}</b><small>${esc([x.no,x.cat].filter(Boolean).join(' · '))}</small>${changeLine(x)}${x.memo?`<small style="display:block;color:var(--ink)">${esc(x.memo.replace(/^메모\s*[:：]\s*/,""))}</small>`:''}
     ${editing===k?`<div class="memoEdit"><input id="memoIn" value="${esc(x.memo||'')}" placeholder="메모 입력" aria-label="메모"><button type="button" class="btn pri" data-act="memosave">저장</button></div>`:''}</div>
     <span class="pat">${esc(x.pat)}분</span><button type="button" class="btn ghost" data-act="memo">메모</button></div>`}).join('');
   if(editing){const el=$('#memoIn');if(el)el.focus()}
   $('#outPat').value=PatStore.exportJSON();syncNote()}
-$('#q').addEventListener('input',renderPat);
+$('#q').addEventListener('input',()=>{pPage=0;renderPat()});
+$('#pSort').addEventListener('change',()=>{pPage=0;renderPat()});$('#pMemo').addEventListener('change',()=>{pPage=0;renderPat()});
+$('#pPager').addEventListener('click',e=>{const b=e.target.closest('button[data-pg]');if(!b||b.disabled)return;pPage=+b.dataset.pg;editing=null;renderPat();$('#q').scrollIntoView({block:'start',behavior:'smooth'})});
 $('#patList').addEventListener('click',async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const k=b.closest('.item').dataset.k;
   if(b.dataset.act==='memo'){editing=editing===k?null:k;renderPat()}
   if(b.dataset.act==='memosave'){const memo=$('#memoIn').value.trim().replace(/^메모\s*[:：]\s*/,'');b.disabled=true;if(await save2(()=>PatStore.setMemo(k,memo),'메모를 저장했어요')){editing=null;renderPat()}else b.disabled=false}});
