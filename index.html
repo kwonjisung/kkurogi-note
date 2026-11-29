@@ -390,7 +390,7 @@ function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'cal
   document.body.classList.toggle('calc',v==='calc');document.body.dataset.tab=v;
   document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'))}
 /* ---- 꾸러기 3인방: 탭을 바꿀 때마다 쏙 나오고, 누르면 한마디 하고 숨었다 다시 나온다 ---- */
-const COMMON=['안전운전!','조립 화이팅!','벽고정 잊지 마!','오늘도 무사고!','PAT 확인했지?','캡처 올려봐!'];
+const COMMON=['안전운전 하소!','조립 화이팅!','벽고정 해야되?','오늘도 무사고!!!','PAT 이거 맞아?','입구 어딘데!!','아이 깜빡이!! 안키나!!','화장실 어딘데?','퇴근 고고?','허리 조심!','감기 조심!'];
 const LINES={
   a:['아이 이게 모야!','먼데 먼데','브이! 오늘도 화이팅','출발 전 스트레칭!'],      // 1번 (맨 왼쪽)
   b:['팀장님 어디야~','안녕하십니까~ 대성입니다~','드릴 충전했어?','조립은 나한테 맡겨'], // 2번
