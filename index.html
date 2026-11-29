@@ -161,6 +161,8 @@ input,select,button{font-family:inherit}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,textarea:focus-visible,.drop:focus-within{outline:2px solid var(--acc);outline-offset:2px}
 .btn{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--line);color:var(--ink);font-size:15px;cursor:pointer}
 .btn.pri{background:var(--acc);color:#121316;font-weight:700}
+.btn.clr{background:#3a2226;color:#ffb4b4;border:1px solid #6b3a40;font-weight:600}.btn.clr:hover{background:#4a2a2f}
+.btn.danger{background:#e5534b;color:#fff;font-weight:700}
 .btn.ghost{background:transparent;color:var(--mute);padding:0 4px}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left}
@@ -234,7 +236,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.4 · 2026.11.29</span></h1>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.6 · 2026.11.29</span></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
     <div class="pk" data-n="2"><img src="img/peek-b.webp" width="171" height="360" alt="" data-who="b"></div>
@@ -267,7 +269,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <div class="status" id="status" role="status"></div>
   <div class="tools">
     <h3 id="cnt">오더 0건</h3>
-    <span><button type="button" class="btn" id="addOrder">+ 직접 추가</button> <button type="button" class="btn ghost" id="clear">새로 시작</button></span>
+    <span><button type="button" class="btn" id="addOrder">+ 직접 추가</button> <button type="button" class="btn clr" id="clear" aria-label="새로 시작 (모두 지우기)">🗑️ 새로 시작</button></span>
   </div>
   <div class="orders" id="orders"></div>
   <p class="note">PAT·중량은 AI가 읽은 값이에요. 잘못 읽은 값은 각 오더에서 고칠 수 있어요. 벽고정·양중 같은 부가서비스는 목록 캡처에 나오지 않으니 오더마다 직접 추가하세요.</p>
@@ -317,6 +319,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <p class="sub" id="feeSrc"></p>
   <h3>배송비 (무게별, 원) · Zone7 수도권 일반지역</h3>
   <div class="card"><table id="tDel"></table></div>
+  <p class="sub" style="margin-top:6px">반품 건도 배송 건과 같은 단가예요.</p>
   <details><summary>다른 지역 단가 보기 (Zone8·9)</summary><div class="card"><table id="tDel2"></table></div></details>
   <h3>조립비 (PAT 기준)</h3>
   <div class="card"><table id="tAsm"></table></div>
@@ -343,6 +346,13 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
     <p class="sub" style="margin-bottom:6px">변경된 PAT로 제품정보를 변경하시겠습니까? 바꾸지 않을 제품은 체크를 빼세요. 이전 값은 변경 기록으로 남아요.</p>
     <div id="chgList"></div>
     <div class="mact"><button type="button" class="btn" id="chgKeep">모두 기존 유지</button><button type="button" class="btn pri" id="chgOk">선택한 제품 변경</button></div>
+  </div>
+</div>
+<div class="modal" id="clrModal" hidden role="dialog" aria-modal="true" aria-labelledby="clrTitle">
+  <div class="mbox">
+    <h2 id="clrTitle">🗑️ 새로 시작할까요?</h2>
+    <p class="sub" id="clrMsg">지금까지 올린 주문이 모두 지워져요. 지운 내용은 되돌릴 수 없어요.</p>
+    <div class="mact"><button type="button" class="btn" data-close>취소</button><button type="button" class="btn danger" id="clrOk">확인 — 모두 지우기</button></div>
   </div>
 </div>
 <div class="modal" id="calcHow" hidden role="dialog" aria-modal="true" aria-labelledby="calcHowTitle">
@@ -448,8 +458,10 @@ function price(o){const lines=[],warns=[];
   const pat=Number(o.pat)||0,kg=Number(o.weight)||0;
   if(pat>0){const a=asmFee(pat);lines.push([a.label,a.fee])}
   if(isTripAssembly(o)&&!o.tripOff){const t=F.addons.find(x=>x.id==='trip');lines.push(['출장비 (배송 없는 조립)',t?t.fee:0])}
-  if(has(o,'배송')||(!pat&&kg>0&&!has(o,'서비스'))){
-    if(kg>0){const d=delFee(kg);lines.push([d.label,d.fee]);if(d.warn)warns.push(d.label)}
+  // 반품 건 단가 = 배송 건과 동일 (무게 구간 그대로)
+  const ret=has(o,'반품');
+  if(has(o,'배송')||ret||(!pat&&kg>0&&!has(o,'서비스'))){
+    if(kg>0){const d=delFee(kg);lines.push([ret&&!has(o,'배송')?d.label.replace('배송','반품'):d.label,d.fee]);if(d.warn)warns.push(d.label)}
     else warns.push('중량을 못 읽었어요. 중량을 넣어 주세요')}
   if(has(o,'서비스')&&!pat){const opts=F.serviceCheck.options;const opt=opts.find(x=>x.id===o.svc)||opts.find(x=>x.default);
     lines.push(['서비스 · '+opt.name,opt.fee]);if(!o.svcOk)warns.push('무슨 서비스인지 확인 필요 (기본: 출장조립)')}
@@ -499,9 +511,11 @@ $('#orders').addEventListener('click',e=>{const b=e.target.closest('button[data-
   if(b.dataset.act==='unadd'){o.adds[b.dataset.id]=Math.max(0,(o.adds[b.dataset.id]||0)-1)}
   renderOrders()});
 $('#addOrder').addEventListener('click',()=>{st.orders.push({id:uid++,manual:true,seq:null,name:'직접 추가',pat:0,weight:null,tags:['배송'],address:'',time:'',adds:{}});renderOrders();toast('오더를 추가했어요. PAT·중량을 넣어 주세요')});
-let clearArmed=0;
-$('#clear').addEventListener('click',e=>{const b=e.currentTarget;if(Date.now()-clearArmed>3000){clearArmed=Date.now();b.textContent='한 번 더 누르면 지워져요';setTimeout(()=>{b.textContent='새로 시작'},3000);return}
-  st.orders=[];clearArmed=0;b.textContent='새로 시작';$('#status').textContent='';renderOrders();toast('모두 지웠어요')});
+
+$('#clear').addEventListener('click',()=>{if(!st.orders.length){toast('지울 주문이 없어요');return}
+  $('#clrMsg').textContent=`지금까지 올린 주문 ${st.orders.length}건이 모두 지워져요. 지운 내용은 되돌릴 수 없어요.`;
+  const m=$('#clrModal');m.hidden=false;m.querySelector('[data-close]').focus()});
+$('#clrOk').addEventListener('click',()=>{st.orders=[];$('#clrModal').hidden=true;$('#status').textContent='';renderOrders();toast('모두 지웠어요');$('#clear').focus()});
 
 /* ---- 캡처 읽기 ---- */
 // 긴 캡처는 겹치게 잘라(조각당 높이 SLICE, 겹침 OVER) 동시에 보내서 응답 시간을 줄인다.
