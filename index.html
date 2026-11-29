@@ -255,7 +255,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.25 · 2026.11.30</span></h1>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.26 · 2026.11.30</span></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
     <div class="pk" data-n="2"><img src="img/peek-b.webp" width="171" height="360" alt="" data-who="b"></div>
@@ -844,8 +844,9 @@ addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.
 
 const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);return r.json()});
 /* 내 구글시트 저장 (js/gsheet.js) */
-{const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
- const d=$('#gsDate');d.value=today();
+{// 기본 날짜는 내일 (일정을 미리 기록하는 용도)
+ const tomorrow=()=>new Date(Date.now()+864e5).toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
+ const d=$('#gsDate');d.value=tomorrow();
  const ui=()=>{const ok=GSheet.ready(),ln=GSheet.linked();
    $('#gsSave').textContent=!ok?'준비 중 (관리자 설정 필요)':ln?'📄 시트에 저장':'구글로 연결하고 저장';$('#gsSave').disabled=!ok;
    $('#gsState').textContent=!ok?'':ln?'연결됨':'아직 연결 안 됨';$('#gsLinks').hidden=!ln};
@@ -856,7 +857,7 @@ const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);re
    const rows=st.orders.map(o=>{const p=price(o);return{...o,items:p.lines.map(l=>`${l[0]} ${num(l[1])}`).join(' / '),sum:p.sum,warn:p.warns.length>0}});
    const total=rows.reduce((t,r)=>t+r.sum,0);
    b.disabled=true;s.classList.remove('err');s.textContent=GSheet.linked()?'시트에 저장하는 중…':'구글 로그인 창에서 허용해 주세요…';
-   try{const r=await GSheet.save(d.value,rows,total);s.textContent=`${d.value} · 오더 ${rows.length}건 · ${won(total)} 저장했어요${r.replaced?' (그날 내용을 새로 바꿈)':''}`;toast('내 구글시트에 저장했어요')}
+   try{const r=await GSheet.save(d.value,rows,total);s.textContent=`${d.value} (${'일월화수목금토'[new Date(d.value+'T00:00').getDay()]}) · 오더 ${rows.length}건 · ${won(total)} 저장했어요${r.replaced?' (그날 내용을 새로 바꿈)':''}`+(r.month?` · ${+r.month.ym.slice(5)}월 누적 ${r.month.days}일 ${won(r.month.sum)}`:'');toast('내 구글시트에 저장했어요')}
    catch(err){s.classList.add('err');s.textContent=err.message}
    b.disabled=false;ui()});
  $('#gsOpen').addEventListener('click',()=>GSheet.open());

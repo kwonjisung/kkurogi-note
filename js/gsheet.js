@@ -5,9 +5,10 @@
 (function () {
   const KEY = "kk_gsheet", SCOPE = "https://www.googleapis.com/auth/drive.file";
   const API = "https://sheets.googleapis.com/v4/spreadsheets";
-  const DETAIL = "매출", DAILY = "일별 합계";
+  const DETAIL = "매출", DAILY = "일별 합계", MONTH = "월별 합계", LAYOUT = 2;
   const HEAD = ["날짜", "순번", "고객", "태그", "주소", "시간", "PAT(분)", "중량(kg)", "항목", "금액", "확인 필요", "저장 시각"];
   const HEAD2 = ["날짜", "오더 수", "확인 필요", "예상 매출", "저장 시각"];
+  const HEAD3 = ["월", "근무일", "오더 수", "확인 필요", "매출 합계", "하루 평균"];
   const ls = {
     get() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } },
     set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} },
@@ -57,23 +58,76 @@
   }
   const q = n => `'${n.replace(/'/g, "''")}'`;
 
+  const hdr = h => ({ values: h.map(t => ({ userEnteredValue: { stringValue: t } })) });
   async function create() {
     const j = await call("POST", API, {
       properties: { title: "꾸러기 매출", locale: "ko_KR", timeZone: "Asia/Seoul" },
       sheets: [
-        { properties: { title: DETAIL, gridProperties: { frozenRowCount: 1 } }, data: [{ rowData: [{ values: HEAD.map(h => ({ userEnteredValue: { stringValue: h }, userEnteredFormat: { textFormat: { bold: true } } })) }] }] },
-        { properties: { title: DAILY, gridProperties: { frozenRowCount: 1 } }, data: [{ rowData: [{ values: HEAD2.map(h => ({ userEnteredValue: { stringValue: h }, userEnteredFormat: { textFormat: { bold: true } } })) }] }] }
+        { properties: { title: DAILY }, data: [{ rowData: [hdr(HEAD2)] }] },
+        { properties: { title: MONTH }, data: [{ rowData: [hdr(HEAD3)] }] },
+        { properties: { title: DETAIL }, data: [{ rowData: [hdr(HEAD)] }] }
       ]
     });
     const v = { id: j.spreadsheetId, url: j.spreadsheetUrl, sheets: Object.fromEntries(j.sheets.map(s => [s.properties.title, s.properties.sheetId])) };
     ls.set(v); return v;
   }
 
+  // 보기 좋게 꾸미기 (한 번만): 머리줄 진한 색·굵게, 줄무늬, 칸 너비, 숫자 형식(원·건·분·kg), 탭 색·순서, 덜 중요한 칸은 '숨기기'
+  const rgb = h => ({ red: parseInt(h.slice(1, 3), 16) / 255, green: parseInt(h.slice(3, 5), 16) / 255, blue: parseInt(h.slice(5, 7), 16) / 255 });
+  const MONEY = '#,##0"원"';
+  const LOOK = {
+    [DAILY]: { tab: "#ff8a3d", i: 0, w: [128, 76, 84, 120, 150], hide: [4], center: [0, 1, 2], fmt: { 1: '0"건"', 2: '0"건"', 3: MONEY }, warn: 2 },
+    [MONTH]: { tab: "#4caf7d", i: 1, w: [90, 76, 84, 84, 130, 120], hide: [], center: [0, 1, 2, 3], fmt: { 1: '0"일"', 2: '0"건"', 3: '0"건"', 4: MONEY, 5: MONEY } },
+    [DETAIL]: { tab: "#8a8f98", i: 2, w: [128, 52, 96, 120, 240, 104, 72, 86, 280, 100, 84, 150], hide: [4, 8, 11], center: [0, 1, 5, 10], fmt: { 6: '0"분"', 7: '0.00"kg"', 9: MONEY }, warn: 10 }
+  };
+  async function setup(s) {
+    const meta = await call("GET", `${API}/${s.id}?fields=sheets(properties(sheetId,title),bandedRanges(bandedRangeId))`);
+    const have = Object.fromEntries(meta.sheets.map(x => [x.properties.title, x]));
+    if (!have[MONTH]) { // 예전에 만든 시트엔 월별 탭이 없음 → 추가
+      const r = await call("POST", `${API}/${s.id}:batchUpdate`, { requests: [{ addSheet: { properties: { title: MONTH } } }] });
+      const id = r.replies[0].addSheet.properties.sheetId; have[MONTH] = { properties: { sheetId: id, title: MONTH } };
+      await call("PUT", `${API}/${s.id}/values/${encodeURIComponent(q(MONTH) + "!A1")}?valueInputOption=RAW`, { values: [HEAD3] });
+    }
+    s.sheets = Object.fromEntries(Object.entries(have).map(([t, x]) => [t, x.properties.sheetId]));
+    const req = [];
+    for (const [t, L] of Object.entries(LOOK)) {
+      const id = s.sheets[t]; if (id == null) continue;
+      (have[t].bandedRanges || []).forEach(b => req.push({ deleteBanding: { bandedRangeId: b.bandedRangeId } }));
+      req.push({ updateSheetProperties: { properties: { sheetId: id, index: L.i, tabColorStyle: { rgbColor: rgb(L.tab) }, gridProperties: { frozenRowCount: 1 } }, fields: "index,tabColorStyle,gridProperties.frozenRowCount" } });
+      req.push({ addBanding: { bandedRange: { range: { sheetId: id, startRowIndex: 0, startColumnIndex: 0, endColumnIndex: L.w.length }, rowProperties: { headerColorStyle: { rgbColor: rgb("#2b2f36") }, firstBandColorStyle: { rgbColor: rgb("#ffffff") }, secondBandColorStyle: { rgbColor: rgb("#f4f5f7") } } } } });
+      req.push({ repeatCell: { range: { sheetId: id, startRowIndex: 0, endRowIndex: 1 }, cell: { userEnteredFormat: { textFormat: { bold: true, foregroundColorStyle: { rgbColor: rgb("#ffffff") } }, horizontalAlignment: "CENTER", verticalAlignment: "MIDDLE" } }, fields: "userEnteredFormat(textFormat,horizontalAlignment,verticalAlignment)" } });
+      req.push({ updateDimensionProperties: { range: { sheetId: id, dimension: "ROWS", startIndex: 0, endIndex: 1 }, properties: { pixelSize: 34 }, fields: "pixelSize" } });
+      L.w.forEach((px, c) => req.push({ updateDimensionProperties: { range: { sheetId: id, dimension: "COLUMNS", startIndex: c, endIndex: c + 1 }, properties: { pixelSize: px, hiddenByUser: L.hide.includes(c) }, fields: "pixelSize,hiddenByUser" } }));
+      L.center.forEach(c => req.push({ repeatCell: { range: { sheetId: id, startRowIndex: 1, startColumnIndex: c, endColumnIndex: c + 1 }, cell: { userEnteredFormat: { horizontalAlignment: "CENTER" } }, fields: "userEnteredFormat.horizontalAlignment" } }));
+      Object.entries(L.fmt).forEach(([c, pat]) => req.push({ repeatCell: { range: { sheetId: id, startRowIndex: 1, startColumnIndex: +c, endColumnIndex: +c + 1 }, cell: { userEnteredFormat: { numberFormat: { type: "NUMBER", pattern: pat } } }, fields: "userEnteredFormat.numberFormat" } }));
+      if (L.warn != null) req.push({ addConditionalFormatRule: { index: 0, rule: { ranges: [{ sheetId: id, startRowIndex: 1, startColumnIndex: L.warn, endColumnIndex: L.warn + 1 }],
+        booleanRule: { condition: { type: "CUSTOM_FORMULA", values: [{ userEnteredValue: `=AND(${String.fromCharCode(65 + L.warn)}2<>"",${String.fromCharCode(65 + L.warn)}2<>0)` }] }, format: { textFormat: { bold: true, foregroundColorStyle: { rgbColor: rgb("#e0661b") } }, backgroundColorStyle: { rgbColor: rgb("#fff3e6") } } } } } });
+    }
+    await call("POST", `${API}/${s.id}:batchUpdate`, { requests: req });
+    s.v = LAYOUT; ls.set(s);
+  }
+
+  // 날짜순(매출은 날짜→순번)으로 정렬하고, 일별 합계로 월별 합계를 다시 계산해 통째로 씀
+  async function tidyUp(s) {
+    await call("POST", `${API}/${s.id}:batchUpdate`, { requests: [
+      { sortRange: { range: { sheetId: s.sheets[DAILY], startRowIndex: 1, startColumnIndex: 0, endColumnIndex: HEAD2.length }, sortSpecs: [{ dimensionIndex: 0, sortOrder: "ASCENDING" }] } },
+      { sortRange: { range: { sheetId: s.sheets[DETAIL], startRowIndex: 1, startColumnIndex: 0, endColumnIndex: HEAD.length }, sortSpecs: [{ dimensionIndex: 0, sortOrder: "ASCENDING" }, { dimensionIndex: 1, sortOrder: "ASCENDING" }] } }
+    ] });
+    const d = await call("GET", `${API}/${s.id}/values/${encodeURIComponent(q(DAILY) + "!A2:D")}?valueRenderOption=UNFORMATTED_VALUE`);
+    const by = new Map();
+    (d.values || []).forEach(([date, n, w, sum]) => { const m = String(date || "").slice(0, 7); if (!/^\d{4}-\d{2}$/.test(m)) return;
+      const o = by.get(m) || { days: 0, n: 0, w: 0, sum: 0 }; o.days++; o.n += +n || 0; o.w += +w || 0; o.sum += +sum || 0; by.set(m, o); });
+    const rows = [...by.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([m, o]) => [m, o.days, o.n, o.w, o.sum, Math.round(o.sum / Math.max(1, o.days))]);
+    await call("POST", `${API}/${s.id}/values/${encodeURIComponent(q(MONTH) + "!A2:F")}:clear`, {});
+    if (rows.length) await call("PUT", `${API}/${s.id}/values/${encodeURIComponent(q(MONTH) + "!A2")}?valueInputOption=RAW`, { values: rows });
+    return rows;
+  }
+
   // 같은 날짜 줄을 지우고 새로 쓴다 (다시 저장해도 겹치지 않게)
   async function replaceDate(s, title, date, rows) {
     const col = await call("GET", `${API}/${s.id}/values/${encodeURIComponent(q(title) + "!A:A")}`);
     const vals = (col.values || []).map(r => String(r[0] || ""));
-    const hit = []; vals.forEach((v, i) => { if (i > 0 && v === date) hit.push(i); });
+    const hit = []; vals.forEach((v, i) => { if (i > 0 && v.slice(0, 10) === date) hit.push(i); }); // 요일 붙은 날짜도 같은 날로
     if (hit.length) {
       // 이어진 줄끼리 묶어서 아래쪽부터 지움
       const groups = []; hit.forEach(i => { const g = groups[groups.length - 1]; if (g && g[1] === i) g[1] = i + 1; else groups.push([i, i + 1]); });
@@ -94,12 +148,17 @@
       let s = ls.get();
       if (!s) { await getToken(true); s = await create(); }
       const now = new Date().toLocaleString("ko-KR", { timeZone: "Asia/Seoul", hour12: false });
-      const rows = orders.map(o => [date, o.seq ?? "", o.name || "", (o.tags || []).join(", "), o.address || "", o.time || "", Number(o.pat) || 0, Number(o.weight) || "", o.items || "", o.sum, o.warn ? "확인 필요" : "", now]);
-      const daily = [[date, orders.length, orders.filter(o => o.warn).length, total, now]];
+      const [yy, mm, dd] = date.split("-").map(Number), dayName = "일월화수목금토"[new Date(yy, mm - 1, dd).getDay()];
+      const label = `${date} (${dayName})`; // 시트에 보이는 날짜: 2026-12-01 (화)
+      const rows = orders.map(o => [label, o.seq ?? "", o.name || "", (o.tags || []).join(", "), o.address || "", o.time || "", Number(o.pat) || 0, Number(o.weight) || "", o.items || "", o.sum, o.warn ? "확인 필요" : "", now]);
+      const daily = [[label, orders.length, orders.filter(o => o.warn).length, total, now]];
       try {
+        if (s.v !== LAYOUT) await setup(s);
         const replaced = await replaceDate(s, DETAIL, date, rows);
         await replaceDate(s, DAILY, date, daily);
-        return { url: s.url, replaced: replaced > 0 };
+        const months = await tidyUp(s);
+        const m = months.find(r => r[0] === date.slice(0, 7));
+        return { url: s.url, replaced: replaced > 0, month: m ? { ym: m[0], days: m[1], sum: m[4] } : null };
       } catch (e) {
         if (e.code === 404) ls.del();
         throw e;
