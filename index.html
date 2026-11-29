@@ -107,6 +107,16 @@ ul.plain{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}ul.pl
 .ri .more{grid-column:2/4;display:flex;gap:8px;flex-wrap:wrap}
 .ri select,.ri .memo,.memoEdit input{height:38px;border:0;border-radius:8px;background:var(--line);color:var(--ink);padding:0 10px;font-size:15px}
 .ri .memo{flex:1 1 160px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:16px}
+.modal[hidden]{display:none}
+.mbox{background:var(--card);border:1px solid var(--warn);border-radius:16px;width:100%;max-width:520px;max-height:80vh;overflow:auto;padding:18px}
+.mbox h2{font-size:18px;color:var(--warn);margin:0 0 4px}
+.mrow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.mrow input{width:22px;height:22px;accent-color:var(--acc);margin-top:2px;flex:none}
+.mrow b{display:block;font-weight:600;font-size:15px}.mrow small{color:var(--mute)}
+.mrow .d{font-size:15px;white-space:nowrap}.mrow .d s{color:var(--mute)}.mrow .d strong{color:var(--acc)}
+.mact{display:flex;gap:8px;margin-top:14px}.mact .btn{flex:1}
+@media(min-width:600px){.modal{align-items:center}}
 .chg{display:block;color:var(--warn);font-size:12px}
 .hist{display:block;color:var(--mute);font-size:12px}.ri .w{color:var(--warn);font-size:12px;grid-column:2/4}
 .memoEdit{display:flex;gap:8px;width:100%;margin-top:6px}.memoEdit input{flex:1}
@@ -209,6 +219,14 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <div class="line" id="sumLine">오더 0건</div>
   <div class="tot"><span>예상 매출</span><strong id="total">0원</strong></div>
 </div></div>
+<div class="modal" id="chgModal" hidden role="dialog" aria-modal="true" aria-labelledby="chgTitle">
+  <div class="mbox">
+    <h2 id="chgTitle">PAT가 변경되었어요</h2>
+    <p class="sub" style="margin-bottom:6px">변경된 PAT로 제품정보를 변경하시겠습니까? 바꾸지 않을 제품은 체크를 빼세요. 이전 값은 변경 기록으로 남아요.</p>
+    <div id="chgList"></div>
+    <div class="mact"><button type="button" class="btn" id="chgKeep">모두 기존 유지</button><button type="button" class="btn pri" id="chgOk">선택한 제품 변경</button></div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="js/pat-store.js"></script>
@@ -376,6 +394,23 @@ async function save2(fn,okMsg){const s=$('#patStatus');s.classList.remove('err')
   try{await fn();renderPat();if(okMsg)toast(okMsg);return true}
   catch(e){s.classList.add('err');s.textContent=`저장하지 못했어요: ${e.message}`;return false}}
 function syncNote(){$('#patSync').textContent=PatStore.isOnline()?`공용 저장소 · ${pats().length}개 · 모임원 모두 같은 목록을 봐요`:'공용 저장소에 연결하지 못해서 이 기기에 마지막으로 받은 목록을 보여줘요. 지금은 저장할 수 없어요.'}
+// PAT가 바뀐 제품이 있으면 알림 창으로 물어보고, 사용자가 고른 제품만 새 PAT로 바꾼다.
+// 반환: 저장할 목록 (거절한 제품은 기존 PAT로 두고 분류·메모만 반영), 창을 닫으면 null
+function confirmPatChanges(list){
+  const known=new Map(pats().map(p=>[pkey(p),p]));
+  const chg=list.filter(r=>{const o=known.get(pkey(r));return o&&Number(o.pat)!==Number(r.pat)});
+  if(!chg.length)return Promise.resolve(list);
+  return new Promise(res=>{
+    const m=$('#chgModal');
+    $('#chgList').innerHTML=chg.map((r,i)=>{const o=known.get(pkey(r));return`<label class="mrow"><input type="checkbox" data-i="${i}" checked><span style="flex:1"><b>${esc(r.name||o.name)}</b><small>${esc(r.no||'')}</small></span><span class="d"><s>${esc(o.pat)}분</s> → <strong>${esc(r.pat)}분</strong></span></label>`}).join('');
+    m.hidden=false;$('#chgOk').focus();
+    const done=accept=>{m.hidden=true;m.onclick=null;$('#chgOk').onclick=null;$('#chgKeep').onclick=null;document.removeEventListener('keydown',esc_);
+      if(accept===null)return res(null);
+      const ok=new Set(accept?[...m.querySelectorAll('#chgList input')].filter(x=>x.checked).map(x=>pkey(chg[x.dataset.i])):[]);
+      res(list.map(r=>{const o=known.get(pkey(r));return o&&Number(o.pat)!==Number(r.pat)&&!ok.has(pkey(r))?{...r,pat:o.pat}:r}))};
+    const esc_=e=>{if(e.key==='Escape')done(null)};document.addEventListener('keydown',esc_);
+    $('#chgOk').onclick=()=>done(true);$('#chgKeep').onclick=()=>done(false);
+    m.onclick=e=>{if(e.target===m)done(null)}})}
 let editing=null,delArm=null;
 function renderPat(){const q=$('#q').value.trim().toLowerCase();
   const all=pats().sort((a,b)=>(a.cat||'').localeCompare(b.cat||'')||(a.name||'').localeCompare(b.name||''));
@@ -394,7 +429,8 @@ $('#patList').addEventListener('click',async e=>{const b=e.target.closest('butto
     delArm=null;await save2(()=>PatStore.remove(k),'삭제했어요')}});
 $('#patForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);
   const item={name:f.get('name').trim(),no:f.get('no').trim(),pat:Number(f.get('pat')),cat:f.get('cat').trim(),memo:f.get('memo').trim()};
-  if(await save2(()=>PatStore.upsert([item]),'추가했어요'))e.target.reset()});
+  const list=await confirmPatChanges([item]);if(!list)return;
+  if(await save2(()=>PatStore.upsert(list),'저장했어요'))e.target.reset()});
 $('#copyPat').addEventListener('click',async()=>{const t=$('#outPat');try{await navigator.clipboard.writeText(t.value);toast('복사했어요')}catch(e){t.focus();t.select();toast('선택됐어요. 길게 눌러 복사하세요')}});
 
 /* 상품정보 캡처 → 검토 → 저장 */
@@ -408,7 +444,7 @@ function renderReview(){
     <input type="checkbox" data-f="on" ${r.on?'checked':''} aria-label="${esc(r.name)} 저장">
     <div><div class="nm">${esc(r.name)}</div><small>${esc(r.no||'제품번호 없음')}${r.qty?` · 수량 ${esc(r.qty)}개`:''}</small></div>
     <span class="pat">${esc(r.pat)}분</span>
-    ${old?(Number(old.pat)!==Number(r.pat)?`<div class="w">PAT가 바뀌었어요: 등록된 값 ${esc(old.pat)}분 → 캡처 ${esc(r.pat)}분. 저장하면 ${esc(r.pat)}분으로 바뀌고, 이전 값은 변경 기록으로 남아요. 바꾸지 않으려면 체크를 빼세요.</div>`:`<div class="w" style="color:var(--mute)">이미 등록된 제품이에요 (PAT 같음). 저장해도 PAT는 그대로고 메모는 유지돼요.</div>`):''}
+    ${old?(Number(old.pat)!==Number(r.pat)?`<div class="w">PAT 변경 감지: 등록된 값 ${esc(old.pat)}분 → 캡처 ${esc(r.pat)}분. 저장할 때 변경할지 물어볼게요.</div>`:`<div class="w" style="color:var(--mute)">이미 등록된 제품이에요 (PAT 같음). 저장해도 PAT는 그대로고 메모는 유지돼요.</div>`):''}
     ${r.unsure?`<div class="w">AI가 확실히 못 읽었어요. 값을 확인하세요.</div>`:''}
     <div class="more"><select data-f="cat" aria-label="분류">${CATS.map(c=>`<option${c===r.cat?' selected':''}>${esc(c)}</option>`).join('')}</select>
     <input class="memo" data-f="memo" value="${esc(r.memo||'')}" placeholder="메모 (선택)" aria-label="메모"></div></div>`}).join('')}</div>`}
@@ -418,8 +454,11 @@ $('#patReview').addEventListener('input',e=>{const row=e.target.closest('.ri');i
 $('#patReview').addEventListener('click',e=>{
   if(e.target.id==='rvCancel'){review=[];renderReview();$('#patStatus').textContent=''}
   if(e.target.id==='rvSave'){const sel=review.filter(r=>r.on);if(!sel.length){toast('저장할 제품을 골라 주세요');return}
-    e.target.disabled=true;e.target.textContent='저장 중…';
-    save2(()=>PatStore.upsert(sel.map(r=>({no:r.no,name:r.name,pat:r.pat,cat:r.cat,memo:r.memo||''}))),'저장했어요').then(ok=>{
+    const btn=e.target;btn.disabled=true;btn.textContent='확인 중…';
+    confirmPatChanges(sel.map(r=>({no:r.no,name:r.name,pat:r.pat,cat:r.cat,memo:r.memo||''}))).then(list=>{
+      if(!list){btn.disabled=false;btn.textContent='선택 항목 저장';return null}
+      btn.textContent='저장 중…';return save2(()=>PatStore.upsert(list),'저장했어요')}).then(ok=>{
+      if(ok===null)return;const e={target:btn};
       if(ok){review=[];renderReview();$('#patStatus').textContent=`${sel.length}개 제품을 공용 저장소에 저장했어요.`}
       else{e.target.disabled=false;e.target.textContent='선택 항목 저장'}})}});
 async function readPat(files){const s=$('#patStatus'),drop=$('#patDrop'),pg=progress($('#patProg'));s.classList.remove('err');drop.classList.add('busy');pg.start();

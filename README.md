@@ -8,7 +8,7 @@
   - 서버: `netlify/functions/pat.mjs` → `/api/pat` (GET 목록, POST upsert·memo·delete, etag로 동시 저장 충돌 방지)
   - 화면 쪽 저장 계층: `js/pat-store.js` (`PatStore`) — 화면 코드는 저장 방식을 몰라도 됨
   - 배포를 다시 해도 데이터 유지, 모든 기기·모임원이 같은 목록
-  - 같은 제품의 PAT가 바뀌면 새 값이 현재 PAT가 되고, 이전 값은 `history[{pat, until}]`에 기록 (화면에 변경 표시)
+  - 같은 제품의 PAT가 바뀌면 저장 전에 알림 창으로 변경 여부를 묻고, 변경을 고른 제품만 새 값이 현재 PAT가 되고, 이전 값은 `history[{pat, until}]`에 기록 (화면에 변경 표시)
   - `data/pat.json` — 저장소가 비어 있을 때 한 번 넣는 초기값 겸 백업 파일 (사이트의 '백업' 메뉴에서 JSON 복사)
 
 ## 캡처 읽기 (Netlify Edge Function)
