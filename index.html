@@ -74,7 +74,7 @@ body[data-tab=pat]{--tc:var(--t-pat)}body[data-tab=fees]{--tc:var(--t-fees)}
 .crew .pk{transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
 .crew .pk.talk{overflow:visible;z-index:5;transform:translateY(6px) scale(1.22);transform-origin:50% 100%}
 .crew .pk.talk img{animation:talk .32s ease-in-out infinite alternate!important}
-.crew:has(.talk) .pk:not(.talk) img{filter:brightness(.72)}
+.crew.talking .pk:not(.talk) img{filter:brightness(.72)}
 @keyframes talk{0%{transform:translateY(0) rotate(-3deg)}100%{transform:translateY(-4px) rotate(3deg)}}
 @media(prefers-reduced-motion:reduce){.crew .pk.talk img{animation:none!important}}
 @keyframes bob{0%,70%,100%{translate:0 0}78%{translate:0 -7px}86%{translate:0 0}92%{translate:0 -3px}}
@@ -255,7 +255,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.23 · 2026.11.30</span></h1>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.24 · 2026.11.30</span></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
     <div class="pk" data-n="2"><img src="img/peek-b.webp" width="171" height="360" alt="" data-who="b"></div>
@@ -457,8 +457,8 @@ document.addEventListener('click',e=>{const img=e.target.closest('.pk img');if(!
   const r=pk.getBoundingClientRect(),bw=b.offsetWidth||140;
   b.style.left=Math.max(8,Math.min(innerWidth-bw-8,r.left+r.width/2-bw/2))+'px';b.style.top=Math.max(8,r.top-(pk.closest('.crew')?52:36))+'px';
   // 누른 사람이 나머지 앞으로 쑥 나와서 말하듯 들썩, 끝나면 제자리
-  b.classList.add('on');clearTimeout(pkTimer.get(pk));pk.classList.add('up','talk');
-  pkTimer.set(pk,setTimeout(()=>{b.classList.remove('on');pk.classList.remove('talk')},1600))});
+  b.classList.add('on');clearTimeout(pkTimer.get(pk));pk.classList.add('up','talk');const cr=pk.closest('.crew');if(cr)cr.classList.add('talking');
+  pkTimer.set(pk,setTimeout(()=>{b.classList.remove('on');pk.classList.remove('talk');const cr=pk.closest('.crew');if(cr&&!cr.querySelector('.talk'))cr.classList.remove('talking')},1600))});
 addEventListener('hashchange',()=>{route();peekShow()});route();
 // 인트로가 있으면 끝난 뒤에만 등장 (인트로 중에 미리 나왔다 들어가는 일 없게)
 if(!document.getElementById('intro'))peekShow();
@@ -556,9 +556,14 @@ const SLICE=2200,OVER=380,W=900;
 const nextFrame=()=>new Promise(r=>requestAnimationFrame?requestAnimationFrame(()=>r()):setTimeout(r,0));
 const blobB64=blob=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=()=>rej(new Error('이미지를 변환하지 못했어요'));fr.readAsDataURL(blob)});
 const toJpeg=c=>c.toBlob?new Promise(r=>c.toBlob(b=>r(b),'image/jpeg',0.85)).then(b=>b?blobB64(b):c.toDataURL('image/jpeg',0.85).split(',')[1]):Promise.resolve(c.toDataURL('image/jpeg',0.85).split(',')[1]);
+// 이미지 크기만 먼저 알아내기 (픽셀은 풀지 않음)
+function dims(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{URL.revokeObjectURL(u);res([img.naturalWidth,img.naturalHeight])};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('size'))};img.src=u})}
 function decode(file){
   const fail=()=>new Error(/heic|heif/i.test(file.type+file.name)?'HEIC 사진은 이 브라우저에서 열 수 없어요. 캡처(PNG/JPG)로 올려 주세요':'이미지를 열 수 없어요');
-  if(window.createImageBitmap)return createImageBitmap(file).catch(()=>{throw fail()});
+  // 큰 캡처를 원본 크기 그대로 풀면 휴대폰 메모리를 크게 먹어서(예: 1080×8000 → 약 35MB) 버벅임 → 가로 900px로 줄여서 바로 풀기
+  if(window.createImageBitmap)return dims(file).then(([w,h])=>w>W?createImageBitmap(file,{resizeWidth:W,resizeHeight:Math.round(h*W/w),resizeQuality:'medium'}):createImageBitmap(file))
+    .catch(()=>createImageBitmap(file)).catch(()=>{throw fail()});
   return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
     img.onload=()=>{URL.revokeObjectURL(u);res(img)};img.onerror=()=>{URL.revokeObjectURL(u);rej(fail())};img.src=u})}
 // 자를 자리 찾기: 글씨·카드 테두리가 하나도 없는 '빈 줄'(카드와 카드 사이 틈)에서만 자른다.
@@ -859,6 +864,9 @@ const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);re
    b.dataset.arm='';b.textContent='연결 해제';GSheet.unlink();$('#gsStatus').textContent='연결을 해제했어요. 시트는 내 드라이브에 그대로 남아 있어요.';ui()});
  ui();}
 get('data/config.json').then(c=>{GSheet.init(c);GSheet.ui()}).catch(()=>{});
+{const box=$('#gsBox'),pre=()=>GSheet.preload();
+ $('#gsSave').addEventListener('pointerdown',pre);
+ if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){pre();io.disconnect()}});io.observe(box)}}
 Promise.all([get('data/fees.json'),get('data/pat.json').catch(()=>[])]).then(([f,p])=>{
   F=f;buildCalc();buildFees();renderPat();
   PatStore.load(Array.isArray(p)?p:[]).catch(()=>{}).finally(renderPat)

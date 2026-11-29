@@ -84,7 +84,9 @@
   }
 
   window.GSheet = {
-    init(cfg) { clientId = (cfg && cfg.googleClientId) || ""; if (clientId) loadGis().catch(() => {}); },
+    // 구글 로그인 스크립트는 처음부터 받지 않고, 저장 칸이 화면에 보이거나 버튼에 손이 닿을 때 받는다 (첫 화면을 가볍게)
+    init(cfg) { clientId = (cfg && cfg.googleClientId) || ""; },
+    preload() { if (clientId) loadGis().catch(() => {}); },
     ready: () => !!clientId,
     linked: () => ls.get(),
     // date: 'YYYY-MM-DD', orders: [{seq,name,tags,address,time,pat,weight,items,sum,warn}], total
