@@ -2,3 +2,21 @@
   publish = "."
   functions = "netlify/functions"
   edge_functions = "netlify/edge-functions"
+
+# 앱 화면·스크립트·데이터는 항상 최신으로 (휴대폰이 예전 버전을 붙잡고 있지 않게)
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/data/*"
+  [headers.values]
+    Cache-Control = "no-cache"
