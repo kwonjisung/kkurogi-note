@@ -15,7 +15,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;overflow-x:clip}
 .wrap{max-width:720px;margin:auto;padding:26px 20px 40px}
-body.calc .wrap{padding-bottom:270px}
+body.calc .wrap{padding-bottom:150px}
 h1{font-size:22px;font-weight:700;margin:0 0 14px}
 h2{font-size:20px;font-weight:700;margin:0 0 4px}
 h3{font-size:15px;font-weight:600;color:var(--mute);margin:24px 0 8px}
@@ -70,7 +70,7 @@ body[data-tab=pat]{--tc:var(--t-pat)}body[data-tab=fees]{--tc:var(--t-fees)}
 @media(max-width:360px){.crew{zoom:.82}.hd h1{padding-right:124px}.hd{min-height:100px}}
 @media(prefers-reduced-motion:reduce){.crew .pk.up img{animation:none}}
 .pk-b{right:0;bottom:16px;width:68px}
-#v-pat{padding-bottom:150px}
+
 .pk-c{position:fixed;right:max(8px,calc((100vw - 720px)/2 + 8px));width:86px;bottom:calc(84px + env(safe-area-inset-bottom))}
 body:not(.calc) .pk-c{display:none}
 .pk-foot{position:relative;height:150px;margin:18px -16px -24px}
@@ -252,7 +252,6 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </section>
 
 <section id="v-pat" hidden>
-  <div class="pk pk-b side"><img src="img/peek-b.webp" width="171" height="360" alt="" data-who="b"></div>
   <h2>제품 PAT</h2>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
     <p class="sub" style="margin:0">제품별 1개당 조립시간(PAT)이에요.</p>
@@ -307,13 +306,11 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <ul class="plain" id="liftNotes"></ul>
   <h3>당일 취소·연기 보전</h3>
   <ul class="plain" id="cancel"></ul>
-  <div class="pk-foot"><div class="pk"><img src="img/peek-c.webp" width="191" height="330" alt="" data-who="c"></div></div>
 </section>
 </div>
 <p class="foot"><button type="button" class="btn ghost" id="replayIntro">▶ 인트로 다시 보기</button></p>
 </div>
 
-<div class="pk pk-c"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
 <div class="bar" aria-live="polite"><div>
   <div class="line" id="sumLine">오더 0건</div>
   <div class="tot"><span>예상 매출</span><strong id="total">0원</strong></div>
