@@ -199,6 +199,10 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 
 <div class="panel">
 <section id="v-calc">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+    <p class="sub" style="margin:0">최적라우팅 캡처로 하루 매출을 계산해요.</p>
+    <button type="button" class="btn" data-open="calcHow" aria-haspopup="dialog">매출계산 방법</button>
+  </div>
   <div class="grid">
     <label class="field card">지역 (고정)<select id="zone" disabled></select></label>
     <div class="field card">인원<div class="seg" id="crew"><button type="button" data-v="one" aria-pressed="true">1인</button><button type="button" data-v="two" aria-pressed="false">2인</button></div></div>
@@ -226,7 +230,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <h2>제품 PAT</h2>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
     <p class="sub" style="margin:0">제품별 1개당 조립시간(PAT)이에요.</p>
-    <button type="button" class="btn" id="howBtn" aria-haspopup="dialog">PAT 업데이트 방법</button>
+    <button type="button" class="btn" data-open="howModal" aria-haspopup="dialog">PAT 업데이트 방법</button>
   </div>
   <label class="drop card" id="patDrop">
     <b>상품정보 캡처로 추가</b>
@@ -295,6 +299,20 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
     <div class="mact"><button type="button" class="btn" id="chgKeep">모두 기존 유지</button><button type="button" class="btn pri" id="chgOk">선택한 제품 변경</button></div>
   </div>
 </div>
+<div class="modal" id="calcHow" hidden role="dialog" aria-modal="true" aria-labelledby="calcHowTitle">
+  <div class="mbox how">
+    <h2 id="calcHowTitle">매출계산 방법</h2>
+    <ol class="steps">
+      <li>배송앱에서 <b>최적라우팅</b> 화면을 열어요.</li>
+      <li>오더 카드를 <b>모두 펼쳐요</b>. 접힌 카드('더보기')는 <b>중량</b>이 안 보여서 배송비를 계산할 수 없어요. 카드 아래가 '닫기'로 보이면 펼쳐진 상태예요.</li>
+      <li>위에서부터 끝까지 화면을 캡처해요. 길게 캡처(스크롤 캡처)해도 되고, 여러 장으로 나눠도 돼요. 겹친 오더는 수첩이 알아서 한 번만 넣어요.</li>
+      <li><b>최적라우팅 캡처 올리기</b>에 사진을 올리면 오더별 매출이 나와요. 노란 테두리 건은 확인하고, 벽고정·양중 같은 부가서비스는 오더마다 직접 추가하세요.</li>
+    </ol>
+    <figure class="sample"><img src="img/route-sample.webp" width="440" height="1006" alt="최적라우팅 화면 예시: 이름 옆 조립시간(분), 배송·설치·서비스 태그, 펼친 카드의 중량에 주황 테두리가 표시되어 있고 고객 이름과 주소는 흐리게 처리됨" loading="lazy">
+      <figcaption>주황 테두리 = 수첩이 읽는 곳 · 고객 이름과 주소는 흐리게 처리한 예시예요</figcaption></figure>
+    <div class="mact"><button type="button" class="btn pri" data-close>확인</button></div>
+  </div>
+</div>
 <div class="modal" id="howModal" hidden role="dialog" aria-modal="true" aria-labelledby="howTitle">
   <div class="mbox how">
     <h2 id="howTitle">PAT 업데이트 방법</h2>
@@ -306,7 +324,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
     </ol>
     <figure class="sample"><img src="img/pat-sample.jpg" width="420" height="856" alt="배송앱 상품정보 화면 예시: 제품번호, 상품명, PAT, 수량이 표로 보이는 화면" loading="lazy">
       <figcaption>캡처 예시 · PAT는 1개당 시간이에요 (예: 39분 × 1개 + 10분 × 5개 + 9분 × 11개 = 총 188분)</figcaption></figure>
-    <div class="mact"><button type="button" class="btn pri" id="howClose">확인</button></div>
+    <div class="mact"><button type="button" class="btn pri" data-close>확인</button></div>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -533,11 +551,13 @@ function confirmPatChanges(list){
     const esc_=e=>{if(e.key==='Escape')done(null)};document.addEventListener('keydown',esc_);
     $('#chgOk').onclick=()=>done(true);$('#chgKeep').onclick=()=>done(false);
     m.onclick=e=>{if(e.target===m)done(null)}})}
-// PAT 업데이트 방법 팝업
-{const m=$('#howModal'),open=()=>{m.hidden=false;$('#howClose').focus()},close=()=>{m.hidden=true;$('#howBtn').focus()};
- $('#howBtn').addEventListener('click',open);$('#howClose').addEventListener('click',close);
- m.addEventListener('click',e=>{if(e.target===m)close()});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden)close()});}
+// 방법 안내 팝업 (data-open="모달id" 버튼으로 열고, 확인·바깥·Esc로 닫기)
+{let last=null;
+ const close=m=>{m.hidden=true;if(last)last.focus()};
+ document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){const m=document.getElementById(o.dataset.open);if(m){last=o;m.hidden=false;const c=m.querySelector('[data-close]');if(c)c.focus()}return}
+   const c=e.target.closest('[data-close]');if(c){close(c.closest('.modal'));return}
+   if(e.target.classList&&e.target.classList.contains('modal')&&e.target.id!=='chgModal')close(e.target)});
+ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;document.querySelectorAll('.modal:not([hidden])').forEach(m=>{if(m.id!=='chgModal')close(m)})});}
 let editing=null,delArm=null;
 function renderPat(){const q=$('#q').value.trim().toLowerCase();
   const all=pats().sort((a,b)=>(a.cat||'').localeCompare(b.cat||'')||(a.name||'').localeCompare(b.name||''));
