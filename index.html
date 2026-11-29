@@ -39,8 +39,18 @@ body[data-tab=pat]{--tc:var(--t-pat)}body[data-tab=fees]{--tc:var(--t-fees)}
 .pk.side img{transform:translateX(105%) rotate(-16deg);transform-origin:100% 100%}
 .pk.side.up img{transform:translateX(28%) rotate(-16deg)}
 .pk.duck img{transition-duration:.18s}
-.pk-a{right:6px;bottom:0;width:66px;height:62px}
-.hd h1{padding-right:80px}
+.hd h1{padding-right:150px}
+/* 제목 옆: 세 명이 탭 뒤에서 나란히 고개를 내밀고, 번갈아 통통 움직인다 */
+.crew{position:absolute;right:2px;bottom:0;display:flex;align-items:flex-end;pointer-events:none}
+.crew .pk{position:relative;width:52px;height:56px;margin-left:-6px}
+.crew .pk:nth-child(2){height:66px;width:54px}
+.crew .pk:nth-child(1) img{rotate:-7deg}.crew .pk:nth-child(3) img{rotate:7deg}
+.crew .pk.up img{animation:bob 3.6s ease-in-out infinite}
+.crew .pk:nth-child(1).up img{animation-delay:.6s}.crew .pk:nth-child(2).up img{animation-delay:1.8s}.crew .pk:nth-child(3).up img{animation-delay:3s}
+.crew .pk:nth-child(1){transition-delay:0s}
+@keyframes bob{0%,70%,100%{translate:0 0}78%{translate:0 -7px}86%{translate:0 0}92%{translate:0 -3px}}
+@media(max-width:360px){.crew .pk{width:44px;height:48px}.crew .pk:nth-child(2){width:46px;height:56px}.hd h1{padding-right:124px}}
+@media(prefers-reduced-motion:reduce){.crew .pk.up img{animation:none}}
 .pk-b{right:0;bottom:24px;width:78px;height:156px}
 #v-pat{padding-bottom:120px}
 .pk-c{position:fixed;left:8px;width:84px;height:92px;bottom:calc(84px + env(safe-area-inset-bottom))}
@@ -178,7 +188,11 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 <body class="calc" data-tab="calc">
 <div class="wrap">
 <div class="hd"><h1>꾸러기 수첩</h1>
-  <div class="pk pk-a"><img src="img/peek-a.webp" width="159" height="260" alt="" data-who="a"></div></div>
+  <div class="crew" aria-hidden="true">
+    <div class="pk"><img src="img/peek-a.webp" width="159" height="260" alt="" data-who="a"></div>
+    <div class="pk"><img src="img/peek-b.webp" width="151" height="300" alt="" data-who="b"></div>
+    <div class="pk"><img src="img/peek-c.webp" width="191" height="260" alt="" data-who="c"></div>
+  </div></div>
 <nav class="tabs" aria-label="메뉴">
   <a href="#calc">매출계산</a><a href="#pat">제품 PAT</a><a href="#fees">서비스 비용</a>
 </nav>
@@ -321,7 +335,7 @@ function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'cal
   document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'))}
 /* ---- 꾸러기 3인방: 탭을 바꿀 때마다 쏙 나오고, 누르면 한마디 하고 숨었다 다시 나온다 ---- */
 const LINES={a:['브이! 오늘도 화이팅','PAT 확인했지?','출발 전 스트레칭!'],b:['드릴 충전했어?','벽고정 잊지 마!','조립은 나한테 맡겨'],c:['안녕! 안전운전~','캡처 올려봐!','오늘 매출 대박 기원']};
-function peekShow(){const all=document.querySelectorAll('.pk');all.forEach(p=>p.classList.remove('up'));setTimeout(()=>all.forEach(p=>p.classList.add('up')),350)}
+function peekShow(){const all=[...document.querySelectorAll('.pk')];all.forEach(p=>p.classList.remove('up'));all.forEach((p,i)=>setTimeout(()=>p.classList.add('up'),300+(p.closest('.crew')?i*140:200)))}
 let bubT=0;
 document.addEventListener('click',e=>{const img=e.target.closest('.pk img');if(!img)return;const pk=img.parentElement,b=$('#bub');
   const say=LINES[img.dataset.who]||['헤헤'];b.textContent=say[Math.floor(Math.random()*say.length)];
