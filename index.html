@@ -29,6 +29,7 @@ body[data-tab=pat]{--tc:var(--t-pat)}body[data-tab=fees]{--tc:var(--t-fees)}
 .tabs a[aria-current=page]{opacity:1;color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--acc)}
 .panel{background:var(--tc);border-radius:0 0 14px 14px;padding:20px 16px 24px;margin-bottom:12px}
 @media(min-width:600px){.panel{padding:24px 22px 28px}}
+.foot{text-align:center;margin:6px 0 0}.foot .btn{font-size:13px}
 
 /* ---- 인트로: 3D 방 안에서 꾸러기들이 가구를 하나씩 뚝딱 조립 (js/intro3d.js) ---- */
 #intro{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 90% at 50% 35%,#3a312a 0%,#16171b 75%);overflow:hidden;cursor:pointer;transition:opacity .45s,transform .45s}
@@ -306,6 +307,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <div class="pk-foot"><div class="pk"><img src="img/peek-c.webp" width="191" height="330" alt="" data-who="c"></div></div>
 </section>
 </div>
+<p class="foot"><button type="button" class="btn ghost" id="replayIntro">▶ 인트로 다시 보기</button></p>
 </div>
 
 <div class="pk pk-c"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -391,6 +393,7 @@ document.addEventListener('click',e=>{const img=e.target.closest('.pk img');if(!
   pkTimer.set(pk,setTimeout(()=>{b.classList.remove('on');pk.classList.remove('duck');pk.classList.add('up')},1300))});
 addEventListener('hashchange',()=>{route();peekShow()});route();peekShow();
 addEventListener('kk:intro-end',peekShow);
+$('#replayIntro').addEventListener('click',()=>{location.href=location.pathname+'?intro=1'+location.hash});
 
 
 /* ---- 요금 계산 ---- */

@@ -2,8 +2,8 @@
 // 가구마다 박스 3~4개를 쌓아 들고 와서 바닥에 펼쳐 놓고 조립한다.
 // 조립하며 나온 잔쓰레기·충진재는 정사각형 상자에 모으고, 나갈 때 납작해진 박스 더미와 함께 들고 나간다.
 //   1번(브이)  → 큰 옷장 3칸 (안에 서랍·옷걸이 봉, 가운데 칸 문은 열어 둠)
-//   2번(드릴)  → 책장 2칸
-//   3번(손인사) → 책상 + 의자 (+ 모니터·스탠드)
+//   2번(드릴)  → 책장 2칸 (책은 넣지 않음 — 우리 일이 아님)
+//   3번(손인사) → 책상 + 의자 (+ 스탠드)
 // Three.js는 js/vendor에 함께 둠(CDN 의존 없음). 3D를 못 띄우면 인트로를 건너뜀.
 const el = document.getElementById('intro');
 const done = (() => { let gone = false; return () => {
@@ -16,6 +16,9 @@ const FREEZE = (() => { const v = new URLSearchParams(location.search).get('intr
 let seen = false;
 try { seen = sessionStorage.getItem('kk_intro') === '1'; } catch (e) {}
 if (FREEZE != null) seen = false;
+// '인트로 다시 보기' 버튼: ?intro=1 로 다시 열면 한 번 더 재생하고 주소에서 표시를 지움
+const replay = new URLSearchParams(location.search).get('intro') === '1';
+if (replay) { seen = false; try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 if (!el) { /* 인트로 없음 */ }
@@ -38,12 +41,20 @@ function run(THREE) {
 
   const scene = new THREE.Scene();
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
+  cam.position.set(9, 8.5, 9); cam.lookAt(0, 0.7, 0); cam.updateMatrixWorld();
+  const roomPts = [];
+  for (const x of [-3.7, 3.5]) for (const z of [-3.7, 3.5]) roomPts.push(new THREE.Vector3(x, -0.2, z));
+  for (const [x, z] of [[-3.7, -3.7], [3.5, -3.7], [-3.7, 3.5]]) roomPts.push(new THREE.Vector3(x, 3.25, z));
   const fit = () => {
-    const a = W() / H(), v = Math.max(5.8, 8.6 / a);
-    Object.assign(cam, { left: -v * a / 2, right: v * a / 2, top: v / 2, bottom: -v / 2 });
+    const a = W() / H(); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const p of roomPts) { const v = p.clone().applyMatrix4(cam.matrixWorldInverse); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
+    const TOP = 0.17, BOT = 0.09, SIDE = 0.05;                         // 위 제목, 아래 안내 글자, 양옆 여백
+    const V = Math.max((x1 - x0) / ((1 - 2 * SIDE) * a), (y1 - y0) / (1 - TOP - BOT));
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 + V * (TOP - BOT) / 2;
+    Object.assign(cam, { left: cx - V * a / 2, right: cx + V * a / 2, top: cy + V / 2, bottom: cy - V / 2 });
     cam.updateProjectionMatrix(); renderer.setSize(W(), H(), false);
   };
-  cam.position.set(9, 8.5, 9); cam.lookAt(0, 0.7, 0); fit();
+  fit();
   addEventListener('resize', fit);
 
   scene.add(new THREE.HemisphereLight(0xfff8ee, 0x9a8a78, 1.5));
@@ -124,11 +135,8 @@ function run(THREE) {
       for (let i = 0; i < 5; i++) P(0.78, 0.04, 0.27, WH, x, 0.05 + i * 0.47, z, 1, t += 0.05);
       t += 0.05;
     }
-    const bookC = [0xd9534f, 0x3f7cc4, 0xf0b23c, 0x5aa36b, 0x8a6bb8, 0xe07a3f];
-    for (const x of [-2.56, -1.74]) for (let r = 0; r < 3; r++) for (let i = 0; i < 4; i++)
-      P(0.12, 0.34 - (i % 2) * 0.05, 0.2, mat(bookC[(i + r * 2 + (x > -2 ? 1 : 0)) % 6]), x - 0.24 + i * 0.16, 0.49 + r * 0.47 + 0.18 - (i % 2) * 0.025, z + 0.01, 1, t += 0.018);
   }
-  // 3번: 책상 + 의자 + 모니터 + 스탠드 (창가)
+  // 3번: 책상 + 의자 + 스탠드 (창가)
   {
     const dx = 1.6, dz = -2.9; let t = 1.0;
     for (const [ix, iz] of [[-0.7, -0.3], [0.7, -0.3], [-0.7, 0.3], [0.7, 0.3]]) P(0.07, 0.72, 0.07, DK, dx + ix, 0.36, dz + iz, 2, t += 0.12);
@@ -138,24 +146,26 @@ function run(THREE) {
     for (const [ix, iz] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) P(0.05, 0.44, 0.05, DK, cx + ix, 0.22, cz + iz, 2, t += 0.08);
     P(0.5, 0.06, 0.5, mat(0xff8a3d, 0.6), cx, 0.47, cz, 2, t += 0.15);
     P(0.5, 0.5, 0.06, mat(0xff8a3d, 0.6), cx, 0.75, cz + 0.24, 2, t += 0.15);
-    P(0.05, 0.18, 0.05, DK, dx, 0.87, dz - 0.25, 2, t += 0.15); P(0.62, 0.38, 0.04, DK, dx, 1.08, dz - 0.25, 2, t += 0.08);
     P(0.05, 0.4, 0.05, GR, dx + 0.6, 0.98, dz - 0.2, 2, t += 0.12); P(0.22, 0.1, 0.22, mat(0xffe08a, 0.4), dx + 0.6, 1.2, dz - 0.2, 2, t += 0.06);
   }
 
   // ---------- 꾸러기 세 명: 각자 박스를 들고 들어와 자기 자리에서만 일함 ----------
   const crew = [
-    { src: 'img/full-a.webp', h: 1.75, ar: 0.40, box: [-2.2, -0.6], slots: [[-2.35, -1.75], [-2.35, -0.95], [-2.35, -0.15], [-2.35, 0.65]], bin0: [-1.5, 1.1], work: [[-2.25, -1.7], [-2.25, 0.5]],
+    { src: 'img/full-a.webp', h: 1.75, ar: 0.40, box: [-2.2, -0.6], slots: [[-2.35, -1.75], [-2.35, -0.95], [-2.35, -0.15], [-2.35, 0.65]], bin0: [-1.5, 1.1], work: [[-1.95, -1.7], [-1.95, 0.5]],
       in: [[3.6, 3.8, 0], [-1.85, -0.6, 0.95]], out: [[-1.85, -0.6, 3.75], [3.8, 2.6, 4.55]] },
-    { src: 'img/full-b.webp', h: 1.42, ar: 0.37, box: [-2.15, -2.45], slots: [[-2.7, -2.5], [-1.85, -2.5], [-1.0, -2.5]], bin0: [-0.6, -1.75], work: [[-2.6, -2.75], [-1.6, -2.75]],
-      in: [[3.8, 1.6, 0.1], [-1.55, -2.2, 1.0]], out: [[-1.55, -2.2, 3.8], [3.9, 1.0, 4.6]] },
-    { src: 'img/full-c.webp', h: 1.42, ar: 0.46, box: [0.45, -1.6], slots: [[0.35, -2.2], [0.35, -1.45], [2.85, -1.55]], bin0: [2.6, -0.7], work: [[0.7, -2.1], [2.4, -1.9]],
-      in: [[3.8, 0.0, 0.05], [0.9, -1.35, 0.9]], out: [[0.9, -1.35, 3.7], [3.9, -0.2, 4.5]] },
+    { src: 'img/full-b.webp', h: 1.42, ar: 0.37, box: [-2.15, -2.45], slots: [[-2.7, -2.5], [-1.85, -2.5], [-1.0, -2.5]], bin0: [-0.6, -1.75], work: [[-2.6, -2.15], [-1.5, -2.15]],
+      in: [[3.8, 1.6, 0.1], [-1.55, -2.0, 1.0]], out: [[-1.55, -2.0, 3.8], [3.9, 1.0, 4.6]] },
+    { src: 'img/full-c.webp', h: 1.42, ar: 0.46, box: [0.45, -1.6], slots: [[0.35, -2.2], [0.35, -1.45], [2.85, -1.55]], bin0: [2.6, -0.7], work: [[0.7, -1.3], [2.4, -1.3]],
+      in: [[3.8, 0.0, 0.05], [0.9, -1.2, 0.9]], out: [[0.9, -1.2, 3.7], [3.9, -0.2, 4.5]] },
+    // 4번(키 큼): 새 그림이 오면 여기에 추가 — 예) 침대 담당, src: 'img/full-d.webp', h: 1.75, 오른쪽 앞 공간 사용
   ];
   const loader = new THREE.TextureLoader();
-  const boxM = mat(0xc9a06a, 0.95), tapeM = mat(0xe8d3a8, 0.8), binM = mat(0xb88d55, 0.95);
+  
   crew.forEach(c => {
+    const boxM = mat(0xc9a06a, 0.95), tapeM = mat(0xe8d3a8, 0.8), binM = mat(0xb88d55, 0.95), fillM = mat(0xf3efe6, 1);
+    c.carryMats = [boxM, tapeM, binM, fillM];
     const tx = loader.load(c.src); tx.colorSpace = THREE.SRGBColorSpace;
-    c.s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true })); c.s.center.set(0.5, 0); scene.add(c.s);
+    c.s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthTest: false })); c.s.center.set(0.5, 0); c.s.renderOrder = 10; scene.add(c.s);
     const img = new Image(); img.onload = () => { c.ar = img.width / img.height; }; img.src = c.src;
     c.sh = new THREE.Mesh(new THREE.CircleGeometry(0.28, 20), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false }));
     c.sh.rotation.x = -Math.PI / 2; c.sh.position.y = 0.012; scene.add(c.sh);
@@ -168,7 +178,7 @@ function run(THREE) {
     for (const [w, h, d, x, y, z] of [[S, 0.03, S, 0, 0.015, 0], [wallT, S, S, -S / 2, S / 2, 0], [wallT, S, S, S / 2, S / 2, 0], [S, S, wallT, 0, S / 2, -S / 2], [S, S, wallT, 0, S / 2, S / 2]]) {
       const m = mesh(w, h, d, binM); m.position.set(x, y, z); c.bin.add(m);
     }
-    const fill = mesh(S - 0.06, 0.02, S - 0.06, mat(0xf3efe6, 1)); c.bin.add(fill); c.binFill = fill;
+    const fill = mesh(S - 0.06, 0.02, S - 0.06, fillM); c.bin.add(fill); c.binFill = fill;
   });
   parts.forEach((p, i) => { const c = crew[p.crewI]; c.n = (c.n || 0) + 1; p.bi = (c.n - 1) % c.slots.length; });
   crew.forEach(c => { c.perBox = c.slots.map((_, bi) => parts.filter(p => crew[p.crewI] === c && p.bi === bi)); });
@@ -215,6 +225,10 @@ function run(THREE) {
       c.sh.position.set(x, 0.012, z);
       if (dir > 0.01) c.face = 1; else if (dir < -0.01) c.face = -1;
       const w = c.h * c.ar; c.s.scale.set((c.face || 1) * w, c.h, 1);
+      const holding = carry != null;
+      if (c.holding !== holding) { c.holding = holding;
+        c.carryMats.forEach(m => { m.depthTest = !holding; m.needsUpdate = true; });
+        [...c.boxes, c.bin].forEach(g => g.traverse(o => { o.renderOrder = holding ? 11 : 0; })); }
       // 들고 들어올 땐 박스 3~4개를 쌓아서, 나갈 땐 납작한 박스 더미 + 쓰레기 상자를 들고
       const carryY = 0.5 + c.s.position.y, cx0 = x + 0.34, cz0 = z + 0.34;
       c.boxes.forEach((g, bi) => {
@@ -260,7 +274,7 @@ function run(THREE) {
       j.o.rotation.set(j.spin + k * 6, k * 5, j.spin);
     });
     const z = clamp01((s - 4.4) / 0.6);
-    cam.zoom = 1 + smooth(z) * 0.12; cam.updateProjectionMatrix();
+    cam.zoom = 1 + smooth(z) * 0.05; cam.updateProjectionMatrix();
     if (s > 4.3) el.classList.add('fin');
     renderer.render(scene, cam);
     if (FREEZE != null) { if (now - t0 < 1500) requestAnimationFrame(frame); return; }
