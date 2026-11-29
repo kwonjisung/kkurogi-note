@@ -229,7 +229,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <div class="card"><table id="tDel"></table></div>
   <details><summary>다른 지역 단가 보기 (Zone8·9)</summary><div class="card"><table id="tDel2"></table></div></details>
   <h3>조립비 (PAT 기준)</h3>
-  <div class="card"><table class="stack" id="tAsm"></table></div>
+  <div class="card"><table id="tAsm"></table></div>
   <p class="note" id="asmNote"></p>
   <h3>부가서비스</h3>
   <div class="card"><table id="tAdd"></table></div>
@@ -444,8 +444,8 @@ function buildFees(){
   $('#tDel').innerHTML=dt(z7);
   $('#tDel2').innerHTML=d.zones.filter(z=>z!==z7).map(z=>dt(z,`${z.name} (${z.desc})`)).join('');
   const a=F.assembly;
-  $('#tAsm').innerHTML=`<thead><tr><th>PAT 구간</th><th class="n">조립비</th></tr></thead><tbody>${a.tiers.map(t=>`<tr><td>${t.from}–${t.to}분</td><td class="n">${won(t.fee)}</td></tr>`).join('')}<tr><td>${a.perPatFrom}분 이상</td><td class="n">분당 ${won(a.perPat)}</td></tr></tbody>`;
-  $('#asmNote').textContent=`계약서에는 조립 최소금액 ${won(a.minimum)}, 최소 PAT ${a.minimumPat}분으로 적혀 있어요. 매출계산은 38분 이상일 때 PAT×478원과 최소금액 중 큰 값을 써요. 38분 미만에도 최소금액이 적용되는지는 회사에 확인하세요.`;
+  $('#tAsm').innerHTML=`<thead><tr><th>PAT 구간</th><th class="n">조립비</th></tr></thead><tbody>${a.tiers.map(t=>`<tr><td class="kg">${t.from}–${t.to}분</td><td class="n">${won(t.fee)}</td></tr>`).join('')}<tr><td class="kg">${a.perPatFrom}분 이상</td><td class="n">분당 ${won(a.perPat)}</td></tr></tbody>`;
+  $('#asmNote').textContent=`38분 이상은 PAT×${a.perPat}원 (최소 ${won(a.minimum)}). 38분 미만에도 최소금액이 붙는지는 회사 확인 필요.`;
   $('#tAdd').innerHTML=`<thead><tr><th>항목</th><th class="n">지급가</th></tr></thead><tbody>${F.addons.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${won(x.fee)}</td></tr>`).join('')}<tr><td>PAT 1분당</td><td class="n">${won(a.perPat)}</td></tr></tbody>`;
   $('#svcNote').innerHTML=(F.tripRule?`<li>${esc(F.tripRule)}</li>`:'')+`<li>${esc(F.serviceCheck.note)}</li>`+F.serviceCheck.options.map(x=>`<li>${esc(x.name)}: ${won(x.fee)}${x.default?' (기본)':''}</li>`).join('');
   $('#tLift').innerHTML=`<thead><tr><th>층수</th><th>무게</th><th>지급</th><th>비고</th></tr></thead><tbody>${F.liftRules.map(r=>`<tr><td>${esc(r.floor)}</td><td>${esc(r.weight)}</td><td>${esc(r.pay)}</td><td>${esc(r.memo)}</td></tr>`).join('')}</tbody>`;
