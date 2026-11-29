@@ -275,6 +275,18 @@ function run(THREE) {
     const d = new THREE.Mesh(new THREE.CircleGeometry(0.06, 12), new THREE.MeshBasicMaterial({ color: 0x2a211a })); d.position.z = 0.002; g.add(d);
     g.visible = false; room.add(g); return g;
   });
+  // 벌집을 다 뚫고 나면 그 위에 거울을 걸어 싹 가린다
+  const mirror = new THREE.Group(); mirror.position.set(-0.36, 1.52, -3.47); mirror.visible = false; room.add(mirror);
+  { const fr = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.04), new THREE.MeshBasicMaterial({ color: 0x8a5a34 })); mirror.add(fr);
+    const gl = new THREE.Mesh(new THREE.PlaneGeometry(1.14, 0.88), new THREE.MeshBasicMaterial({ color: 0xbfd9e3 })); gl.position.z = 0.004; mirror.add(gl);
+    const sky = new THREE.Mesh(new THREE.PlaneGeometry(1.14, 0.3), new THREE.MeshBasicMaterial({ color: 0xe3f0f4 })); sky.position.set(0, 0.29, 0.006); mirror.add(sky);
+    [[-0.22, 0.12], [0.02, 0.06]].forEach(([dx, w]) => { const h = new THREE.Mesh(new THREE.PlaneGeometry(w, 1.0), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 }));
+      h.position.set(dx, 0, 0.008); h.rotation.z = -0.6; h.scale.y = 0.95; mirror.add(h); });
+    mirror.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-0.38, 0.5, 0.001), new THREE.Vector3(0, 0.78, 0.001), new THREE.Vector3(0.38, 0.5, 0.001)]), new THREE.LineBasicMaterial({ color: 0x3a2c22 })));
+    const nail = new THREE.Mesh(new THREE.CircleGeometry(0.035, 10), new THREE.MeshBasicMaterial({ color: 0x55504a })); nail.position.set(0, 0.78, 0.002); mirror.add(nail);
+    // 유리 반짝 띠가 한 번 쓱 지나감
+    mirror.userData.glint = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 0.8), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }));
+    mirror.userData.glint.rotation.z = -0.6; mirror.userData.glint.position.z = 0.01; mirror.add(mirror.userData.glint); }
   const dust = Array.from({ length: 4 }, () => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: 0xf1e9dc, transparent: true, opacity: 0 })); m.visible = false; scene.add(m); return m; });
   // 2번 로켓: 발밑 불꽃 + 연기
   const fireM = new THREE.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: 0.95, depthTest: false });
@@ -416,6 +428,11 @@ function run(THREE) {
       dust.forEach((m, j) => { const k = ((s - D.t0) / D.dt - n) + j * 0.25; m.visible = on && k < 1;
         if (m.visible) { const [px, py] = combPos[Math.min(n, combPos.length - 1)]; m.position.set(px + j * 0.03, py - k * 0.25, -3.42 + k * 0.15); m.scale.setScalar(0.5 + k); m.material.opacity = 0.8 * (1 - k); } });
       if (on && n % 3 === 0 && !(D.said || (D.said = {}))[n]) { D.said[n] = 1; if (FREEZE == null || s - (D.t0 + n * D.dt) < 0.05) { const [px, py] = combPos[n]; popWord(new THREE.Vector3(px, py + 0.1, -3.4), '드르륵!'); } } }
+    { const D = crew[1].drillWall, m0 = D.t0 + combPos.length * D.dt + 0.02, k = clamp01((s - m0) / 0.14);
+      mirror.visible = s >= m0;
+      if (mirror.visible) { const e = k < 1 ? 1 - Math.pow(1 - k, 3) * Math.cos(k * 9) : 1; mirror.position.y = 1.52 + 0.5 * (1 - e); mirror.rotation.z = (1 - k) * 0.12;
+        const g = mirror.userData.glint, q = clamp01((s - m0 - 0.18) / 0.35); g.position.x = -0.32 + q * 0.64; g.material.opacity = q > 0 && q < 1 ? 0.85 * Math.sin(q * Math.PI) : 0; }
+      if (s >= m0 + 0.12 && !D.mir) { D.mir = 1; if (FREEZE == null || s - m0 - 0.12 < 0.05) popWord(new THREE.Vector3(-0.36, 2.15, -3.4), '짠~ 거울!'); } }
     { const A = crew[0], t1 = A.out[0][2]; const g = smooth(clamp01((s - t1 - 0.2) / 0.25)); hole.scale.set(Math.max(0.001, g), Math.max(0.001, g), 1); }
     { const B = crew[1], t1 = B.out[0][2], on = s >= t1 + 0.05 && s < B.out[1][2];
       fire.visible = on; if (on) { fire.position.set(B.photo.at[0], (B.lift || 0) + 0.05, B.photo.at[1]); fire.scale.set(1, 0.8 + Math.random() * 0.5, 1); }
