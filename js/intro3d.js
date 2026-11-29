@@ -3,6 +3,7 @@
 // 조립하며 나온 잔쓰레기·충진재는 정사각형 상자에 모으고, 완성한 가구를 휴대폰으로 찰칵찰칵 찍은 뒤
 // 다 깐 박스는 접어서 애착박스(정사각형 상자)에 넣고, 나갈 땐 애착박스만 들고 나간다.
 // 2번은 책장을 다 만들고 책장 옆 벽에 드릴로 구멍 10개를 뚫어 벌집을 만든다.
+// 3번은 축구공을 드리블하며 들어와 옆에 두고 조립하다가, 나갈 땐 지그재그로 드리블하며 나간다.
 // 퇴장: 1번은 옷장 옆 벽을 망치로 뚫고 그 구멍으로, 2번은 로켓처럼 하늘로 슝, 3·4번은 걸어서.
 //   1번(브이)  → 큰 옷장 3칸 (안에 서랍·옷걸이 봉, 문은 마지막에 모두 닫음)
 //   2번(드릴)  → 책장 2칸 (책은 넣지 않음 — 우리 일이 아님)
@@ -173,7 +174,7 @@ function run(THREE) {
     { src: 'img/full-b.webp', h: 1.42, ar: 0.37, box: [-2.15, -2.45], slots: [[-2.7, -2.5], [-1.85, -2.5], [-1.0, -2.5]], bin0: [-0.6, -1.75], work: [[-2.35, -2.15], [-1.35, -2.15]],
       in: [[3.8, 1.6, 0.1], [-1.55, -2.0, 1.0]], photo: { t: 3.8, at: [-1.2, -2.0], aim: [-2.15, 1.0, -3.3] }, drillWall: { start: 2.5, spot: [-0.25, -2.75], t0: 2.68, dt: 0.1 }, exit: 'rocket', out: [[-1.2, -2.0, 4.28], [-1.2, -2.0, 4.98]] },
     { src: 'img/full-c.webp', h: 1.42, ar: 0.46, box: [0.45, -1.6], slots: [[0.35, -2.2], [0.35, -1.45], [2.85, -1.55]], bin0: [2.6, -0.7], work: [[0.7, -1.3], [2.4, -1.3]],
-      in: [[3.8, 0.0, 0.05], [0.9, -1.2, 0.9]], photo: { t: 3.68, at: [1.6, -0.9], aim: [1.6, 0.6, -2.5] }, out: [[1.6, -0.9, 4.16], [3.9, -0.2, 4.85]] },
+      in: [[3.8, 0.0, 0.05], [0.9, -1.2, 0.9]], photo: { t: 3.68, at: [1.6, -0.9], aim: [1.6, 0.6, -2.5] }, ball: { rest: [3.15, -0.3] }, out: [[1.6, -0.9, 4.16], [2.5, -0.35, 4.36], [2.05, 0.45, 4.55], [3.0, 1.0, 4.72], [3.95, 1.5, 4.88]] },
     { src: 'img/full-d.webp', h: 1.75, ar: 0.42, box: [0.9, 1.8], slots: [[0.85, 0.95], [0.85, 1.75], [0.85, 2.55]], bin0: [0.25, 3.0], work: [[1.4, 3.1], [2.9, 3.1]],
       in: [[3.9, 3.9, 0.15], [1.7, 3.1, 0.95]], photo: { t: 3.76, at: [3.25, 3.05], aim: [2.2, 0.5, 1.75] }, out: [[3.25, 3.05, 4.24], [3.9, 3.9, 4.92]] },
   ];
@@ -199,6 +200,18 @@ function run(THREE) {
     const dt = mesh(0.12, 0.025, 0.025, mat(0xb8bcc2, 0.3)); dt.position.set(0.24, 0.22, 0); c.drill.add(dt);
     const dp = mesh(0.1, 0.05, 0.1, mat(0x2b2b2b, 0.6)); dp.position.set(-0.02, -0.01, 0); c.drill.add(dp);
     onTop(c.hammer); onTop(c.drill); c.hammer.visible = c.drill.visible = false; scene.add(c.hammer, c.drill);
+    // 3번 축구공
+    if (c.ball) {
+      const bc = document.createElement('canvas'); bc.width = 128; bc.height = 64; const bg = bc.getContext('2d');
+      bg.fillStyle = '#fff'; bg.fillRect(0, 0, 128, 64); bg.fillStyle = '#1b1b1b';
+      for (const [px, py] of [[16, 14], [48, 34], [80, 14], [112, 34], [16, 54], [80, 54], [48, 2], [112, 2]]) { bg.beginPath(); for (let k = 0; k < 5; k++) { const a = k * 1.2566 - 1.57; bg.lineTo(px + Math.cos(a) * 8, py + Math.sin(a) * 8); } bg.fill(); }
+      const btx = new THREE.CanvasTexture(bc); btx.colorSpace = THREE.SRGBColorSpace;
+      c.ballM = new THREE.Mesh(new THREE.SphereGeometry(0.16, 18, 14), new THREE.MeshStandardMaterial({ map: btx, roughness: 0.5 }));
+      c.ballM.castShadow = true; c.ballM.material.depthTest = false; c.ballM.material.transparent = true;
+      // 그룹 단위로 그리는 순서가 정해지므로, 들고 있는 박스(그룹 11)보다 나중에 그리도록 공도 그룹(13)에 넣음
+      c.ballG = new THREE.Group(); c.ballG.renderOrder = 13; c.ballG.add(c.ballM); scene.add(c.ballG);
+      c.ballPrev = null;
+    }
     // 사진 찍을 휴대폰
     c.phone = new THREE.Group(); const ph = mesh(0.19, 0.32, 0.03, mat(0x22252b, 0.4)); c.phone.add(ph);
     const scr = mesh(0.16, 0.27, 0.005, new THREE.MeshBasicMaterial({ color: 0x9fd3ff })); scr.position.z = 0.014; c.phone.add(scr);
@@ -227,7 +240,12 @@ function run(THREE) {
   const clamp01 = k => Math.max(0, Math.min(1, k));
   const smooth = k => k * k * (3 - 2 * k);
   const back = k => { const s = 1.6; return 1 + (s + 1) * Math.pow(k - 1, 3) + s * Math.pow(k - 1, 2); };
-  const along = (seg, s) => { const [a, b] = seg; const k = smooth(clamp01((s - a[2]) / (b[2] - a[2]))); return [lerp(a[0], b[0], k), lerp(a[1], b[1], k), b[0] - a[0] + (a[1] - b[1])]; };
+  const along = (path, s) => {
+    let a = path[0], b = path[1];
+    for (let j = 0; j < path.length - 1; j++) { a = path[j]; b = path[j + 1]; if (s <= b[2]) break; }
+    const k = path.length > 2 ? clamp01((s - a[2]) / (b[2] - a[2])) : smooth(clamp01((s - a[2]) / (b[2] - a[2])));
+    return [lerp(a[0], b[0], k), lerp(a[1], b[1], k), b[0] - a[0] + (a[1] - b[1])];
+  };
 
   const words = ['뚝!', '딱!', '뚝딱!', '척!', '쾅쾅'];
   const popWord = (v3, word) => {
@@ -275,6 +293,7 @@ function run(THREE) {
     const t = document.createElement('span'); t.className = 'bang snap'; if (FREEZE != null) t.dataset.born = window.__introT ?? FREEZE; t.textContent = '찰칵!'; t.style.left = fx + 'px'; t.style.top = (fy - 34) + 'px'; el.appendChild(t);
     if (FREEZE == null) setTimeout(() => { f.remove(); t.remove(); }, 450);
   };
+  if (FREEZE != null) window.__crew = crew; // 영상·점검용
   const t0 = performance.now(); let popped = 0;
   el.classList.add('live');
   (function frame(now) {
@@ -301,24 +320,38 @@ function run(THREE) {
         if (c.drillWall) [wx, wz] = c.drillWall.spot;
         x = lerp(wx, c.photo.at[0], k); z = lerp(wz, c.photo.at[1], k);
         const a2 = c.photo.aim; dir = (a2[0] - x) + (z - a2[2]); moving = k < 1;
-      } else if (c.exit === 'hammer' && s < c.out[1][2]) {
+      } else if (c.exit === 'hammer' && s < c.out[c.out.length - 1][2]) {
         // ① 옷장 옆 벽으로 → ② 망치로 쾅쾅쾅 → ③ 뚫린 구멍으로 쏙
         const t1 = c.out[0][2], [hx0, hz0] = c.wallSpot; carry = 'flat';
         if (s < t1 + 0.15) { const k = smooth(clamp01((s - t1) / 0.15)); x = lerp(c.photo.at[0], hx0, k); z = lerp(c.photo.at[1], hz0, k); dir = -1; moving = true; }
         else if (s < t1 + 0.47) { x = hx0; z = hz0; dir = -1; c.bash = true; }
         else { const k = clamp01((s - t1 - 0.47) / 0.28); x = lerp(hx0, -3.85, k); z = hz0; dir = -1; moving = true; c.s.material.opacity = 1 - smooth(clamp01((x + 3.35) / 0.4)); }
-      } else if (c.exit === 'rocket' && s < c.out[1][2]) {
+      } else if (c.exit === 'rocket' && s < c.out[c.out.length - 1][2]) {
         // 부르르 떨다가 발밑 불꽃 뿜으며 하늘로 슝
         const t1 = c.out[0][2]; carry = 'flat'; x = c.photo.at[0]; z = c.photo.at[1];
         const dt = s - t1 - 0.12; c.lift = dt > 0 ? 22 * dt * dt + dt * 1.5 : 0;
         if (dt <= 0) x += Math.sin(s * 90) * 0.03;
-      } else if (s < c.out[1][2]) { [x, z, dir] = along(c.out, s); moving = true; carry = 'flat'; }
-      else { [x, z] = [c.out[1][0], c.out[1][1]]; }
-      const gone = s >= c.out[1][2] - 0.02;
+      } else if (s < c.out[c.out.length - 1][2]) { [x, z, dir] = along(c.out, s); moving = true; carry = 'flat'; }
+      else { const L = c.out[c.out.length - 1]; [x, z] = [L[0], L[1]]; }
+      const gone = s >= c.out[c.out.length - 1][2] - 0.02;
       c.s.visible = c.sh.visible = !gone;
       if (!(c.exit === 'hammer' && s >= c.out[0][2] + 0.47)) c.s.material.opacity = 1;
       const lift = c.exit === 'rocket' && s >= c.out[0][2] ? (c.lift || 0) : 0;
       c.s.position.set(x, (moving ? Math.abs(Math.sin(s * 15 + i)) * 0.12 : 0) + lift, z);
+      if (c.ballM) { // 들어올 때·나갈 때는 발 앞에서 톡톡 드리블, 조립하는 동안엔 옆에 놓아 둠
+        const dribbling = (s < c.in[1][2] && s > c.in[0][2]) || (s >= c.out[0][2] && !gone);
+        let bx, bz, by = 0.16;
+        if (dribbling) { const [, , d] = s < c.in[1][2] ? along(c.in, s + 0.08) : along(c.out, s + 0.08);
+          const [nx, nz] = s < c.in[1][2] ? along(c.in, s + 0.12) : along(c.out, s + 0.12);
+          const vx = nx - x, vz = nz - z, L = Math.hypot(vx, vz) || 1, touch = Math.abs(Math.sin(s * 11));
+          bx = x + vx / L * (0.25 + touch * 0.22); bz = z + vz / L * (0.25 + touch * 0.22); by = 0.16 + touch * 0.06; }
+        else if (s < c.in[0][2]) { bx = c.in[0][0] + 0.3; bz = c.in[0][1]; }
+        else { bx = c.ball.rest[0]; bz = c.ball.rest[1]; }
+        c.ballG.visible = !(s >= c.out[c.out.length - 1][2] - 0.02);
+        if (c.ballPrev) { const dx = bx - c.ballPrev[0], dz = bz - c.ballPrev[1], dist = Math.hypot(dx, dz);
+          if (dist > 1e-4) { const ax = new THREE.Vector3(dz, 0, -dx).normalize(); c.ballM.rotateOnWorldAxis(ax, dist / 0.16); } }
+        c.ballPrev = [bx, bz]; c.ballG.position.set(bx, by, bz);
+      }
       c.sh.position.set(x, 0.012, z); c.sh.material.opacity = 0.22 * Math.max(0, 1 - lift / 2);
       if (dir > 0.01) c.face = 1; else if (dir < -0.01) c.face = -1;
       const w = c.h * c.ar; c.s.scale.set((c.face || 1) * w, c.h, 1);
