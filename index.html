@@ -219,7 +219,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack tr:last-child{border-bottom:0}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(12px + 6.5em);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute)}.stack td:empty{display:none}.addr,.lines,.warn,.edit{margin-left:0}}
 </style>
 </head>
-<body class="calc" data-tab="calc">
+<body data-tab="fees">
 <div id="intro" role="img" aria-label="꾸러기들이 방 안에서 옷장·책장·책상·의자를 조립하는 인트로">
   <canvas></canvas>
   <div class="ttl"><h1>꾸러기 수첩</h1><p>오늘도 뚝딱, 안전하게!</p></div>
@@ -235,7 +235,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
     <div class="pk" data-n="4"><img src="img/peek-d.webp" width="195" height="340" alt="" data-who="d"></div>
   </div></div>
 <nav class="tabs" aria-label="메뉴">
-  <a href="#calc">매출계산</a><a href="#pat">제품 PAT</a><a href="#fees">서비스 비용</a>
+  <a href="#fees">서비스 비용</a><a href="#calc">매출계산</a><a href="#pat">제품 PAT</a>
 </nav>
 
 <div class="panel">
@@ -384,8 +384,8 @@ const st=Object.assign({crew:'one',orders:[]},store.get('kk_day')||{},{zone:'z7'
 const save=()=>store.set('kk_day',st);
 let uid=Date.now();
 
-const views=['calc','pat','fees'];
-function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'calc';
+const views=['fees','calc','pat']; // 첫 번째가 처음 열리는 탭
+function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:views[0];
   views.forEach(x=>{$('#v-'+x).hidden=x!==v});
   document.body.classList.toggle('calc',v==='calc');document.body.dataset.tab=v;
   document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'))}
