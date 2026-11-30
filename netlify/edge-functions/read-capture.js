@@ -7,9 +7,10 @@ const ROUTING = `이 이미지는 이케아 배송 앱 '최적라우팅' 화면 
 - pat: 이름 뒤 괄호 숫자(분). 없으면 0.
 - weight: "중량" 뒤 kg 숫자. 없으면 null.
 - tags: 카드의 배지 글자를 그대로 배열로.
+- fixed: 카드 왼쪽 동그라미에 '시간 지정'이라고 쓰여 있으면 그 아래 시간 범위(예: "14-17", "8-11")를 문자열로. DW·1TW·2TW 등 다른 표시면 null.
 - 이미지는 긴 화면의 일부 조각일 수 있다. 위/아래 끝에서 잘려 순번·이름·중량 중 하나라도 안 보이는 카드는 partial을 true로.
 - 추측하지 말고 보이는 값만. 읽기 애매한 숫자는 가장 가능성 높은 값을 넣고 unsure를 true로.
-형식: {"orders":[{"seq":1,"name":"홍길동","pat":0,"tags":["배송"],"weight":55.1,"address":"서울 양천구 ...","time":"09:00-11:00","partial":false,"unsure":false}]}`;
+형식: {"orders":[{"seq":1,"name":"홍길동","pat":0,"tags":["배송"],"weight":55.1,"address":"서울 양천구 ...","time":"09:00-11:00","fixed":null,"partial":false,"unsure":false}]}`;
 
 const PRODUCTS = `이 이미지는 이케아 배송 앱의 '상품정보' 화면 캡처다(가구 조립 서비스, 상품명·PAT·수량 표). JSON으로만 답하라.
 각 상품 행: 제품번호(예: 303.629.19), 상품명(영문+한글, 줄바꿈이 있으면 이어 붙임), PAT(1개당 조립 분), 수량.
@@ -81,6 +82,7 @@ export default async (req) => {
     weight: o.weight == null || o.weight === "" ? null : Number(o.weight) || null,
     address: String(o.address || "").slice(0, 120),
     time: String(o.time || "").slice(0, 20),
+    fixed: o.fixed ? String(o.fixed).replace(/[^0-9:~\-]/g, "").slice(0, 11) || null : null,
     partial: !!o.partial,
     unsure: !!o.unsure
   }));
