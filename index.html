@@ -203,7 +203,8 @@ ul.plain{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}ul.pl
 .item:last-child{border-bottom:0}
 .item .t{flex:1 1 180px}.item .t b{display:block;font-weight:600}.item .t small{color:var(--mute);overflow-wrap:anywhere}
 .pat{font-size:20px;font-weight:700;white-space:nowrap}
-.sec2{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
+.sec2{margin:34px -20px 0;padding:22px 20px 0;border-top:3px solid rgba(255,255,255,.16);box-shadow:inset 0 10px 14px -12px rgba(0,0,0,.6)}
+.sec2::before{content:'';display:block;width:36px;height:4px;border-radius:2px;background:var(--acc);margin:-12px 0 12px}
 .vsum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px;border-bottom:1px solid var(--line)}
 .vsum div{background:var(--bg);border-radius:10px;padding:10px 12px}.vsum small{display:block;color:var(--mute);font-size:12px}
 .vsum b{font-size:18px;white-space:nowrap}.vsum .ok{color:#6fd08c}.vsum .bad{color:#ff6b6b}
@@ -292,7 +293,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.44 · 2026.11.30</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.46 · 2026.11.30</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i>시트 연결됨 · 매출 보기</button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -339,18 +340,15 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 
 <section id="v-pat" hidden>
   <h2>PAT 검증·등록</h2>
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
-    <p class="sub" style="margin:0">상품정보 캡처를 올리면 총 PAT를 검증하고, 제품별 PAT를 바로 등록해요.</p>
-    <button type="button" class="btn" data-open="howModal" aria-haspopup="dialog">검증·등록 방법</button>
-  </div>
+  <p class="sub" style="margin:0 0 12px">상품정보 캡처를 올려서 총 PAT 검증 및 제품별 PAT 등록</p>
   <label class="drop card" id="patDrop">
-    <b>상품정보 캡처로 검증·등록</b>
+    <b>상품정보 캡처 올리기</b>
     <span class="pick">사진 선택</span>
-    <span class="on-mouse">또는 끌어다 놓으면 바로 검증하고 새 제품은 자동 등록해요</span>
-    <span class="on-touch">갤러리에서 캡처를 고르면 검증하고 새 제품은 자동 등록해요</span>
+    <span class="on-mouse">또는 끌어다 놓기 · 상품정보 캡처로 PAT 검증 및 제품 PAT 등록</span>
+    <span class="on-touch">상품정보 캡처로 PAT 검증 및 제품 PAT 등록</span>
     <input id="patFile" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple>
   </label>
-  <label class="alt">사진이 안 보이면 <u>파일에서 선택</u><input id="patFile2" type="file" multiple></label>
+  <div class="altRow"><label class="alt">사진이 안 보이면 <u>파일에서 선택</u><input id="patFile2" type="file" multiple></label><span class="dot" aria-hidden="true">·</span><button type="button" class="howLink" data-open="howModal" aria-haspopup="dialog">❓ 검증·등록 방법</button></div>
   <div class="prog" id="patProg" role="progressbar" aria-label="상품정보 읽기 진행률" aria-valuemin="0" aria-valuemax="100"><i></i></div>
   <div class="status" id="patStatus" role="status"></div>
   <div id="patReview"></div>
