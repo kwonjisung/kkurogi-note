@@ -127,6 +127,7 @@ function run(THREE) {
   // 1번: 옷장 3칸 (왼쪽 벽). 몸통(옆판·상하판·뒤판)은 바닥에 눕혀서 조립 → 뒤판에 못질 탕탕 → 일으켜 세움
   //       → 세운 뒤 서랍 2개·옷걸이 봉 → 마지막에 문 2짝씩
   // 눕히기: 앞 아래 모서리(x=-2.92, y=0)를 축으로 z축 -90° → 윗판이 방 안쪽(+x)으로, 뒤판이 위를 보게
+  const QID = new THREE.Quaternion();
   const WARD = { pivot: -2.92, standT: 2.2, standLen: 0.34, nails: [] };
   const wardGrp = new THREE.Group(); wardGrp.position.set(WARD.pivot, 0, 0); scene.add(wardGrp);
   {
@@ -168,14 +169,26 @@ function run(THREE) {
       }
     }
   }
-  // 2번: 책장 2칸 (뒷벽 왼쪽)
+  // 2번: 책장 2칸 (뒷벽 왼쪽) — 한 칸씩:
+  //   ① 긴 옆판을 바닥에 눕혀 놓고 맨아래·가운데·맨위 선반을 세워 끼움 → ② 다른 옆판을 위에 덮음
+  //   → ③ 통째로 일으켜 세움 → ④ 남은 선반 2개를 사이에 끼움 → 뒤판
+  // 눕힌 자세: 책장의 가로(x)→위(y), 높이(y)→벽 따라 +x, 깊이(z)→-z  (뒷벽에 붙여 바닥에 옆으로 눕힘)
+  const SHELF = [];
   {
-    const z = -3.33; let t = 1.0;
+    const z = -3.33, qLie = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, -1)));
+    let t = 1.0;
     for (const x of [-2.56, -1.74]) {
-      P(0.03, 2.0, 0.28, WH, x - 0.4, 1.0, z, 1, t); P(0.03, 2.0, 0.28, WH, x + 0.4, 1.0, z, 1, t += 0.06);
-      P(0.8, 2.0, 0.02, WH, x, 1.0, -3.47, 1, t += 0.06);
-      for (let i = 0; i < 5; i++) P(0.78, 0.04, 0.27, WH, x, 0.05 + i * 0.47, z, 1, t += 0.05);
-      t += 0.05;
+      const piv = new THREE.Vector3(x - 0.415, 0, -3.47), lie = new THREE.Vector3(x - 0.415, 0, -3.19);
+      const g = new THREE.Group(); g.position.copy(lie); g.quaternion.copy(qLie); scene.add(g);
+      const PS = (w, h, d, wx, wy, wz, tt) => { const o = mesh(w, h, d, WH); o.position.set(wx - piv.x, wy - piv.y, wz - piv.z); part(o, 1, tt, { grp: g }); };
+      PS(0.03, 2.0, 0.28, x - 0.4, 1.0, z, t);                                     // ① 바닥에 눕힌 옆판
+      for (const i of [0, 2, 4]) PS(0.78, 0.04, 0.27, x, 0.05 + i * 0.47, z, t += 0.05); //   맨아래·가운데·맨위 선반
+      PS(0.03, 2.0, 0.28, x + 0.4, 1.0, z, t += 0.06);                             // ② 위에 덮는 옆판
+      const standT = t + 0.22; SHELF.push({ g, qLie, piv, lie, t: standT, len: 0.26 }); // ③ 일으켜 세우기
+      t = standT + 0.28;
+      for (const i of [1, 3]) P(0.78, 0.04, 0.27, WH, x, 0.05 + i * 0.47, z, 1, t += 0.04); // ④ 남은 선반 2개
+      P(0.8, 2.0, 0.02, WH, x, 1.0, -3.47, 1, t += 0.05);                          //   뒤판
+      t += 0.03;
     }
   }
   // 3번: 책상 + 의자 + 스탠드 (창가)
@@ -534,6 +547,11 @@ function run(THREE) {
       WARD.nails.forEach((nl, i) => { nl.n.visible = s >= nl.t;
         if (s >= nl.t && !nl.hit) { nl.hit = 1; if (sfx) sfx.tok(1.1); if (i % 6 === 0 && (FREEZE == null || s - nl.t < 0.05)) popWord(wardGrp.localToWorld(nl.n.position.clone()).add(new THREE.Vector3(0, 0.25, 0)), '탕탕!'); }
         if (s < nl.t) nl.hit = 0; }); }
+    // 책장: 눕힌 채 조립 → 일으켜 세우기
+    SHELF.forEach(sh => { const k = clamp01((s - sh.t) / sh.len), e = smooth(k);
+      sh.g.quaternion.slerpQuaternions(sh.qLie, QID, e); sh.g.position.lerpVectors(sh.lie, sh.piv, e); sh.g.position.y += Math.sin(Math.PI * k) * 0.25; sh.g.updateMatrixWorld();
+      if (k > 0 && !sh.up) { sh.up = 1; if (sfx) sfx.bang(); if (FREEZE == null || s - sh.t < 0.05) popWord(new THREE.Vector3(sh.piv.x + 0.4, 2.2, -3.2), '영차!'); }
+      if (k <= 0) sh.up = 0; });
     const tmpV = new THREE.Vector3();
     parts.forEach(p => {
       const k = (s - p.t) / 0.34;
