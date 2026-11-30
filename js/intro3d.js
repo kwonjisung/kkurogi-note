@@ -127,7 +127,7 @@ function run(THREE) {
   // 1번: 옷장 3칸 (왼쪽 벽). 몸통(옆판·상하판·뒤판)은 바닥에 눕혀서 조립 → 뒤판에 못질 탕탕 → 일으켜 세움
   //       → 세운 뒤 서랍 2개·옷걸이 봉 → 마지막에 문 2짝씩
   // 눕히기: 앞 아래 모서리(x=-2.92, y=0)를 축으로 z축 -90° → 윗판이 방 안쪽(+x)으로, 뒤판이 위를 보게
-  const QID = new THREE.Quaternion();
+  const QID = new THREE.Quaternion(), tmpP = new THREE.Vector3();
   const WARD = { pivot: -2.92, standT: 2.2, standLen: 0.34, nails: [] };
   const wardGrp = new THREE.Group(); wardGrp.position.set(WARD.pivot, 0, 0); scene.add(wardGrp);
   {
@@ -191,30 +191,60 @@ function run(THREE) {
       t += 0.03;
     }
   }
-  // 3번: 책상 + 의자 + 스탠드 (창가)
+  // 3번: 책상 2개(마주 보게) → 바퀴 의자 2개. 위치를 옮겨 다니며 하나씩
+  //   책상: 상판을 뒤집어 바닥에 → 가운데 가로 프레임 → 양쪽 기둥 → 기둥 끝 다리 받침 → 통째로 뒤집어 세움
+  //   의자: 6갈래 별 모양 하판 → 바퀴 6개 끼우고 → 가운데 기둥 → 좌판(등받이 포함) 올리기
+  const FLIPS = [];
   {
-    const dx = 1.6, dz = -2.9; let t = 1.0;
-    for (const [ix, iz] of [[-0.7, -0.3], [0.7, -0.3], [-0.7, 0.3], [0.7, 0.3]]) P(0.07, 0.72, 0.07, DK, dx + ix, 0.36, dz + iz, 2, t += 0.12);
-    P(1.6, 0.06, 0.8, WD, dx, 0.75, dz, 2, t += 0.2);
-    P(0.5, 0.18, 0.7, WD, dx + 0.45, 0.62, dz, 2, t += 0.15);
-    const cx = dx, cz = dz + 0.9; t += 0.15;
-    for (const [ix, iz] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) P(0.05, 0.44, 0.05, DK, cx + ix, 0.22, cz + iz, 2, t += 0.08);
-    P(0.5, 0.06, 0.5, mat(0xff8a3d, 0.6), cx, 0.47, cz, 2, t += 0.15);
-    P(0.5, 0.5, 0.06, mat(0xff8a3d, 0.6), cx, 0.75, cz + 0.24, 2, t += 0.15);
-    P(0.05, 0.4, 0.05, GR, dx + 0.6, 0.98, dz - 0.2, 2, t += 0.12); P(0.22, 0.1, 0.22, mat(0xffe08a, 0.4), dx + 0.6, 1.2, dz - 0.2, 2, t += 0.06);
+    let t = 1.0;
+    for (const [dx, dz, yaw] of [[1.15, -2.6, -Math.PI / 2], [2.0, -2.6, Math.PI / 2]]) {
+      const outer = new THREE.Group(); outer.position.set(dx, 0, dz); outer.rotation.y = yaw; scene.add(outer);
+      const inner = new THREE.Group(); inner.position.y = 0.375; inner.rotation.x = Math.PI; outer.add(inner);   // 뒤집힌 상태로 시작
+      const PD = (w, h, d, m, x, y, z, tt) => { const o = mesh(w, h, d, m); o.position.set(x, y - 0.375, z); part(o, 2, tt, { grp: inner }); };
+      PD(1.4, 0.05, 0.7, WD, 0, 0.725, 0, t);                       // 상판 (뒤집혀 바닥에)
+      PD(1.14, 0.08, 0.05, DK, 0, 0.62, 0, t += 0.08);               // 가운데 가로 프레임
+      PD(0.06, 0.62, 0.06, DK, -0.6, 0.39, 0, t += 0.08); PD(0.06, 0.62, 0.06, DK, 0.6, 0.39, 0, t += 0.06); // 양쪽 기둥
+      PD(0.07, 0.06, 0.62, DK, -0.6, 0.04, 0, t += 0.07); PD(0.07, 0.06, 0.62, DK, 0.6, 0.04, 0, t += 0.06); // 다리 받침
+      FLIPS.push({ outer, inner, t: t + 0.12, len: 0.3 }); t += 0.45;  // 뒤집어 세우기
+    }
+    const SEAT = mat(0xff8a3d, 0.6);
+    for (const [cx, cz, face] of [[0.45, -2.6, 1], [2.75, -2.6, -1]]) {
+      const g = new THREE.Group(); g.position.set(cx, 0, cz); g.rotation.y = face > 0 ? 0 : Math.PI; scene.add(g);
+      const PC = (o, x, y, z, tt) => { o.position.set(x, y, z); part(o, 2, tt, { grp: g }); };
+      const star = new THREE.Group();                                                     // 6갈래 별 모양 하판
+      star.add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.06, 12), DK));
+      for (let i = 0; i < 6; i++) { const arm = mesh(0.28, 0.035, 0.05, DK); const a = i / 6 * Math.PI * 2; arm.position.set(Math.cos(a) * 0.14, 0, Math.sin(a) * 0.14); arm.rotation.y = -a; star.add(arm); }
+      PC(star, 0, 0.09, 0, t);
+      for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, w = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), mat(0x22252b, 0.5)); PC(w, Math.cos(a) * 0.27, 0.035, Math.sin(a) * 0.27, t += 0.035); } // 바퀴 6개
+      PC(new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.3, 10), GR), 0, 0.26, 0, t += 0.06);   // 가운데 기둥
+      const seat = new THREE.Group(); const cu = mesh(0.46, 0.08, 0.46, SEAT); seat.add(cu); const bk = mesh(0.05, 0.46, 0.44, SEAT); bk.position.set(-0.22, 0.27, 0); seat.add(bk);
+      PC(seat, 0, 0.45, 0, t += 0.07);                                                     // 좌판 + 등받이
+      t += 0.1;
+    }
   }
 
-  // 4번: 침대 (오른쪽 앞) — 다리·옆판·발판 → 머리판 → 갈빗살 → 매트리스·베개
+  // 4번: 말름 오토만 침대 — ① 철 사각 프레임 + 나무 갈빗살 (바닥에서) → 머리 쪽에 세워 둠
+  //   → ② 침대 몸통(머리판·옆판·발판·바닥판) → ③ 갈빗살 프레임을 올려 머리 쪽 경첩에 걸면 발 쪽이 악어 입처럼 들림
+  //   → ④ 내려서 닫아 고정 → ⑤ 매트리스·베개·이불
+  const BED = {};
   {
     const bx = 2.2, bz = 1.75, BW = 1.4, BL = 2.0; let t = 1.05;
-    for (const [ix, iz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) P(0.08, 0.3, 0.08, WD, bx + ix * (BW / 2 - 0.04), 0.15, bz + iz * (BL / 2 - 0.04), 3, t += 0.08);
-    P(0.05, 0.2, BL, WD, bx - BW / 2 + 0.03, 0.26, bz, 3, t += 0.12); P(0.05, 0.2, BL, WD, bx + BW / 2 - 0.03, 0.26, bz, 3, t += 0.1);
-    P(BW, 0.28, 0.05, WD, bx, 0.3, bz + BL / 2 - 0.03, 3, t += 0.1);
-    P(BW, 0.95, 0.06, WD, bx, 0.52, bz - BL / 2 + 0.03, 3, t += 0.14);              // 머리판
-    for (let i = 0; i < 6; i++) P(BW - 0.1, 0.03, 0.12, mat(0xd8b88e, 0.8), bx, 0.3, bz - 0.8 + i * 0.32, 3, t += 0.06); // 갈빗살
-    P(BW - 0.08, 0.22, BL - 0.1, mat(0xf4f6f8, 0.9), bx, 0.44, bz + 0.02, 3, t += 0.18); // 매트리스
-    P(0.5, 0.1, 0.32, mat(0xffffff, 0.9), bx - 0.32, 0.6, bz - 0.7, 3, t += 0.1); P(0.5, 0.1, 0.32, mat(0xffffff, 0.9), bx + 0.32, 0.6, bz - 0.7, 3, t += 0.06);
-    P(BW - 0.06, 0.04, 1.0, mat(0x8fb3d9, 0.9), bx, 0.57, bz + 0.45, 3, t += 0.12);    // 이불
+    const slat = new THREE.Group(); slat.position.set(bx, 0.02, bz - BL / 2 + 0.05); scene.add(slat);   // 원점 = 머리 쪽 경첩
+    const MT = mat(0x3d4148, 0.35), SL = mat(0xd8b88e, 0.8), FL = 1.9;
+    const PB = (w, h, d, m, x, y, z, tt) => { const o = mesh(w, h, d, m); o.position.set(x, y, z); part(o, 3, tt, { grp: slat }); };
+    PB(0.04, 0.04, FL, MT, -BW / 2 + 0.1, 0.02, FL / 2, t); PB(0.04, 0.04, FL, MT, BW / 2 - 0.1, 0.02, FL / 2, t += 0.06);   // 철 프레임 긴 쪽
+    PB(BW - 0.16, 0.04, 0.04, MT, 0, 0.02, 0.02, t += 0.06); PB(BW - 0.16, 0.04, 0.04, MT, 0, 0.02, FL - 0.02, t += 0.05);   // 짧은 쪽
+    for (let i = 0; i < 6; i++) PB(BW - 0.24, 0.025, 0.1, SL, 0, 0.05, 0.17 + i * 0.31, t += 0.045);                   // 갈빗살
+    BED.slat = slat; BED.flat = slat.position.clone(); BED.lean = new THREE.Vector3(bx, 0, bz - BL / 2 - 0.25); BED.hinge = new THREE.Vector3(bx, 0.34, bz - BL / 2 + 0.05);
+    BED.tStand = t + 0.12; t = BED.tStand + 0.3;                                                                       // 머리 쪽에 세워 둠
+    P(BW, 0.95, 0.06, WD, bx, 0.48, bz - BL / 2 + 0.03, 3, t);                                                          // 머리판
+    P(0.05, 0.34, BL, WD, bx - BW / 2 + 0.03, 0.17, bz, 3, t += 0.08); P(0.05, 0.34, BL, WD, bx + BW / 2 - 0.03, 0.17, bz, 3, t += 0.07); // 옆판
+    P(BW, 0.34, 0.05, WD, bx, 0.17, bz + BL / 2 - 0.03, 3, t += 0.07);                                                 // 발판
+    P(BW - 0.1, 0.02, BL - 0.1, mat(0xcdb393, 0.9), bx, 0.03, bz, 3, t += 0.07);                                        // 수납 바닥판
+    BED.tOpen = t + 0.14; BED.tClose = BED.tOpen + 0.6; t = BED.tClose + 0.32;                                          // 올려서 악어 입 → 닫기
+    P(BW - 0.08, 0.22, BL - 0.1, mat(0xf4f6f8, 0.9), bx, 0.48, bz + 0.02, 3, t);                                        // 매트리스
+    P(0.5, 0.1, 0.32, mat(0xffffff, 0.9), bx - 0.32, 0.64, bz - 0.7, 3, t += 0.1); P(0.5, 0.1, 0.32, mat(0xffffff, 0.9), bx + 0.32, 0.64, bz - 0.7, 3, t += 0.06);
+    P(BW - 0.06, 0.04, 1.0, mat(0x8fb3d9, 0.9), bx, 0.61, bz + 0.45, 3, t += 0.1);                                      // 이불
   }
 
   // ---------- 꾸러기 세 명: 각자 박스를 들고 들어와 자기 자리에서만 일함 ----------
@@ -223,7 +253,7 @@ function run(THREE) {
       in: [[3.6, 3.8, 0], [-1.85, -0.6, 0.95]], photo: { t: 3.72, at: [-1.3, 0.7], aim: [-3.2, 1.2, -0.6] }, exit: 'hammer', wallSpot: [-3.05, 1.65], out: [[-1.3, 0.7, 4.2], [-3.8, 1.65, 4.95]] },
     { src: 'img/full-b.webp', h: 1.42, ar: 0.37, box: [-2.15, -2.45], slots: [[-2.7, -2.5], [-1.85, -2.5], [-1.0, -2.5]], bin0: [-0.6, -1.75], work: [[-2.35, -2.15], [-1.35, -2.15]],
       in: [[3.8, 1.6, 0.1], [-1.55, -2.0, 1.0]], photo: { t: 3.8, at: [-1.2, -2.0], aim: [-2.15, 1.0, -3.3] }, drillWall: { start: 2.5, spot: [-0.25, -2.75], t0: 2.68, dt: 0.1 }, exit: 'rocket', out: [[-1.2, -2.0, 4.28], [-1.2, -2.0, 4.98]] },
-    { src: 'img/full-c.webp', h: 1.42, ar: 0.46, box: [0.45, -1.6], slots: [[0.35, -2.2], [0.35, -1.45], [2.85, -1.55]], bin0: [2.6, -0.7], work: [[0.7, -1.3], [2.4, -1.3]],
+    { src: 'img/full-c.webp', h: 1.42, ar: 0.46, box: [1.6, -1.2], slots: [[0.35, -1.45], [1.6, -1.45], [2.85, -1.45]], bin0: [3.15, -2.3], work: [[0.85, -1.85], [2.3, -1.85]],
       in: [[3.8, 0.0, 0.05], [0.9, -1.2, 0.9]], photo: { t: 3.68, at: [1.6, -0.9], aim: [1.6, 0.6, -2.5] }, ball: { rest: [3.15, -0.3] }, out: [[1.6, -0.9, 4.16], [2.5, -0.35, 4.36], [2.05, 0.45, 4.55], [3.0, 1.0, 4.72], [3.95, 1.5, 4.88]] },
     { src: 'img/full-d.webp', h: 1.75, ar: 0.42, box: [0.9, 1.8], slots: [[0.85, 0.95], [0.85, 1.75], [0.85, 2.55]], bin0: [0.25, 3.0], work: [[1.4, 3.1], [2.9, 3.1]],
       in: [[3.9, 3.9, 0.15], [1.7, 3.1, 0.95]], photo: { t: 3.76, at: [3.25, 3.05], aim: [2.2, 0.5, 1.75] }, dropDrill: { t: 2.3, len: 1.25 }, out: [[3.25, 3.05, 4.24], [3.9, 3.9, 4.92]] },
@@ -547,6 +577,20 @@ function run(THREE) {
       WARD.nails.forEach((nl, i) => { nl.n.visible = s >= nl.t;
         if (s >= nl.t && !nl.hit) { nl.hit = 1; if (sfx) sfx.tok(1.1); if (i % 6 === 0 && (FREEZE == null || s - nl.t < 0.05)) popWord(wardGrp.localToWorld(nl.n.position.clone()).add(new THREE.Vector3(0, 0.25, 0)), '탕탕!'); }
         if (s < nl.t) nl.hit = 0; }); }
+    // 책상: 뒤집어 조립 → 통째로 뒤집어 세우기
+    FLIPS.forEach(f => { const k = clamp01((s - f.t) / f.len); f.inner.rotation.x = Math.PI * (1 - smooth(k)); f.inner.position.y = 0.375 + Math.sin(Math.PI * k) * 0.35; f.outer.updateMatrixWorld();
+      if (k > 0 && !f.up) { f.up = 1; if (sfx) sfx.bang(); if (FREEZE == null || s - f.t < 0.05) popWord(new THREE.Vector3(f.outer.position.x, 1.3, f.outer.position.z), '뒤집기!'); }
+      if (k <= 0) f.up = 0; });
+    // 침대 갈빗살 프레임: 바닥 → 머리 쪽에 세워 둠 → 몸통 위로 올려 악어 입처럼 열림 → 내려 닫기
+    { const B = BED, g = B.slat, k1 = clamp01((s - B.tStand) / 0.28), k2 = clamp01((s - B.tOpen) / 0.4), k3 = clamp01((s - B.tClose) / 0.28);
+      let rx = 0, pos = B.flat;
+      if (k1 > 0) { rx = -1.77 * smooth(k1); pos = tmpP.lerpVectors(B.flat, B.lean, smooth(k1)); }
+      if (k2 > 0) { rx = lerp(-1.77, -0.62, smooth(k2)); pos = tmpP.lerpVectors(B.lean, B.hinge, smooth(k2)); }
+      if (k3 > 0) { rx = lerp(-0.62, 0, smooth(k3)); pos = B.hinge; }
+      g.rotation.x = rx; g.position.copy(pos); if (k2 > 0 && k3 <= 0) g.position.y += Math.sin(Math.PI * k2) * 0.2; g.updateMatrixWorld();
+      if (k2 >= 1 && !B.saidOpen) { B.saidOpen = 1; if (FREEZE == null || s - B.tOpen - 0.4 < 0.05) popWord(new THREE.Vector3(2.2, 1.5, 2.2), '악어 입!'); }
+      if (k3 >= 1 && !B.saidClose) { B.saidClose = 1; if (sfx) sfx.bang(); if (FREEZE == null || s - B.tClose - 0.28 < 0.05) popWord(new THREE.Vector3(2.2, 0.9, 2.4), '철컥!'); }
+      if (s < B.tOpen) B.saidOpen = 0; if (s < B.tClose) B.saidClose = 0; }
     // 책장: 눕힌 채 조립 → 일으켜 세우기
     SHELF.forEach(sh => { const k = clamp01((s - sh.t) / sh.len), e = smooth(k);
       sh.g.quaternion.slerpQuaternions(sh.qLie, QID, e); sh.g.position.lerpVectors(sh.lie, sh.piv, e); sh.g.position.y += Math.sin(Math.PI * k) * 0.25; sh.g.updateMatrixWorld();
