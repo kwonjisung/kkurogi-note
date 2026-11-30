@@ -203,8 +203,8 @@ ul.plain{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}ul.pl
 .item:last-child{border-bottom:0}
 .item .t{flex:1 1 180px}.item .t b{display:block;font-weight:600}.item .t small{color:var(--mute);overflow-wrap:anywhere}
 .pat{font-size:20px;font-weight:700;white-space:nowrap}
-.sec2{margin:34px -20px 0;padding:22px 20px 0;border-top:3px solid rgba(255,255,255,.16);box-shadow:inset 0 10px 14px -12px rgba(0,0,0,.6)}
-.sec2::before{content:'';display:block;width:36px;height:4px;border-radius:2px;background:var(--acc);margin:-12px 0 12px}
+.split{border:0;height:6px;background:#0d0e11;margin:22px -20px 18px;box-shadow:0 1px 0 rgba(255,255,255,.06),0 -1px 0 rgba(255,255,255,.04)}
+.sec2{margin-top:0}
 .vsum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px;border-bottom:1px solid var(--line)}
 .vsum div{background:var(--bg);border-radius:10px;padding:10px 12px}.vsum small{display:block;color:var(--mute);font-size:12px}
 .vsum b{font-size:18px;white-space:nowrap}.vsum .ok{color:#6fd08c}.vsum .bad{color:#ff6b6b}
@@ -293,7 +293,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.47 · 2026.11.30</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.48 · 2026.11.30</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i>시트 연결됨 · 매출 보기</button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -322,6 +322,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <div class="altRow"><label class="alt">사진이 안 보이면 <u>파일에서 선택</u><input id="file2" type="file" multiple></label><span class="dot" aria-hidden="true">·</span><button type="button" class="howLink" data-open="calcHow" aria-haspopup="dialog">❓ 매출계산 방법</button></div>
   <div class="prog" id="prog" role="progressbar" aria-label="캡처 읽기 진행률" aria-valuemin="0" aria-valuemax="100"><i></i></div>
   <div class="status" id="status" role="status"></div>
+  <hr class="split" aria-hidden="true">
   <div class="tools">
     <h3 id="cnt">오더 0건</h3>
     <span><button type="button" class="btn" id="addOrder">+ 직접 추가</button> <button type="button" class="btn clr" id="clear" aria-label="새로 시작 (모두 지우기)">🗑️ 새로 시작</button></span>
@@ -352,6 +353,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <div class="prog" id="patProg" role="progressbar" aria-label="상품정보 읽기 진행률" aria-valuemin="0" aria-valuemax="100"><i></i></div>
   <div class="status" id="patStatus" role="status"></div>
   <div id="patReview"></div>
+  <hr class="split" aria-hidden="true">
   <h2 class="sec2">PAT 조회</h2>
   <p class="note" id="patSync" style="margin:0 0 10px"></p>
   <input class="search" id="q" type="search" placeholder="제품번호나 이름으로 검색 (예: 303.629.19, KALLAX)" aria-label="PAT 조회">
