@@ -177,11 +177,11 @@ section[hidden]{display:none}
 body:not(.calc) .bar{display:none}
 .bar .line{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar .line em{color:var(--warn);font-style:normal}
-.bar .kinds{font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 4px}.bar .kinds[hidden]{display:none}.bar .kinds b{color:var(--acc);font-weight:700}.bar .kinds i{font-style:normal;color:var(--mute);margin:0 5px}
-.bar .tot{align-items:center}.bar .tl{display:flex;align-items:baseline;gap:10px;min-width:0;white-space:nowrap}.bar .tl .line{font-size:13px;overflow:hidden;text-overflow:ellipsis}.bar .tl{overflow:hidden}
+.bar .kinds{font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 4px}.bar .kinds[hidden]{display:none}.bar .kinds b{color:var(--acc);font-weight:700}.bar .kinds small{font-size:.88em;color:var(--mute)}.bar .kinds i{font-style:normal;color:var(--mute);margin:0 5px}
+.bar .tot{align-items:center}.bar .tl{display:flex;align-items:baseline;gap:8px;min-width:0;white-space:nowrap}.bar .tl .line{font-size:13px;flex-shrink:0}.bar .tl>span:last-child{overflow:hidden;text-overflow:ellipsis}.bar .tl{overflow:hidden}
 .bar .tot{display:flex;justify-content:space-between;align-items:baseline}
 .bar .tot span{font-size:14px;color:var(--mute)}
-.bar .tot strong{font-size:clamp(28px,8vw,34px);font-weight:700;color:var(--acc);white-space:nowrap}
+.bar .tot strong{font-size:clamp(22px,7.4vw,34px);font-weight:700;color:var(--acc);white-space:nowrap}
 .note{font-size:12px;color:var(--mute);margin:10px 0 0}
 input,select,button{font-family:inherit}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,textarea:focus-visible,.drop:focus-within{outline:2px solid var(--acc);outline-offset:2px}
@@ -293,7 +293,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.49 · 2026.11.30</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.50 · 2026.11.30</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i>시트 연결됨 · 매출 보기</button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -647,8 +647,10 @@ function renderOrders(){if(tidy())toast('잘린 카드 조각을 합쳤어요');
      if((Number(o.pat)||0)>0)v.asm=1;g.set(k,v)});
    let d=0,da=0,a=0,e=0;g.forEach(v=>{if(v.del&&v.asm)da++;else if(v.del)d++;else if(v.asm)a++;else e++});
    const pat=st.orders.reduce((t,o)=>t+(Number(o.pat)||0),0),h=Math.floor(pat/60),m=pat%60;
-   const chips=[d&&`배송 <b>${d}</b>`,da&&`배송+조립 <b>${da}</b>`,a&&`조립 <b>${a}</b>`,e&&`기타 <b>${e}</b>`,pat&&`조립 총 <b>${pat}</b>분`].filter(Boolean);
-   $('#kinds').innerHTML=chips.join('<i>·</i>');$('#kinds').title=`조립 총 ${pat}분`;$('#kinds').hidden=!chips.length}
+   const chips=[d&&`배송 <b>${d}</b>`,da&&`배송+조립 <b>${da}</b>`,a&&`조립 <b>${a}</b>`,e&&`기타 <b>${e}</b>`,pat&&`조립 총 <b>${pat}</b>분${h?`<small> (${h}시간${m?` ${m}분`:''})</small>`:''}`].filter(Boolean);
+   const K=$('#kinds');K.innerHTML=chips.join('<i>·</i>');K.title=`조립 총 ${pat}분`;K.hidden=!chips.length;
+   // 한 줄을 넘으면 글씨를 조금씩 줄여서 맞춤 (최소 10px)
+   K.style.fontSize='';if(!K.hidden){let f=12.5;while(K.scrollWidth>K.clientWidth+1&&f>10){f-=.5;K.style.fontSize=f+'px'}}}
   save()}
 
 $('#orders').addEventListener('change',e=>{const el=e.target,card=el.closest('.o');if(!card)return;const o=st.orders[card.dataset.i];const f=el.dataset.f;
