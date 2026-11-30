@@ -271,6 +271,7 @@ tr.hl td{background:rgba(255,138,61,.14);color:var(--acc);font-weight:700}tr.hl 
 .contract{margin:20px 0 6px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}.contract small{color:var(--mute);font-size:12px}
 .mbox.ct{max-height:90vh}.ctPages{display:flex;flex-direction:column;gap:10px;overflow:auto}.ctPages img{width:100%;height:auto;border-radius:6px;background:#fff;aspect-ratio:595/841;cursor:zoom-in}
 .mbox.ct a{color:var(--acc)}.ctPages.sample img{max-height:none;width:100%;border:0}
+.nmEdit{flex:1 1 100%}.nmEdit input{width:100%}
 .empty{padding:26px 16px;text-align:center;color:var(--mute);font-size:14px}
 details{margin-top:12px}
 summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:40px;display:flex;align-items:center}
@@ -293,7 +294,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.52 · 2026.11.30</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.53 · 2026.11.30</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i>시트 연결됨 · 매출 보기</button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -437,6 +438,13 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
     <div class="sHd"><h2 id="ctTitle">📄 위·수탁 계약서 (개인정보 가림)</h2><button type="button" class="btn ghost" data-close aria-label="닫기">닫기</button></div>
     <p class="sub" style="margin:4px 0 10px">21쪽 · 누르면 크게 볼 수 있어요 · <a href="contract/contract-redacted.pdf" download="위수탁계약서_개인정보가림.pdf">PDF로 받기</a></p>
     <div class="ctPages sample" id="ctPages"></div>
+  </div>
+</div>
+<div class="modal" id="askModal" hidden role="alertdialog" aria-modal="true" aria-labelledby="askTitle" aria-describedby="askMsg">
+  <div class="mbox">
+    <h2 id="askTitle">알림</h2>
+    <p class="sub" id="askMsg"></p>
+    <div class="mact"><button type="button" class="btn" id="askNo">취소</button><button type="button" class="btn pri" id="askOk">확인</button></div>
   </div>
 </div>
 <div class="modal" id="calcHow" hidden role="dialog" aria-modal="true" aria-labelledby="calcHowTitle">
@@ -624,12 +632,13 @@ function renderOrders(){if(tidy())toast('잘린 카드 조각을 합쳤어요');
   $('#orders').innerHTML=!st.orders.length?`<div class="card empty">캡처를 올리면 오더별 매출이 여기에 나와요.</div>`:st.orders.map((o,i)=>{
     const p=price(o);total+=p.sum;if(p.warns.length)chk++;
     const svc=has(o,'서비스')&&!(Number(o.pat)>0);
-    return`<article class="o${p.warns.length?' chk':''}" data-i="${i}">
+    return`<article class="o${p.warns.length?' chk':''}" data-i="${i}" data-id="${esc(o.id)}">
       <div class="oh"><span class="seq">${esc(o.seq??'')}</span><span class="nm">${esc(o.name||'이름 없음')}</span>${o.fixed?`<span class="tg fix">시간지정 ${esc(o.fixed)}</span>`:''}${(o.tags||[]).map(t=>`<span class="tg">${esc(t)}</span>`).join('')}<span class="fee">${won(p.sum)}</span></div>
       ${o.address?`<div class="addr">${esc(o.address)}${o.time?' · '+esc(o.time):''}</div>`:''}
       <div class="lines">${p.lines.map(l=>`<div class="ln"><span>${esc(l[0])}</span><span class="n">${num(l[1])}</span></div>`).join('')}</div>
       ${p.warns.map(w=>`<div class="warn">${esc(w)}</div>`).join('')}
       <div class="edit">
+        ${o.manual?`<label class="nmEdit">이름<input type="text" data-f="name" value="${esc(o.name||'')}" placeholder="고객 이름" maxlength="40"></label>`:''}
         <label>PAT<input type="number" inputmode="numeric" min="0" data-f="pat" value="${esc(o.pat||'')}" placeholder="0"></label>
         <label>kg<input type="number" inputmode="decimal" min="0" data-f="weight" value="${esc(o.weight??'')}" placeholder="0"></label>
         ${isTripAssembly(o)?`<button type="button" class="btn" data-act="trip">${o.tripOff?'출장비 다시 넣기':'출장비 빼기'}</button>`:''}
@@ -654,11 +663,28 @@ function renderOrders(){if(tidy())toast('잘린 카드 조각을 합쳤어요');
    K.style.fontSize='';if(!K.hidden){let f=12.5;while(K.scrollWidth>K.clientWidth+1&&f>10){f-=.5;K.style.fontSize=f+'px'}}}
   save()}
 
+// 알림·확인 창 (확인 true / 취소 false). onlyOk면 확인 버튼만
+function askBox(msg,{title='알림',ok='확인',no='취소',onlyOk=false}={}){return new Promise(res=>{const m=$('#askModal');
+  $('#askTitle').textContent=title;$('#askMsg').textContent=msg;$('#askOk').textContent=ok;$('#askNo').textContent=no;$('#askNo').hidden=onlyOk;
+  const done=v=>{m.hidden=true;$('#askOk').onclick=$('#askNo').onclick=null;document.removeEventListener('keydown',k);res(v)};
+  const k=e=>{if(e.key==='Escape')done(false)};document.addEventListener('keydown',k);
+  $('#askOk').onclick=()=>done(true);$('#askNo').onclick=()=>done(false);m.hidden=false;$('#askOk').focus()})}
+// 부가서비스 추가 규칙: 강동PUP(배송비 대체) 건은 PUP 단독 — 다른 서비스와 같이 못 붙임
+async function addAddon(o,id,sel){o.adds=o.adds||{};const x=F.addons.find(a=>a.id===id);if(!x)return;
+  const others=Object.entries(o.adds).filter(([k,n])=>n>0&&k!==id).map(([k,n])=>{const a=F.addons.find(y=>y.id===k);return a?{a,n}:null}).filter(Boolean);
+  const pupOn=others.find(v=>v.a.replaceDelivery);
+  if(pupOn&&!x.replaceDelivery){if(sel)sel.value='';await askBox(`${pupOn.a.name} 건에는 '${x.name}' 서비스를 추가할 수 없어요. ${pupOn.a.name}는 단독으로만 넣을 수 있어요.`,{title:'추가할 수 없어요',onlyOk:true});return}
+  if(x.replaceDelivery&&others.length){if(sel)sel.value='';
+    const list=others.map(v=>`${v.a.name}${v.n>1?' '+v.n+'개':''}`).join(', ');
+    if(!await askBox(`${x.name}는 단독으로만 넣을 수 있어요. 이미 붙은 부가서비스(${list})를 삭제하고 ${x.name}로 바꿀까요?`,{title:`${x.name}로 바꾸기`,ok:'삭제하고 바꾸기'}))return;
+    others.forEach(v=>{delete o.adds[v.a.id]})}
+  const mx=x.max||99;o.adds[id]=Math.min(mx,(o.adds[id]||0)+1);renderOrders()}
 $('#orders').addEventListener('change',e=>{const el=e.target,card=el.closest('.o');if(!card)return;const o=st.orders[card.dataset.i];const f=el.dataset.f;
-  if(f==='pat'){o.pat=Math.max(0,parseInt(el.value,10)||0);o.unsure=false}
+  if(f==='name'){o.name=el.value.trim().slice(0,40)||'직접 추가'}
+  else if(f==='pat'){o.pat=Math.max(0,parseInt(el.value,10)||0);o.unsure=false}
   else if(f==='weight'){o.weight=el.value===''?null:Math.max(0,parseFloat(el.value)||0);o.unsure=false}
   else if(f==='svc'){o.svc=el.value;o.svcOk=true}
-  else if(f==='add'&&el.value){o.adds=o.adds||{};const x=F.addons.find(a=>a.id===el.value),mx=(x&&x.max)||99;o.adds[el.value]=Math.min(mx,(o.adds[el.value]||0)+1)}
+  else if(f==='add'&&el.value){addAddon(o,el.value,el);return}
   else return;
   renderOrders()});
 $('#orders').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const i=Number(b.closest('.o').dataset.i),o=st.orders[i];
@@ -666,9 +692,12 @@ $('#orders').addEventListener('click',e=>{const b=e.target.closest('button[data-
   if(b.dataset.act==='svcok'){o.svcOk=true}
   if(b.dataset.act==='trip'){o.tripOff=!o.tripOff}
   if(b.dataset.act==='unadd'){o.adds[b.dataset.id]=Math.max(0,(o.adds[b.dataset.id]||0)-1)}
-  if(b.dataset.act==='add1'){const x=F.addons.find(a=>a.id===b.dataset.id),mx=(x&&x.max)||99;o.adds[b.dataset.id]=Math.min(mx,(o.adds[b.dataset.id]||0)+1)}
+  if(b.dataset.act==='add1'){addAddon(o,b.dataset.id);return}
   renderOrders()});
-$('#addOrder').addEventListener('click',()=>{st.orders.push({id:uid++,manual:true,seq:null,name:'직접 추가',pat:0,weight:null,tags:['배송'],address:'',time:'',adds:{}});renderOrders();toast('오더를 추가했어요. PAT·중량을 넣어 주세요')});
+$('#addOrder').addEventListener('click',()=>{const id=uid++;st.orders.push({id,manual:true,seq:null,name:'직접 추가',pat:0,weight:null,tags:['배송'],address:'',time:'',adds:{}});renderOrders();
+  // 추가한 오더로 화면 이동하고 이름 칸에 바로 입력
+  const card=document.querySelector(`#orders .o[data-id="${id}"]`);if(card){card.scrollIntoView({behavior:'smooth',block:'center'});const n=card.querySelector('[data-f="name"]');if(n)setTimeout(()=>{n.focus();n.select()},350)}
+  toast('오더를 추가했어요. 이름·PAT·중량을 넣어 주세요')});
 
 $('#clear').addEventListener('click',()=>{if(!st.orders.length){toast('지울 주문이 없어요');return}
   $('#clrMsg').textContent=`지금까지 올린 주문 ${st.orders.length}건이 모두 지워져요. 지운 내용은 되돌릴 수 없어요.`;
@@ -867,8 +896,8 @@ function confirmPatChanges(list){
  const close=m=>{m.hidden=true;if(last)last.focus()};
  document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){const m=document.getElementById(o.dataset.open);if(m){last=o;m.hidden=false;const c=m.querySelector('[data-close]');if(c)c.focus()}return}
    const c=e.target.closest('[data-close]');if(c){close(c.closest('.modal'));return}
-   if(e.target.classList&&e.target.classList.contains('modal')&&e.target.id!=='chgModal')close(e.target)});
- document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;document.querySelectorAll('.modal:not([hidden])').forEach(m=>{if(m.id!=='chgModal')close(m)})});}
+   if(e.target.classList&&e.target.classList.contains('modal')&&e.target.id!=='chgModal'&&e.target.id!=='askModal')close(e.target)});
+ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;document.querySelectorAll('.modal:not([hidden])').forEach(m=>{if(m.id!=='chgModal'&&m.id!=='askModal')close(m)})});}
 let editing=null,pPage=0,mdelArm=null;const PER=50;
 function renderPat(){const q=$('#q').value.trim().toLowerCase();
   const byName=(a,b)=>(a.cat||'').localeCompare(b.cat||'')||(a.name||'').localeCompare(b.name||'');
