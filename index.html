@@ -80,6 +80,7 @@ body[data-tab=pat]{--tc:var(--t-pat)}body[data-tab=fees]{--tc:var(--t-fees)}
 .crew .pk.enter{overflow:visible;z-index:4}
 .crew .pk.enter img{transform:none;transition:none;animation:none}
 .crew .prop{position:absolute;pointer-events:none;z-index:1;line-height:1}
+.crew .door{z-index:7;border-radius:3px 3px 0 0;background:linear-gradient(90deg,#d8d1c6,#cbc3b7 70%,#e7e0d4 70%,#efe9de 78%,#bdb5a8 79%);box-shadow:2px 0 6px rgba(0,0,0,.35);transform-origin:0 50%}
 .crew .hole{z-index:1;transform:translateX(-50%) scale(0);transform-origin:50% 60%}
 .crew .chip{width:5px;height:5px;background:#5b4636;border-radius:1px;z-index:5}
 .crew .flame{z-index:3;font-size:18px;left:50%;top:100%;transform:translateX(-50%) rotate(180deg);animation:flame .12s ease-in-out infinite alternate}
@@ -288,7 +289,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.37 · 2026.11.30</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.38 · 2026.11.30</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i>시트 연결됨 · 매출 보기</button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -523,23 +524,22 @@ function crewEnter(){
   const go=(p,delay,frames,opt,after)=>setTimeout(()=>{p.classList.add('enter');const a=p.querySelector('img').animate(frames,{easing:'ease-out',fill:'both',...opt});
     a.onfinish=()=>{p.classList.add('up');p.classList.remove('enter');a.cancel();after&&after()}},delay);
   pks.forEach(p=>p.classList.remove('up'));
-  // 1번: 뒤쪽 벽에 쾅 구멍 → 머리만 빼꼼 내밀고 두리번 → 다른 사람 다 나오면 얼굴부터 기어 나와 자리 잡기
-  {const p=pk(1),img=p.querySelector('img');let h;
-   setTimeout(()=>{
-    h=prop('hole','<svg width="78" height="70" viewBox="0 0 78 70"><polygon points="39,2 47,12 60,6 58,20 74,24 63,34 76,46 59,48 62,64 46,56 38,68 31,55 15,64 18,48 2,44 15,33 4,20 20,20 18,5 31,13" fill="#3a2a1f"/><polygon points="39,12 45,20 54,16 52,26 63,29 55,36 64,44 52,45 54,56 44,50 38,58 33,49 22,55 24,45 13,42 22,35 14,26 25,26 24,15 32,21" fill="#120d0a"/></svg>',cx(p),H(p)*.42);
-    h.animate([{transform:'translateX(-50%) scale(0)'},{transform:'translateX(-50%) scale(1.15)',offset:.6},{transform:'translateX(-50%) scale(1)'}],{duration:260,fill:'forwards'});
-    for(let i=0;i<7;i++){const a=i/7*Math.PI*2,c=prop('chip','',cx(p),H(p)*.66);c.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*46}px,${-Math.sin(a)*40+30}px) rotate(${300+i*40}deg)`,opacity:0}],{duration:650,easing:'cubic-bezier(.2,.8,.4,1)',fill:'forwards'}).onfinish=()=>c.remove()}},0);
-   // 머리만: 아래쪽을 잘라 얼굴만 보이게, 구멍 크기에 맞춰 작게
-   const HEAD='inset(0 0 62% 0)',FULL='inset(0 0 0% 0)';
-   setTimeout(()=>{p.classList.add('enter');img.style.transformOrigin='50% 0';
-     img.animate([{transform:'translateY(26%) scale(.2)',clipPath:HEAD,opacity:0},{transform:'translateY(16%) scale(.56)',clipPath:HEAD,opacity:1}],{duration:380,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'forwards'}).onfinish=()=>{
-       // 두리번두리번
-       const look=img.animate([{transform:'translateY(16%) scale(.56) rotate(0)',clipPath:HEAD},{transform:'translateY(16%) scale(.56) rotate(-9deg)',clipPath:HEAD,offset:.25},{transform:'translateY(16%) scale(.56) rotate(8deg)',clipPath:HEAD,offset:.65},{transform:'translateY(16%) scale(.56) rotate(0)',clipPath:HEAD}],{duration:900,iterations:Infinity});
-       // 다른 사람 다 나온 뒤(약 2.9초) 얼굴부터 쭉 기어 나오기
+  // 1번: 문(벽) 모서리 뒤에서 고개만 갸웃 빼꼼 내밀고 장난스럽게 까딱 → 다른 사람 다 나오면 문이 비켜나며 쑥 나와 자리 잡기
+  {const p=pk(1),img=p.querySelector('img');
+   const door=document.createElement('div');door.className='prop door';
+   door.style.left=(p.offsetLeft-8)+'px';door.style.width=Math.round(p.offsetWidth*.5)+'px';door.style.height=(H(p)+18)+'px';door.style.bottom='0';
+   crew.appendChild(door);
+   door.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:220,fill:'forwards'});
+   const HEAD='inset(0 0 60% 0)',FULL='inset(0 0 0% 0)';
+   const peek=(x,r,sc)=>`translate(${x}%,-2%) scale(${sc}) rotate(${r}deg)`;
+   setTimeout(()=>{p.classList.add('enter');p.style.zIndex=6;img.style.transformOrigin='50% 12%';
+     // 문 뒤(왼쪽)에서 오른쪽으로 슬금슬금, 고개는 갸웃
+     img.animate([{transform:peek(-45,-4,.74),clipPath:HEAD},{transform:peek(30,-22,.74),clipPath:HEAD,offset:.75},{transform:peek(24,-17,.74),clipPath:HEAD}],{duration:700,easing:'cubic-bezier(.3,.9,.4,1)',fill:'forwards'}).onfinish=()=>{
+       const look=img.animate([{transform:peek(24,-17,.74),clipPath:HEAD},{transform:peek(28,-23,.74),clipPath:HEAD,offset:.3},{transform:peek(21,-12,.74),clipPath:HEAD,offset:.7},{transform:peek(24,-17,.74),clipPath:HEAD}],{duration:1100,iterations:Infinity,easing:'ease-in-out'});
        setTimeout(()=>{look.cancel();
-         img.animate([{transform:'translateY(16%) scale(.56)',clipPath:HEAD},{transform:'translateY(11%) scale(.7) rotate(-6deg)',clipPath:'inset(0 0 40% 0)',offset:.3},{transform:'translateY(5%) scale(.86) rotate(5deg)',clipPath:'inset(0 0 18% 0)',offset:.6},{transform:'translateY(2%) scale(1.06) rotate(-2deg)',clipPath:FULL,offset:.85},{transform:'none',clipPath:FULL}],{duration:900,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>{
-           p.classList.add('up');p.classList.remove('enter');img.getAnimations().forEach(a=>a.cancel());img.style.transformOrigin='';
-           if(h)h.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'}).onfinish=()=>h.remove()}},2900-520)}},140)}
+         door.animate([{transform:'none',opacity:1},{transform:'translateX(-30px) rotateY(60deg)',opacity:0}],{duration:600,easing:'ease-in',fill:'forwards'}).onfinish=()=>door.remove();
+         img.animate([{transform:peek(24,-17,.74),clipPath:HEAD},{transform:peek(18,-8,.86),clipPath:'inset(0 0 30% 0)',offset:.4},{transform:'translate(0,-3%) scale(1.06) rotate(3deg)',clipPath:FULL,offset:.8},{transform:'none',clipPath:FULL}],{duration:850,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>{
+           p.classList.add('up');p.classList.remove('enter');p.style.zIndex='';img.getAnimations().forEach(a=>a.cancel());img.style.transformOrigin=''}},2900-860)}},160)}
   // 2번: 로켓 불꽃 뿜으며 위에서 천천히 내려와 착지
   {const p=pk(2),f=document.createElement('div');f.className='prop flame';f.textContent='🔥';
    setTimeout(()=>{p.appendChild(f);f.animate([{translate:'0 -210px'},{translate:'0 -120px',offset:.4},{translate:'0 -30px',offset:.78},{translate:'0 5px',offset:.92},{translate:'0 0'}],{duration:1900,easing:'cubic-bezier(.25,.6,.35,1)',fill:'both'})},500);
