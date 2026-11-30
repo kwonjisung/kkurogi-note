@@ -177,7 +177,10 @@
       "id": "pup",
       "name": "강동PUP",
       "fee": 10000,
-      "unit": "건"
+      "unit": "건",
+      "replaceDelivery": true,
+      "max": 1,
+      "note": "배송비 대신 이 금액 (무게 상관없이)"
     },
     {
       "id": "ladder",
