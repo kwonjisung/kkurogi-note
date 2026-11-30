@@ -30,7 +30,9 @@
 
   // 토큰 받기 (처음엔 구글 로그인·허용 창, 그다음부턴 대부분 창이 잠깐 떴다 사라짐). 1시간 유효.
   async function getToken(interactive) {
-    if (token && Date.now() < tokenExp - 60000) return token;
+    // 계정을 새로 고르는 경우(interactive)엔 보관한 열쇠를 쓰지 않고 새로 받음 (다른 사람 열쇠가 남아 있을 수 있어서)
+    if (!interactive && token && Date.now() < tokenExp - 60000) return token;
+    if (interactive) dropTok();
     if (!clientId) throw new Error("구글 로그인 설정이 아직 없어요 (data/config.json의 googleClientId)");
     await loadGis();
     return new Promise((res, rej) => {
@@ -55,7 +57,7 @@
     if (r.status === 401) { dropTok(); if (retry) return call(method, url, body, false); throw Object.assign(new Error("구글 로그인이 만료됐어요. 다시 눌러 주세요"), { code: 401 }); } // 열쇠가 만료됐으면 한 번 새로 받아서 다시 시도
     if (r.status === 404) throw Object.assign(new Error("연결된 시트를 찾을 수 없어요 (지웠거나 휴지통에 있음)"), { code: 404 });
     // 403: 다른 구글 계정으로 로그인됐거나(시트 주인과 다름) 시트 권한을 체크하지 않은 경우
-    if (r.status === 403 && !/has not been used|is disabled|SERVICE_DISABLED/i.test((j.error && j.error.message) || "")) throw Object.assign(new Error("이 구글 계정으로는 연결된 시트에 접근할 수 없어요"), { code: 403 });
+    if (r.status === 403 && !/has not been used|is disabled|SERVICE_DISABLED/i.test((j.error && j.error.message) || "")) throw Object.assign(new Error(/\/spreadsheets$/.test(url.split("?")[0]) && method === "POST" ? "이 구글 계정은 새 시트를 만들 권한이 없어요. 회사·학교 계정이면 관리자가 막았을 수 있어요 — 개인 Gmail 계정으로 해 보시고, 허용 화면에서 시트 권한 체크를 확인해 주세요" : "이 구글 계정으로는 연결된 시트에 접근할 수 없어요"), { code: 403, raw: (j.error && j.error.message) || "" });
     if (!r.ok) {
       const m = (j.error && j.error.message) || "";
       if (/has not been used|is disabled|SERVICE_DISABLED/i.test(m)) throw new Error("관리자 설정이 아직 덜 됐어요: Google Cloud에서 'Google Sheets API'를 사용 설정해야 해요. 켠 뒤 몇 분 지나서 다시 눌러 주세요");
