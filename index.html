@@ -77,6 +77,22 @@ body[data-tab=pat]{--tc:var(--t-pat)}body[data-tab=fees]{--tc:var(--t-fees)}
 .crew.talking .pk:not(.talk) img{filter:brightness(.72)}
 @keyframes talk{0%{transform:translateY(0) rotate(-3deg)}100%{transform:translateY(-4px) rotate(3deg)}}
 @media(prefers-reduced-motion:reduce){.crew .pk.talk img{animation:none!important}}
+.crew .pk.enter{overflow:visible;z-index:4}
+.crew .pk.enter img{transform:none;transition:none;animation:none}
+.crew .prop{position:absolute;pointer-events:none;z-index:1;line-height:1}
+.crew .hole{z-index:1;transform:translateX(-50%) scale(0);transform-origin:50% 60%}
+.crew .chip{width:5px;height:5px;background:#5b4636;border-radius:1px;z-index:5}
+.crew .flame{z-index:3;font-size:18px;left:50%;top:100%;transform:translateX(-50%) rotate(180deg);animation:flame .12s ease-in-out infinite alternate}
+@keyframes flame{to{transform:translateX(-50%) rotate(180deg) scale(1.25,1.4)}}
+.crew .burger{z-index:6;font-size:17px;animation:chomp .38s ease-in-out infinite}
+@keyframes chomp{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-3px) rotate(6deg) scale(.9)}}
+.crew .nyam{z-index:6;font-size:10px;font-weight:700;color:#ffcf8a;white-space:nowrap}
+.crew .ball{z-index:6;font-size:16px;transform:translateX(-50%);animation:juggle .5s cubic-bezier(.2,.7,.4,1) infinite alternate;transition:opacity .2s}
+@keyframes juggle{from{transform:translate(-50%,0) rotate(0)}to{transform:translate(-50%,-24px) rotate(180deg)}}
+.crew .pk[data-n="4"]:not(.up):not(.enter)~.ball{opacity:0}
+.crew .pk.juggler.up img{animation:nod .5s ease-in-out infinite alternate}
+@keyframes nod{from{translate:0 0}to{translate:0 -3px}}
+@media(prefers-reduced-motion:reduce){.crew .ball,.crew .burger,.crew .flame,.crew .pk.juggler.up img{animation:none}}
 @keyframes bob{0%,70%,100%{translate:0 0}78%{translate:0 -7px}86%{translate:0 0}92%{translate:0 -3px}}
 @media(max-width:400px){.crew{zoom:.82}.hd h1{padding-right:166px}.hd{min-height:100px}}
 @media(max-width:340px){.crew{zoom:.7}.hd h1{padding-right:140px}}
@@ -255,7 +271,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.27 · 2026.11.30</span></h1>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.28 · 2026.11.30</span></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
     <div class="pk" data-n="2"><img src="img/peek-b.webp" width="171" height="360" alt="" data-who="b"></div>
@@ -461,8 +477,41 @@ document.addEventListener('click',e=>{const img=e.target.closest('.pk img');if(!
   pkTimer.set(pk,setTimeout(()=>{b.classList.remove('on');pk.classList.remove('talk');const cr=pk.closest('.crew');if(cr&&!cr.querySelector('.talk'))cr.classList.remove('talking')},1600))});
 addEventListener('hashchange',()=>{route();peekShow()});route();
 // 인트로가 있으면 끝난 뒤에만 등장 (인트로 중에 미리 나왔다 들어가는 일 없게)
-if(!document.getElementById('intro'))peekShow();
-addEventListener('kk:intro-end',peekShow,{once:true});
+/* 인트로 끝나고 상단 4명 등장 쇼: 1번 벽 뚫고 / 2번 로켓으로 위에서 천천히 착지 / 3번 햄버거 먹으며 / 4번 축구공 트래핑하며 와서 계속 트래핑 */
+function crewEnter(){
+  const crew=document.querySelector('.crew');if(!crew)return peekShow();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate)return peekShow();
+  const pks=[...crew.querySelectorAll('.pk')],pk=n=>pks.find(p=>p.dataset.n===String(n));
+  const prop=(cls,html,x,b)=>{const e=document.createElement('div');e.className='prop '+cls;e.innerHTML=html;e.style.left=x+'px';e.style.bottom=b+'px';crew.appendChild(e);return e};
+  const cx=p=>p.offsetLeft+p.offsetWidth/2,H=p=>p.offsetHeight;
+  const go=(p,delay,frames,opt,after)=>setTimeout(()=>{p.classList.add('enter');const a=p.querySelector('img').animate(frames,{easing:'ease-out',fill:'both',...opt});
+    a.onfinish=()=>{p.classList.add('up');p.classList.remove('enter');a.cancel();after&&after()}},delay);
+  pks.forEach(p=>p.classList.remove('up'));
+  // 1번: 뒤쪽 벽에 쾅 구멍 → 구멍에서 튀어나옴
+  {const p=pk(1);setTimeout(()=>{
+    const h=prop('hole','<svg width="78" height="70" viewBox="0 0 78 70"><polygon points="39,2 47,12 60,6 58,20 74,24 63,34 76,46 59,48 62,64 46,56 38,68 31,55 15,64 18,48 2,44 15,33 4,20 20,20 18,5 31,13" fill="#3a2a1f"/><polygon points="39,12 45,20 54,16 52,26 63,29 55,36 64,44 52,45 54,56 44,50 38,58 33,49 22,55 24,45 13,42 22,35 14,26 25,26 24,15 32,21" fill="#120d0a"/></svg>',cx(p),H(p)*.35);
+    h.animate([{transform:'translateX(-50%) scale(0)'},{transform:'translateX(-50%) scale(1.15)',offset:.6},{transform:'translateX(-50%) scale(1)'}],{duration:260,fill:'forwards'});
+    for(let i=0;i<7;i++){const a=i/7*Math.PI*2,c=prop('chip','',cx(p),H(p)*.6);c.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*46}px,${-Math.sin(a)*40+30}px) rotate(${300+i*40}deg)`,opacity:0}],{duration:650,easing:'cubic-bezier(.2,.8,.4,1)',fill:'forwards'}).onfinish=()=>c.remove()}
+    setTimeout(()=>h.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'}).onfinish=()=>h.remove(),1700)},0);
+   go(p,140,[{transform:'translateY(-18%) scale(.35)',opacity:.3},{transform:'translateY(-6%) scale(1.12)',opacity:1,offset:.6},{transform:'none',opacity:1}],{duration:560,easing:'cubic-bezier(.3,1.4,.5,1)'})}
+  // 2번: 로켓 불꽃 뿜으며 위에서 천천히 내려와 착지
+  {const p=pk(2),f=document.createElement('div');f.className='prop flame';f.textContent='🔥';
+   setTimeout(()=>{p.appendChild(f);f.animate([{translate:'0 -210px'},{translate:'0 -120px',offset:.4},{translate:'0 -30px',offset:.78},{translate:'0 5px',offset:.92},{translate:'0 0'}],{duration:1900,easing:'cubic-bezier(.25,.6,.35,1)',fill:'both'})},500);
+   go(p,500,[{transform:'translateY(-210px) rotate(-8deg)'},{transform:'translateY(-120px) rotate(5deg)',offset:.4},{transform:'translateY(-30px) rotate(-3deg)',offset:.78},{transform:'translateY(5px) rotate(0)',offset:.92},{transform:'none'}],{duration:1900,easing:'cubic-bezier(.25,.6,.35,1)'},()=>f.remove())}
+  // 3번: 햄버거 냠냠 먹으며 쏙
+  {const p=pk(3);go(p,1150,[{transform:'translateY(105%)'},{transform:'translateY(-6%)',offset:.7},{transform:'none'}],{duration:520},()=>{
+    const bg=prop('burger','🍔',cx(p)+4,H(p)*.5),ny=prop('nyam','냠냠',cx(p)+16,H(p)*.82);
+    ny.animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none',offset:.2},{opacity:1,offset:.8},{opacity:0,transform:'translateY(-6px)'}],{duration:1600,iterations:2}).onfinish=()=>ny.remove();
+    setTimeout(()=>bg.animate([{transform:'scale(1)'},{transform:'scale(.6)',offset:.5},{transform:'scale(0)'}],{duration:500,fill:'forwards'}).onfinish=()=>bg.remove(),3200)})}
+  // 4번: 축구공 트래핑하며 옆에서 들어와 그대로 계속 트래핑
+  {const p=pk(4);p.classList.add('juggler');const ball=prop('ball','⚽',cx(p)-4,H(p)*.86);
+   const tr=[{transform:'translateX(170%)'},{transform:'translateX(80%) translateY(-4%)',offset:.5},{transform:'none'}];
+   ball.animate([{translate:`${p.offsetWidth*1.7}px 0`},{translate:`${p.offsetWidth*.8}px 0`,offset:.5},{translate:'0 0'}],{duration:1200,delay:1600,easing:'ease-out',fill:'backwards'});
+   go(p,1600,tr,{duration:1200})}
+}
+let entered=false;const enterOnce=()=>{if(entered)return peekShow();entered=true;crewEnter()};
+if(!document.getElementById('intro'))enterOnce();
+addEventListener('kk:intro-end',enterOnce,{once:true});
 // 방법 팝업의 참고 이미지: 누르면 전체 화면으로 크게 (아무 곳이나 누르거나 Esc로 닫기)
 {const z=$('#zoom'),zi=z.querySelector('img');
  document.addEventListener('click',e=>{const im=e.target.closest('.sample img');if(!im)return;zi.src=im.currentSrc||im.src;zi.alt=im.alt;z.hidden=false;z.scrollTop=0;z.querySelector('button').focus()});
