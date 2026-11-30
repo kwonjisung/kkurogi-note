@@ -249,6 +249,17 @@ tr.hl td{background:rgba(255,138,61,.14);color:var(--acc);font-weight:700}tr.hl 
 .gsRow{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.gsRow .btn{flex:1 1 180px}
 .gsDate{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.gsDate input{height:44px;border:0;border-radius:10px;background:var(--line);color:var(--ink);padding:0 10px;font-size:15px;color-scheme:dark}
 .gsLinks{display:flex;gap:6px;margin-top:6px}.gsLinks[hidden]{display:none}
+.gsBadge{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;font-weight:600;color:#9be3b8;background:rgba(76,175,125,.12);border:1px solid rgba(76,175,125,.35);border-radius:999px;padding:4px 10px;min-height:30px;cursor:pointer;white-space:nowrap}
+.gsBadge[hidden]{display:none}.gsBadge i{width:8px;height:8px;border-radius:50%;background:#4caf7d;box-shadow:0 0 0 3px rgba(76,175,125,.25)}
+.mbox.sales{max-height:86vh}.sHd{display:flex;justify-content:space-between;align-items:center;gap:8px}.sHd h2{margin:0}
+.sTab{margin:10px 0}.sMon{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}
+.sMon button{min-width:44px;min-height:40px;border:0;border-radius:10px;background:var(--line);color:var(--ink);font-size:16px;cursor:pointer}.sMon button:disabled{opacity:.3}
+.sMon b{font-size:16px}
+.sSum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.sSum div{background:var(--line);border-radius:10px;padding:8px 10px}.sSum small{display:block;font-size:11px;color:var(--mute)}.sSum b{font-size:15px}
+.sSum .big{grid-column:1/-1}.sSum .big b{font-size:22px;color:var(--acc)}
+.sTbl{width:100%;border-collapse:collapse;font-size:14px}.sTbl th{font-size:12px;color:var(--mute);font-weight:500;text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+.sTbl td{padding:8px 4px;border-bottom:1px solid var(--line)}.sTbl .n{text-align:right;font-variant-numeric:tabular-nums}.sTbl tr.w td:first-child::after{content:" ⚠";color:#ffb44d}
+.sTbl tr.sun td:first-child{color:#ff8f8f}.sTbl tr.sat td:first-child{color:#8fb8ff}
 .empty{padding:26px 16px;text-align:center;color:var(--mute);font-size:14px}
 details{margin-top:12px}
 summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:40px;display:flex;align-items:center}
@@ -271,7 +282,8 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.29 · 2026.11.30</span></h1>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.30 · 2026.11.30</span>
+  <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i>시트 연결됨 · 매출 보기</button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
     <div class="pk" data-n="2"><img src="img/peek-b.webp" width="171" height="360" alt="" data-who="b"></div>
@@ -400,6 +412,14 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
     <h2 id="clrTitle">🗑️ 새로 시작할까요?</h2>
     <p class="sub" id="clrMsg">지금까지 올린 주문이 모두 지워져요. 지운 내용은 되돌릴 수 없어요.</p>
     <div class="mact"><button type="button" class="btn" data-close>취소</button><button type="button" class="btn danger" id="clrOk">확인 — 모두 지우기</button></div>
+  </div>
+</div>
+<div class="modal" id="salesModal" hidden role="dialog" aria-modal="true" aria-labelledby="salesTitle">
+  <div class="mbox sales">
+    <div class="sHd"><h2 id="salesTitle">📊 내 매출</h2><button type="button" class="btn ghost" data-close aria-label="닫기">닫기</button></div>
+    <div class="seg sTab" role="tablist"><button type="button" role="tab" data-v="day" aria-pressed="true">일별</button><button type="button" role="tab" data-v="month" aria-pressed="false">월별</button></div>
+    <div id="salesBody"><p class="sub">불러오는 중…</p></div>
+    <div class="mact"><button type="button" class="btn" id="salesOpen">시트 열기 ↗</button><button type="button" class="btn" id="salesReload">새로고침</button></div>
   </div>
 </div>
 <div class="modal" id="calcHow" hidden role="dialog" aria-modal="true" aria-labelledby="calcHowTitle">
@@ -920,6 +940,28 @@ const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);re
    b.dataset.arm='';b.textContent='연결 해제';GSheet.unlink();$('#gsStatus').textContent='연결을 해제했어요. 시트는 내 드라이브에 그대로 남아 있어요.';ui()});
  ui();}
 get('data/config.json').then(c=>{GSheet.init(c);GSheet.ui()}).catch(()=>{});
+/* 상단 '시트 연결됨' 표시 + 내 매출(일별·월별) 보기 화면 — 연결 안 되어 있으면 숨김 */
+{const badge=$('#gsBadge'),m=$('#salesModal'),body=$('#salesBody');let data=null,view='day',ym=null;
+ const show=()=>{badge.hidden=!(GSheet.ready()&&GSheet.linked())};
+ const wd=d=>new Date(d+'T00:00').getDay(),dn=d=>'일월화수목금토'[wd(d)];
+ const render=()=>{if(!data)return;
+   if(!data.daily.length){body.innerHTML='<p class="sub">아직 저장된 매출이 없어요. 매출계산 아래 <b>📄 시트에 저장</b>으로 저장해 보세요.</p>';return}
+   if(view==='day'){const months=data.monthly.map(x=>x.ym);if(!ym||!months.includes(ym))ym=months[months.length-1];
+     const i=months.indexOf(ym),mo=data.monthly[i],rows=data.daily.filter(r=>r.date.startsWith(ym));
+     body.innerHTML=`<div class="sMon"><button type="button" data-mv="-1" ${i?'':'disabled'} aria-label="이전 달">‹</button><b>${ym.slice(0,4)}년 ${+ym.slice(5)}월</b><button type="button" data-mv="1" ${i<months.length-1?'':'disabled'} aria-label="다음 달">›</button></div>
+      <div class="sSum"><div class="big"><small>이달 매출</small><b>${won(mo.sum)}</b></div><div><small>근무일</small><b>${mo.days}일</b></div><div><small>오더</small><b>${mo.n}건</b></div><div><small>하루 평균</small><b>${won(mo.avg)}</b></div></div>
+      <table class="sTbl"><thead><tr><th>날짜</th><th class="n">오더</th><th class="n">매출</th></tr></thead><tbody>${rows.slice().reverse().map(r=>`<tr class="${r.w?'w ':''}${wd(r.date)===0?'sun':wd(r.date)===6?'sat':''}"><td>${+r.date.slice(5,7)}/${+r.date.slice(8)} (${dn(r.date)})</td><td class="n">${r.n}건</td><td class="n">${won(r.sum)}</td></tr>`).join('')}</tbody></table>`}
+   else{const tot=data.monthly.reduce((t,x)=>t+x.sum,0);
+     body.innerHTML=`<div class="sSum"><div class="big"><small>전체 누적 매출</small><b>${won(tot)}</b></div></div>
+      <table class="sTbl"><thead><tr><th>월</th><th class="n">근무일</th><th class="n">매출</th><th class="n">하루 평균</th></tr></thead><tbody>${data.monthly.slice().reverse().map(x=>`<tr><td>${x.ym.slice(0,4)}.${x.ym.slice(5)}</td><td class="n">${x.days}일</td><td class="n">${won(x.sum)}</td><td class="n">${won(x.avg)}</td></tr>`).join('')}</tbody></table>`}};
+ const load=async()=>{body.innerHTML='<p class="sub">시트에서 불러오는 중…</p>';
+   try{data=await GSheet.read();render()}catch(e){body.innerHTML=`<p class="sub" style="color:#ff9d9d">${esc(e.message)}</p>`;show()}};
+ badge.addEventListener('pointerdown',()=>GSheet.preload());
+ badge.addEventListener('click',()=>{m.hidden=false;m.querySelector('[data-close]').focus();load()});
+ m.querySelector('.sTab').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;view=b.dataset.v;m.querySelectorAll('.sTab button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()});
+ body.addEventListener('click',e=>{const b=e.target.closest('button[data-mv]');if(!b||!data)return;const ms=data.monthly.map(x=>x.ym),i=ms.indexOf(ym)+ +b.dataset.mv;if(ms[i]){ym=ms[i];render()}});
+ $('#salesOpen').addEventListener('click',()=>GSheet.open());$('#salesReload').addEventListener('click',load);
+ const ui0=GSheet.ui;GSheet.ui=()=>{ui0&&ui0();show()};show();}
 {const box=$('#gsBox'),pre=()=>GSheet.preload();
  $('#gsSave').addEventListener('pointerdown',pre);
  if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){pre();io.disconnect()}});io.observe(box)}}

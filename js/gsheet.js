@@ -165,6 +165,20 @@
       }
     },
     open() { const s = ls.get(); if (s) window.open(s.url, "_blank", "noopener"); },
+    // 연결된 시트에서 일별 합계를 읽어 와서 일별·월별로 정리 (보기 화면용)
+    async read() {
+      const s = ls.get(); if (!s) throw new Error("구글시트가 연결돼 있지 않아요");
+      try {
+        const d = await call("GET", `${API}/${s.id}/values/${encodeURIComponent(q(DAILY) + "!A2:D")}?valueRenderOption=UNFORMATTED_VALUE`);
+        const daily = (d.values || []).filter(r => /^\d{4}-\d{2}-\d{2}/.test(String(r[0] || "")))
+          .map(([date, n, w, sum]) => ({ date: String(date).slice(0, 10), label: String(date), n: +n || 0, w: +w || 0, sum: +sum || 0 }))
+          .sort((a, b) => a.date.localeCompare(b.date));
+        const by = new Map();
+        daily.forEach(r => { const m = r.date.slice(0, 7), o = by.get(m) || { ym: m, days: 0, n: 0, w: 0, sum: 0 }; o.days++; o.n += r.n; o.w += r.w; o.sum += r.sum; by.set(m, o); });
+        const monthly = [...by.values()].sort((a, b) => a.ym.localeCompare(b.ym)).map(o => ({ ...o, avg: Math.round(o.sum / Math.max(1, o.days)) }));
+        return { daily, monthly, url: s.url };
+      } catch (e) { if (e.code === 404) ls.del(); throw e; }
+    },
     unlink() {
       const s = ls.get(); ls.del();
       if (token && window.google && google.accounts && google.accounts.oauth2) try { google.accounts.oauth2.revoke(token, () => {}); } catch (e) {}
