@@ -289,7 +289,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.38 · 2026.11.30</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.39 · 2026.11.30</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i>시트 연결됨 · 매출 보기</button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -530,15 +530,16 @@ function crewEnter(){
    door.style.left=(p.offsetLeft-8)+'px';door.style.width=Math.round(p.offsetWidth*.5)+'px';door.style.height=(H(p)+18)+'px';door.style.bottom='0';
    crew.appendChild(door);
    door.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:220,fill:'forwards'});
-   const HEAD='inset(0 0 60% 0)',FULL='inset(0 0 0% 0)';
+   // 얼굴 전체(턱까지)를 동그랗게 보여 주는 타원 — 나올 땐 타원을 키워 몸 전체로
+   const HEAD='ellipse(46% 30.5% at 50% 30%)',FULL='ellipse(150% 150% at 50% 30%)';
    const peek=(x,r,sc)=>`translate(${x}%,-2%) scale(${sc}) rotate(${r}deg)`;
    setTimeout(()=>{p.classList.add('enter');p.style.zIndex=6;img.style.transformOrigin='50% 12%';
      // 문 뒤(왼쪽)에서 오른쪽으로 슬금슬금, 고개는 갸웃
-     img.animate([{transform:peek(-45,-4,.74),clipPath:HEAD},{transform:peek(30,-22,.74),clipPath:HEAD,offset:.75},{transform:peek(24,-17,.74),clipPath:HEAD}],{duration:700,easing:'cubic-bezier(.3,.9,.4,1)',fill:'forwards'}).onfinish=()=>{
-       const look=img.animate([{transform:peek(24,-17,.74),clipPath:HEAD},{transform:peek(28,-23,.74),clipPath:HEAD,offset:.3},{transform:peek(21,-12,.74),clipPath:HEAD,offset:.7},{transform:peek(24,-17,.74),clipPath:HEAD}],{duration:1100,iterations:Infinity,easing:'ease-in-out'});
+     img.animate([{transform:peek(-45,-4,.74),clipPath:HEAD},{transform:peek(16,-22,.74),clipPath:HEAD,offset:.75},{transform:peek(11,-17,.74),clipPath:HEAD}],{duration:700,easing:'cubic-bezier(.3,.9,.4,1)',fill:'forwards'}).onfinish=()=>{
+       const look=img.animate([{transform:peek(11,-17,.74),clipPath:HEAD},{transform:peek(15,-23,.74),clipPath:HEAD,offset:.3},{transform:peek(8,-12,.74),clipPath:HEAD,offset:.7},{transform:peek(11,-17,.74),clipPath:HEAD}],{duration:1100,iterations:Infinity,easing:'ease-in-out'});
        setTimeout(()=>{look.cancel();
          door.animate([{transform:'none',opacity:1},{transform:'translateX(-30px) rotateY(60deg)',opacity:0}],{duration:600,easing:'ease-in',fill:'forwards'}).onfinish=()=>door.remove();
-         img.animate([{transform:peek(24,-17,.74),clipPath:HEAD},{transform:peek(18,-8,.86),clipPath:'inset(0 0 30% 0)',offset:.4},{transform:'translate(0,-3%) scale(1.06) rotate(3deg)',clipPath:FULL,offset:.8},{transform:'none',clipPath:FULL}],{duration:850,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>{
+         img.animate([{transform:peek(11,-17,.74),clipPath:HEAD},{transform:peek(18,-8,.86),clipPath:'ellipse(70% 50% at 50% 35%)',offset:.4},{transform:'translate(0,-3%) scale(1.06) rotate(3deg)',clipPath:FULL,offset:.8},{transform:'none',clipPath:FULL}],{duration:850,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>{
            p.classList.add('up');p.classList.remove('enter');p.style.zIndex='';img.getAnimations().forEach(a=>a.cancel());img.style.transformOrigin=''}},2900-860)}},160)}
   // 2번: 로켓 불꽃 뿜으며 위에서 천천히 내려와 착지
   {const p=pk(2),f=document.createElement('div');f.className='prop flame';f.textContent='🔥';
