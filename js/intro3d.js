@@ -46,6 +46,16 @@ function run(THREE) {
     sndBtn.hidden = false;
     sndBtn.addEventListener('click', async e => { e.stopPropagation(); if (sfx.blocked) { await sfx.unlock(); if (!sfx.on) sfx.toggle(); } else sfx.toggle(); sndLabel(); });
     sfx.unlock().then(sndLabel); sndLabel();
+    // 소리는 기본 켜짐. 브라우저가 막았으면 화면 첫 터치로 소리를 켜고(그 터치는 건너뛰기로 안 씀), 다음 터치부터 건너뛰기
+    const skipTxt = el.querySelector('.skip'), orig = skipTxt ? skipTxt.textContent : '';
+    setTimeout(() => { if (sfx.blocked && skipTxt) skipTxt.textContent = '화면을 누르면 소리가 켜져요'; }, 300);
+    const eat = async e => {
+      if (!el.isConnected) return document.removeEventListener('click', eat, true);
+      if (e.target.closest && e.target.closest('.snd')) return;
+      document.removeEventListener('click', eat, true);
+      if (sfx.blocked) { e.stopImmediatePropagation(); e.preventDefault(); await sfx.unlock(); if (!sfx.on) sfx.toggle(); sndLabel(); if (skipTxt) skipTxt.textContent = orig; }
+    };
+    document.addEventListener('click', eat, true);
   }
   const canvas = el.querySelector('canvas');
   const W = () => el.clientWidth, H = () => el.clientHeight;

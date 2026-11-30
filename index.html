@@ -255,7 +255,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.26 · 2026.11.30</span></h1>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.27 · 2026.11.30</span></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
     <div class="pk" data-n="2"><img src="img/peek-b.webp" width="171" height="360" alt="" data-who="b"></div>
@@ -569,23 +569,29 @@ function decode(file){
 // 자를 자리 찾기: 글씨·카드 테두리가 하나도 없는 '빈 줄'(카드와 카드 사이 틈)에서만 자른다.
 // 찾을 구간만 가로 540px 이하로 그려서 줄마다 '그 줄의 바탕색과 다른 점'이 몇 개인지 센다 → 0~2개인 줄이 4줄 이상 이어지면 틈.
 // 카드 안의 빈 여백은 양옆 카드 테두리 때문에 걸러진다. 틈이 없으면 -1 (예전처럼 크게 겹쳐 자름).
-function findCut(img,iw,ih,from,to,target){
+// mode 'products'(상품정보 캡처): 상품 줄 사이 가는 구분선에서 자르는 걸 우선 (상품 안의 글줄 사이 빈 줄에서 자르면 제품번호와 이름이 갈라짐)
+function findCut(img,iw,ih,from,to,target,mode){
   const sc=Math.min(1,540/iw),aw=Math.max(1,Math.round(iw*sc)),y0=Math.max(0,Math.floor(from)),y1=Math.min(ih,Math.ceil(to));
   const ah=Math.round((y1-y0)*sc);if(ah<8)return -1;
   const c=document.createElement('canvas');c.width=aw;c.height=ah;const g=c.getContext('2d',{willReadFrequently:true});
   g.drawImage(img,0,y0,iw,y1-y0,0,0,aw,ah);const d=g.getImageData(0,0,aw,ah).data;c.width=c.height=0;
-  const clean=new Uint8Array(ah),hist=new Uint32Array(256);
+  const clean=new Uint8Array(ah),mode_=new Uint8Array(ah),cover=new Float32Array(ah),hist=new Uint32Array(256),all=new Uint32Array(256);
   for(let y=0;y<ah;y++){hist.fill(0);const o=y*aw*4;
     for(let x=0;x<aw;x++){const i=o+x*4;hist[(d[i]*77+d[i+1]*150+d[i+2]*29)>>8]++}
     let m=0;for(let v=1;v<256;v++)if(hist[v]>hist[m])m=v;            // 그 줄에서 가장 많은 색 = 바탕
-    let off=0;for(let v=0;v<256;v++)if(Math.abs(v-m)>=3)off+=hist[v];
-    clean[y]=off<=2?1:0}
+    let off=0,near=0;for(let v=0;v<256;v++){if(Math.abs(v-m)>=3)off+=hist[v];else near+=hist[v];all[v]+=hist[v]}
+    clean[y]=off<=2?1:0;mode_[y]=m;cover[y]=near/aw}
+  if(mode==='products'){// 화면 바탕보다 어두운 색이 줄 폭의 70% 넘게 이어지면 구분선 → 그 줄 바로 위에서 자름
+    let bg=0;for(let v=1;v<256;v++)if(all[v]>all[bg])bg=v;
+    const t=(target-y0)*sc,lines=[];
+    for(let y=1;y<ah;y++)if(cover[y]>=.7&&bg-mode_[y]>=8&&!(cover[y-1]>=.7&&bg-mode_[y-1]>=8))lines.push(y);
+    if(lines.length){lines.sort((a,b)=>Math.abs(a-t)-Math.abs(b-t));return Math.round(y0+lines[0]/sc)}}
   const runs=[];let st=-1;
   for(let y=0;y<=ah;y++){const q=y<ah&&clean[y];if(q&&st<0)st=y;if(!q&&st>=0){if(y-st>=4)runs.push([st,y-1]);st=-1}}
   if(!runs.length)return -1;
   const t=(target-y0)*sc;runs.sort((r1,r2)=>Math.abs((r1[0]+r1[1])/2-t)-Math.abs((r2[0]+r2[1])/2-t));
   const [s0,e0]=runs[0];return Math.round(y0+((s0+e0)/2)/sc)}
-async function slices(file){
+async function slices(file,mode){
   const img=await decode(file);const iw=img.width,ih=img.height;
   const sc=Math.min(1,W/iw),w=Math.round(iw*sc),H=Math.round(ih*sc),out=[];
   const c=document.createElement('canvas');c.width=w;const g=c.getContext('2d');
@@ -593,7 +599,7 @@ async function slices(file){
   const cuts=[];// [시작, 끝] (줄인 이미지 픽셀)
   for(let y=0;y<H;){
     if(H-y<=SLICE){cuts.push([y,H]);break}
-    let cut=-1;try{cut=findCut(img,iw,ih,(y+SLICE*.55)/sc,(y+SLICE)/sc,(y+SLICE)/sc)}catch(e){}
+    let cut=-1;try{cut=findCut(img,iw,ih,(y+SLICE*.55)/sc,(y+SLICE)/sc,(y+SLICE)/sc,mode)}catch(e){}
     if(cut>0){const cy=Math.round(cut*sc);cuts.push([y,cy]);y=cy}            // 빈 줄에서 깔끔하게 → 겹칠 필요 없음
     else{cuts.push([y,y+SLICE]);y+=SLICE-over}}                             // 못 찾으면 크게 겹쳐서
   for(const [y0,y1] of cuts){const h=y1-y0;c.height=h;
@@ -817,7 +823,7 @@ async function autoRegister(){
 async function readPat(files){const s=$('#patStatus'),drop=$('#patDrop'),pg=progress($('#patProg'));s.classList.remove('err');drop.classList.add('busy');pg.start();
   review=[];capTotal=capQty=null;capN=files.length;capMiss=0;const known=new Map(pats().map(p=>[pkey(p),p]));
   try{for(let k=0;k<files.length;k++){
-      const parts=await slices(files[k]);
+      const parts=await slices(files[k],'products');
       const show=d=>{const f=(k+d/parts.length)/files.length;s.textContent=`상품정보 읽는 중… ${Math.round(f*100)}% (${k+1}/${files.length}장)`;if(d)pg.set(f)};
       show(0);const res=await pool(parts,p=>ask(p,'products'),3,show);
       // 사진 한 장의 총 PAT·수량(조각마다 같은 값이 보일 수 있어 첫 값만) → 여러 장이면 모두 더함
