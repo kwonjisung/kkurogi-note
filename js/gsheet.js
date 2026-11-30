@@ -130,6 +130,10 @@
     return rows;
   }
   async function tidyUp(s) {
+    // 머리줄 바로 아래에 줄을 끼워 넣으면 머리줄 서식(흰 굵은 글씨)을 물려받아 글씨가 안 보임 → 2번째 줄부터 검정 보통 글씨로 되돌림
+    await call("POST", `${API}/${s.id}:batchUpdate`, { requests: Object.keys(LOOK).filter(t => s.sheets[t] != null).map(t => ({ repeatCell: {
+      range: { sheetId: s.sheets[t], startRowIndex: 1 }, cell: { userEnteredFormat: { textFormat: { bold: false, foregroundColorStyle: { rgbColor: rgb("#222222") } } } },
+      fields: "userEnteredFormat.textFormat.bold,userEnteredFormat.textFormat.foregroundColorStyle" } })) });
     const byDate = (a, b) => String(a[0]).localeCompare(String(b[0]));
     await compact(s, DAILY, HEAD2.length, byDate);
     await compact(s, DETAIL, HEAD.length, (a, b) => byDate(a, b) || ((+a[1] || 999) - (+b[1] || 999)));
