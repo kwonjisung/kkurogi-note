@@ -281,7 +281,7 @@ tr.hl td{background:rgba(255,138,61,.14);color:var(--acc);font-weight:700}tr.hl 
 #egg{position:fixed;inset:0;pointer-events:none;z-index:300;overflow:hidden}#egg .e{position:absolute;left:50%;bottom:0;transform-origin:50% 100%;will-change:transform}
 #egg .word{position:absolute;font-weight:900;color:#ffd24d;-webkit-text-stroke:2px #3a2410;font-size:clamp(40px,14vw,90px);white-space:nowrap;transform:translate(-50%,-50%)}
 #egg .hole{position:absolute;left:50%;top:46%;width:min(70vw,420px);aspect-ratio:1;transform:translate(-50%,-50%)}
-body.shake{animation:shake .32s}@keyframes shake{0%,100%{transform:none}20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,3px)}80%{transform:translate(4px,-2px)}}
+
 .empty{padding:26px 16px;text-align:center;color:var(--mute);font-size:14px}
 details{margin-top:12px}
 summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:40px;display:flex;align-items:center}
@@ -321,7 +321,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.69 · 2026.11.30</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.70 · 2026.11.30</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i>시트 연결됨 · 매출 보기</button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -645,7 +645,9 @@ function eggTap(n,bub){clearTimeout(eggTm[n]);eggCnt[n]=(eggCnt[n]||0)+1;getSfx(
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const eggEl=(html,cls='e')=>{const d=document.createElement('div');d.className=cls;d.innerHTML=html;$('#egg').appendChild(d);return d};
 const word=(t,x,y,dur=700)=>{const w=eggEl(t,'word');w.style.left=x;w.style.top=y;w.animate([{transform:'translate(-50%,-50%) scale(.3) rotate(-8deg)',opacity:0},{transform:'translate(-50%,-50%) scale(1.15) rotate(4deg)',opacity:1,offset:.3},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.7},{transform:'translate(-50%,-60%) scale(1)',opacity:0}],{duration:dur,easing:'ease-out'}).onfinish=()=>w.remove()};
-const shake=()=>{document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake');setTimeout(()=>document.body.classList.remove('shake'),340)};
+// body 전체를 흔들면 고정 배치(#egg 등)가 화면 기준을 잃어 사라져 보이므로, body 안 요소들을 각각 흔든다
+const shake=()=>{const k=[{transform:'none'},{transform:'translate(-8px,4px)'},{transform:'translate(7px,-5px)'},{transform:'translate(-5px,3px)'},{transform:'translate(4px,-2px)'},{transform:'none'}];
+  [...document.body.children].forEach(el=>{if(el.tagName==='SCRIPT'||el.tagName==='STYLE')return;el.animate(k,{duration:320})})};
 // 구멍: 들쭉날쭉한 큰 검정 구멍 + 바깥으로 뻗는 금 (매번 조금씩 다른 모양)
 function holeSvg(r0=49){let p=[],cr='';const N=44;
   for(let i=0;i<N;i++){const a=i/N*Math.PI*2,r=r0*(.86+Math.random()*.2)*(i%3?1:.92);p.push((50+Math.cos(a)*r).toFixed(1)+','+(50+Math.sin(a)*r).toFixed(1));
@@ -653,7 +655,10 @@ function holeSvg(r0=49){let p=[],cr='';const N=44;
       cr+=`<path d="M${50+Math.cos(a)*r} ${50+Math.sin(a)*r}L${50+Math.cos(a2)*r2} ${50+Math.sin(a2)*r2}L${50+Math.cos(a3)*r3} ${50+Math.sin(a3)*r3}" />`}}
   return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%"><g stroke="#fff" stroke-opacity=".8" stroke-width=".45" fill="none" vector-effect="non-scaling-stroke">${cr}</g><polygon points="${p.join(' ')}" fill="#050505" stroke="#cfcfcf" stroke-opacity=".7" stroke-width="2.5" vector-effect="non-scaling-stroke"/><polygon points="${p.join(' ')}" fill="url(#hg)" opacity=".9"/><defs><radialGradient id="hg"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#2b2b2b"/></radialGradient></defs></svg>`}
 // 원본 캐릭터 그림에서 일부(머리 등)만 잘라 보여주기. k = 화면 px / 원본 px
-const crop=(src,x0,y0,w,h,k,extra='')=>`<div style="position:relative;width:${w*k}px;height:${h*k}px;overflow:hidden"><img src="${src}" alt="" style="position:absolute;left:${-x0*k}px;top:${-y0*k}px;width:${{'img/full-a.webp':172,'img/full-b.webp':161,'img/full-c.webp':197,'img/peek-a.webp':172}[src]*k}px;max-width:none">${extra}</div>`;
+const crop=(src,x0,y0,w,h,k,extra='')=>`<div style="position:relative;width:${w*k}px;height:${h*k}px;overflow:hidden"><img src="${src}" alt="" style="position:absolute;left:${-x0*k}px;top:${-y0*k}px;width:${{'img/full-a.webp':172,'img/full-b.webp':161,'img/full-c.webp':197,'img/peek-a.webp':172,'img/peek-d.webp':195}[src]*k}px;max-width:none">${extra}</div>`;
+// 빵가루: (x,y) 근처에서 아래로 우수수
+function crumbs(x,y,n){for(let i=0;i<n;i++){const d=document.createElement('div'),z=4+Math.random()*7;d.style.cssText=`position:absolute;left:${Math.max(4,Math.min(innerWidth-10,x+(Math.random()-.5)*innerWidth*.35))}px;top:${Math.max(4,y+(Math.random()-.2)*innerWidth*.25)}px;width:${z}px;height:${z*.8}px;border-radius:30%;background:${['#d89a4a','#f0c27a','#b8752e','#fff3d6'][i%4]}`;$('#egg').appendChild(d);
+  d.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${(Math.random()-.5)*60}px,${260+Math.random()*320}px) rotate(${Math.random()*540}deg)`,opacity:0}],{duration:900+Math.random()*700,easing:'cubic-bezier(.4,0,.9,.6)',fill:'forwards'}).onfinish=()=>d.remove()}}
 const EGGS={
   // 1번: 화면 아래에서 얼굴이 쭉 올라와 망치로 화면을 쿵·쿵·쾅 → 화면 70%만 한 큰 구멍 → 내려가 사라짐 → 구멍은 2초 뒤 없어짐
   '1':async()=>{const sx=await getSfx(),k=Math.min(innerHeight*.78/260,innerWidth*1.05/172);
@@ -702,7 +707,39 @@ const EGGS={
     const fc=c.querySelector('.fc');const blink=async(d=200)=>{fc.animate([{filter:'brightness(1)'},{filter:'brightness(1.7)',offset:.5},{filter:'brightness(1)'}],{duration:d*3});await Promise.all(eyes.map((im,i)=>im.animate([{clipPath:eye(E[i])},{clipPath:eye([E[i][0],E[i][1],E[i][2],.05])},{clipPath:eye(E[i])}],{duration:d,easing:'ease-in-out'}).finished))};
     await wait(500);word('껌뻑','50%','16%',900);await blink();await wait(450);word('껌뻑','50%','16%',900);await blink();await wait(300);await blink(160);await wait(1200);
     await c.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'}).finished;
-    for(const[o,t]of[[.4,90],[1,120],[0,0]]){dk.style.opacity=o;if(sx)sx.click();await wait(t)}}
+    for(const[o,t]of[[.4,90],[1,120],[0,0]]){dk.style.opacity=o;if(sx)sx.click();await wait(t)}},
+  // 4번: 화면 아래서 얼굴이 올라와 입을 쩍 → "냠!"마다 화면 가장자리를 햄버거처럼 한입씩 → "꺼억~" 볼 빵빵 → 내려가고, 뜯긴 자리는 빵가루 떨어지며 다시 채워짐
+  '4':async()=>{const sx=await getSfx(),W=innerWidth,Hh=innerHeight,k=Math.min(Hh*.72/300,W*1.05/195),MY=176;
+    const ns='http://www.w3.org/2000/svg',sv=document.createElementNS(ns,'svg');sv.setAttribute('viewBox',`0 0 ${W} ${Hh}`);sv.style.cssText='position:absolute;inset:0;width:100%;height:100%';sv.innerHTML='<g fill="#c98a3c" opacity=".9"></g><g fill="#0b0b0b"></g>';$('#egg').appendChild(sv);const[LE,LB]=sv.children;
+    const c=eggEl(`<div class="fc" style="position:relative;width:${195*k}px;height:${300*k}px;transform-origin:50% 60%">
+      ${crop('img/peek-d.webp',0,0,195,300,k)}
+      <div class="mo" style="position:absolute;left:${56*k}px;top:${(MY-3)*k}px;width:${64*k}px;height:${4*k}px;border-radius:50%;background:radial-gradient(ellipse at 50% 85%,#e0606a 0 28%,#3a070b 30% 100%);box-shadow:inset 0 ${3*k}px 0 #fff,0 0 0 ${1.5*k}px #7a3a2a;opacity:0"></div>
+      <div class="lo" style="position:absolute;left:${48*k}px;top:${MY*k}px;width:${84*k}px;height:${42*k}px;overflow:hidden;border-radius:0 0 50% 50%/0 0 70% 70%"><img src="img/peek-d.webp" alt="" style="position:absolute;left:${-48*k}px;top:${-MY*k}px;width:${195*k}px;max-width:none"></div></div></div>`);
+    const fc=c.querySelector('.fc'),mo=c.querySelector('.mo'),lo=c.querySelector('.lo');
+    const jaw=(g,d)=>Promise.all([lo.animate([{transform:getComputedStyle(lo).transform},{transform:`translateY(${g*k}px)`}],{duration:d,fill:'forwards',easing:'ease-out'}).finished,
+      mo.animate([{height:getComputedStyle(mo).height,opacity:getComputedStyle(mo).opacity},{height:`${(4+g)*k}px`,opacity:g?1:0}],{duration:d,fill:'forwards',easing:'ease-out'}).finished]);
+    await c.animate([{transform:'translate(-50%,100%)'},{transform:'translate(-50%,10%)',offset:.75},{transform:'translate(-50%,16%)'}],{duration:1100,easing:'cubic-bezier(.25,.9,.4,1)',fill:'forwards'}).finished;
+    await wait(250);
+    const R=W*.42,spots=[[W*.04,Hh*.16,.6],[W*.97,Hh*.3,2.6],[W*.5,-Hh*.02,1.57],[W*.02,Hh*.5,0]];const bites=[];
+    for(const[x,y,a]of spots){
+      await jaw(30,260);                                                    // 입 쩍
+      const dx=(x/W-.5)*30;fc.animate([{transform:'none'},{transform:`translate(${dx}%,-6%) scale(1.1) rotate(${dx/4}deg)`},{transform:'none'}],{duration:420,easing:'ease-in-out'});
+      await wait(160);await jaw(0,110);                                     // 앙!
+      if(sx){sx.thud();sx.tok(.8)}shake();word('냠!',(x/W*100*.6+20)+'%',(Math.max(8,y/Hh*100)+14)+'%',700);
+      let h=`<circle cx="${x}" cy="${y}" r="${R*.62}"/>`;
+      for(let j=-2;j<=2;j++){const b=a+Math.PI+j*.42;h+=`<circle cx="${x-Math.cos(b)*R*.55}" cy="${y-Math.sin(b)*R*.55}" r="${R*(.36+Math.random()*.06)}"/>`}
+      // 빵 단면 테두리(갈색)는 아래 층, 뜯긴 구멍(검정)은 위 층 → 여러 입이 겹쳐도 안쪽에 선이 안 생김
+      const gs=[[LE,h.replace(/r="([\d.]+)"/g,(m,r)=>`r="${+r+5}"`)],[LB,h]].map(([L,html])=>{const g=document.createElementNS(ns,'g');g.innerHTML=html;g.style.cssText=`transform-box:view-box;transform-origin:${x}px ${y}px`;L.appendChild(g);
+        g.animate([{transform:'scale(.4)'},{transform:'scale(1.05)',offset:.7},{transform:'scale(1)'}],{duration:220,fill:'forwards'});return g});bites.push([gs,x,y]);
+      crumbs(x,y,8);await wait(280)}
+    // 꺼억~ 볼 빵빵
+    await wait(200);if(sx)sx.bang();word('꺼억~','50%','40%',1300);
+    await jaw(14,200);await fc.animate([{transform:'scale(1)'},{transform:'scale(1.16,1.04)'},{transform:'scale(1.12,1.02)'}],{duration:500,fill:'forwards'}).finished;await jaw(0,200);await wait(500);
+    await c.animate([{transform:'translate(-50%,16%)'},{transform:'translate(-50%,105%)'}],{duration:800,easing:'ease-in',fill:'forwards'}).finished;c.remove();
+    await wait(400);
+    // 뜯긴 자리 다시 채우기 (빵가루 우수수)
+    await Promise.all(bites.map(([gs,x,y],i)=>wait(i*180).then(()=>{crumbs(x,y,14);if(sx)sx.brush();return Promise.all(gs.map(g=>g.animate([{transform:'scale(1)'},{transform:'scale(0)'}],{duration:900,easing:'ease-in',fill:'forwards'}).finished))})));
+    await wait(700)}
 };
 $('#replayIntro').addEventListener('click',()=>{location.href=location.pathname+'?intro=1'+location.hash});
 
