@@ -321,7 +321,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.68 · 2026.11.30</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.69 · 2026.11.30</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i>시트 연결됨 · 매출 보기</button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -695,11 +695,11 @@ const EGGS={
     const soft=e=>e?`-webkit-mask-image:radial-gradient(${e[2]}% ${e[3]}% at ${e[0]}% ${e[1]}%,#000 45%,transparent 100%);mask-image:radial-gradient(${e[2]}% ${e[3]}% at ${e[0]}% ${e[1]}%,#000 45%,transparent 100%);`:'';
     const lay=(cp,f,e)=>`<img src="img/full-c.webp" alt="" style="position:absolute;left:${-8*k}px;top:0;width:${197*k}px;max-width:none;clip-path:${cp};filter:${f};${soft(e)}">`;
     const eye=(e)=>`ellipse(${e[2]}% ${e[3]}% at ${e[0]}% ${e[1]}%)`;
-    const c=eggEl(`<div style="position:relative;width:${164*k}px;height:${185*k}px;overflow:hidden">${lay('none','brightness(.07) saturate(.3)')}<div class="ey">${lay(eye(E[0]),'brightness(1.1) contrast(1.2)',E[0])}${lay(eye(E[1]),'brightness(1.1) contrast(1.2)',E[1])}</div>${lay('none','brightness(1.15) contrast(1.2)',M)}</div>`);
+    const c=eggEl(`<div style="position:relative;width:${164*k}px;height:${185*k}px;overflow:hidden"><div class="fc" style="position:absolute;inset:0">${lay('none','brightness(.2) saturate(.4) drop-shadow(0 0 3px rgba(255,255,255,.35))')}</div><div class="ey">${lay(eye(E[0]),'brightness(1.1) contrast(1.2)',E[0])}${lay(eye(E[1]),'brightness(1.1) contrast(1.2)',E[1])}</div>${lay('none','brightness(1.15) contrast(1.2)',M)}</div>`);
     c.style.bottom='auto';c.style.top='50%';c.style.transform='translate(-50%,-50%)';c.style.opacity=0;
     await c.animate([{opacity:0},{opacity:1}],{duration:900,fill:'forwards'}).finished;
     const eyes=[...c.querySelectorAll('.ey img')];
-    const blink=async(d=200)=>{await Promise.all(eyes.map((im,i)=>im.animate([{clipPath:eye(E[i])},{clipPath:eye([E[i][0],E[i][1],E[i][2],.05])},{clipPath:eye(E[i])}],{duration:d,easing:'ease-in-out'}).finished))};
+    const fc=c.querySelector('.fc');const blink=async(d=200)=>{fc.animate([{filter:'brightness(1)'},{filter:'brightness(1.7)',offset:.5},{filter:'brightness(1)'}],{duration:d*3});await Promise.all(eyes.map((im,i)=>im.animate([{clipPath:eye(E[i])},{clipPath:eye([E[i][0],E[i][1],E[i][2],.05])},{clipPath:eye(E[i])}],{duration:d,easing:'ease-in-out'}).finished))};
     await wait(500);word('껌뻑','50%','16%',900);await blink();await wait(450);word('껌뻑','50%','16%',900);await blink();await wait(300);await blink(160);await wait(1200);
     await c.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'}).finished;
     for(const[o,t]of[[.4,90],[1,120],[0,0]]){dk.style.opacity=o;if(sx)sx.click();await wait(t)}}
