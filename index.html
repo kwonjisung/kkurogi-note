@@ -89,7 +89,7 @@ body[data-tab=pat]{--tc:var(--t-pat)}body[data-tab=fees]{--tc:var(--t-fees)}
 .crew .nyam{z-index:6;font-size:10px;font-weight:700;color:#ffcf8a;white-space:nowrap}
 .crew .ball{z-index:6;font-size:16px;transform:translateX(-50%);animation:juggle .5s cubic-bezier(.2,.7,.4,1) infinite alternate;transition:opacity .2s}
 @keyframes juggle{from{transform:translate(-50%,0) rotate(0)}to{transform:translate(-50%,-24px) rotate(180deg)}}
-.crew .pk[data-n="4"]:not(.up):not(.enter)~.ball{opacity:0}
+.crew .pk[data-n="3"]:not(.up):not(.enter)~.ball{opacity:0}
 .crew .pk.juggler.up img{animation:nod .5s ease-in-out infinite alternate}
 @keyframes nod{from{translate:0 0}to{translate:0 -3px}}
 @media(prefers-reduced-motion:reduce){.crew .ball,.crew .burger,.crew .flame,.crew .pk.juggler.up img{animation:none}}
@@ -271,7 +271,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.28 · 2026.11.30</span></h1>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.29 · 2026.11.30</span></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
     <div class="pk" data-n="2"><img src="img/peek-b.webp" width="171" height="360" alt="" data-who="b"></div>
@@ -477,7 +477,7 @@ document.addEventListener('click',e=>{const img=e.target.closest('.pk img');if(!
   pkTimer.set(pk,setTimeout(()=>{b.classList.remove('on');pk.classList.remove('talk');const cr=pk.closest('.crew');if(cr&&!cr.querySelector('.talk'))cr.classList.remove('talking')},1600))});
 addEventListener('hashchange',()=>{route();peekShow()});route();
 // 인트로가 있으면 끝난 뒤에만 등장 (인트로 중에 미리 나왔다 들어가는 일 없게)
-/* 인트로 끝나고 상단 4명 등장 쇼: 1번 벽 뚫고 / 2번 로켓으로 위에서 천천히 착지 / 3번 햄버거 먹으며 / 4번 축구공 트래핑하며 와서 계속 트래핑 */
+/* 인트로 끝나고 상단 4명 등장 쇼: 1번 벽 뚫고 / 2번 로켓으로 위에서 천천히 착지 / 3번 축구공 트래핑하며 와서 계속 트래핑 / 4번 햄버거 먹으며 */
 function crewEnter(){
   const crew=document.querySelector('.crew');if(!crew)return peekShow();
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate)return peekShow();
@@ -498,16 +498,16 @@ function crewEnter(){
   {const p=pk(2),f=document.createElement('div');f.className='prop flame';f.textContent='🔥';
    setTimeout(()=>{p.appendChild(f);f.animate([{translate:'0 -210px'},{translate:'0 -120px',offset:.4},{translate:'0 -30px',offset:.78},{translate:'0 5px',offset:.92},{translate:'0 0'}],{duration:1900,easing:'cubic-bezier(.25,.6,.35,1)',fill:'both'})},500);
    go(p,500,[{transform:'translateY(-210px) rotate(-8deg)'},{transform:'translateY(-120px) rotate(5deg)',offset:.4},{transform:'translateY(-30px) rotate(-3deg)',offset:.78},{transform:'translateY(5px) rotate(0)',offset:.92},{transform:'none'}],{duration:1900,easing:'cubic-bezier(.25,.6,.35,1)'},()=>f.remove())}
-  // 3번: 햄버거 냠냠 먹으며 쏙
-  {const p=pk(3);go(p,1150,[{transform:'translateY(105%)'},{transform:'translateY(-6%)',offset:.7},{transform:'none'}],{duration:520},()=>{
-    const bg=prop('burger','🍔',cx(p)+4,H(p)*.5),ny=prop('nyam','냠냠',cx(p)+16,H(p)*.82);
+  // 4번: 햄버거 냠냠 먹으며 쏙
+  {const p=pk(4);go(p,1700,[{transform:'translateY(105%)'},{transform:'translateY(-6%)',offset:.7},{transform:'none'}],{duration:520},()=>{
+    const bg=prop('burger','🍔',cx(p)+18,H(p)*.4),ny=prop('nyam','냠냠',cx(p)+22,H(p)*.86);
     ny.animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none',offset:.2},{opacity:1,offset:.8},{opacity:0,transform:'translateY(-6px)'}],{duration:1600,iterations:2}).onfinish=()=>ny.remove();
     setTimeout(()=>bg.animate([{transform:'scale(1)'},{transform:'scale(.6)',offset:.5},{transform:'scale(0)'}],{duration:500,fill:'forwards'}).onfinish=()=>bg.remove(),3200)})}
-  // 4번: 축구공 트래핑하며 옆에서 들어와 그대로 계속 트래핑
-  {const p=pk(4);p.classList.add('juggler');const ball=prop('ball','⚽',cx(p)-4,H(p)*.86);
+  // 3번: 축구공 트래핑하며 옆에서 들어와 그대로 계속 트래핑
+  {const p=pk(3);p.classList.add('juggler');const ball=prop('ball','⚽',cx(p)-4,H(p)*.86);
    const tr=[{transform:'translateX(170%)'},{transform:'translateX(80%) translateY(-4%)',offset:.5},{transform:'none'}];
-   ball.animate([{translate:`${p.offsetWidth*1.7}px 0`},{translate:`${p.offsetWidth*.8}px 0`,offset:.5},{translate:'0 0'}],{duration:1200,delay:1600,easing:'ease-out',fill:'backwards'});
-   go(p,1600,tr,{duration:1200})}
+   ball.animate([{translate:`${p.offsetWidth*1.7}px 0`},{translate:`${p.offsetWidth*.8}px 0`,offset:.5},{translate:'0 0'}],{duration:1200,delay:1100,easing:'ease-out',fill:'backwards'});
+   go(p,1100,tr,{duration:1200})}
 }
 let entered=false;const enterOnce=()=>{if(entered)return peekShow();entered=true;crewEnter()};
 if(!document.getElementById('intro'))enterOnce();
