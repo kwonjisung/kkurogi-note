@@ -283,7 +283,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.31 · 2026.11.30</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.32 · 2026.11.30</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i>시트 연결됨 · 매출 보기</button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -695,7 +695,7 @@ const complete=o=>o.seq!=null&&!!sq(o.name)&&(!needKg(o)||Number(o.weight)>0);
 // 같은 카드인지: 순번이 같거나, (한쪽 순번이 잘렸으면) 주소+중량 또는 이름+PAT+중량이 모두 같으면 같은 카드
 function sameCard(a,b){
   if(a.manual||b.manual)return false;
-  if(a.seq!=null&&b.seq!=null)return a.seq===b.seq;
+  if(a.seq!=null&&b.seq!=null)return a.seq===b.seq&&!(sq(a.name)&&sq(b.name)&&sq(a.name)!==sq(b.name));
   const wa=Number(a.weight)||0,wb=Number(b.weight)||0,wEq=wa>0&&wa===wb;
   if(wEq&&sq(a.address)&&sq(a.address)===sq(b.address))return true;
   if(wEq&&sq(a.name)&&sq(a.name)===sq(b.name)&&(Number(a.pat)||0)===(Number(b.pat)||0))return true;
@@ -884,7 +884,8 @@ async function autoRegister(){
   review.forEach(r=>{r.oldPat=known.get(pkey(r))?.pat;r.res=stOf(r,known)==='same'?'same':null});
   const item=r=>({no:r.no,name:r.name,pat:r.pat,cat:r.cat,memo:''});
   if(add.length){const ok=await save2(()=>PatStore.upsert(add.map(item)));add.forEach(r=>r.res=ok?'added':'fail')}
-  if(diff.length){const list=await confirmPatChanges(diff.map(item));
+  // PAT만 바뀐 제품은 직접 고친 분류·이름을 AI 값으로 덮어쓰지 않게 기존 값 유지
+  if(diff.length){const list=await confirmPatChanges(diff.map(r=>{const o=known.get(pkey(r));return{...item(r),name:o.name||r.name,cat:o.cat||r.cat}}));
     if(!list)diff.forEach(r=>r.res='kept');
     else{const ok=await save2(()=>PatStore.upsert(list));list.forEach((it,k)=>{const r=diff[k];r.res=!ok?'fail':Number(it.pat)===Number(r.pat)?'changed':'kept'})}}
   renderReview();renderPat();

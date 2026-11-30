@@ -16,7 +16,9 @@ const clean = x => ({
   cat: String(x.cat || "기타").trim().slice(0, 16),
   memo: String(x.memo || "").trim().slice(0, 300)
 });
-export const pkey = x => x.no ? "n:" + x.no : "m:" + (x.name || "").replace(/\s/g, "");
+// 제품번호는 숫자만 비교 (303.629.19 / 30362919 / 303 629 19 를 같은 제품으로)
+const digits = v => String(v || "").replace(/\D/g, "");
+export const pkey = x => digits(x.no) ? "n:" + digits(x.no) : "m:" + (x.name || "").replace(/\s/g, "");
 
 async function load(store) {
   const r = await store.getWithMetadata(KEY, { type: "json" });

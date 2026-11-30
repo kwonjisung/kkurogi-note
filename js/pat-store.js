@@ -7,7 +7,9 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
     del(k) { try { localStorage.removeItem(k); } catch (e) {} }
   };
-  const key = x => x.no ? "n:" + x.no : "m:" + (x.name || "").replace(/\s/g, "");
+  // 서버(netlify/functions/pat.mjs)와 같은 규칙: 제품번호는 숫자만 비교
+  const digits = v => String(v || "").replace(/\D/g, "");
+  const key = x => digits(x.no) ? "n:" + digits(x.no) : "m:" + (x.name || "").replace(/\s/g, "");
   let items = (ls.get(CACHE) || {}).items || [];
   let online = false;
 
