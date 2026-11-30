@@ -44,7 +44,7 @@
         error_callback: e => rej(new Error(e && e.type === "popup_closed" ? "구글 로그인 창을 닫았어요" : e && e.type === "popup_failed_to_open" ? "팝업이 막혔어요. 브라우저에서 팝업을 허용해 주세요" : "구글 로그인에 실패했어요"))
       });
       const saved = ls.get();
-      tokenClient.requestAccessToken({ prompt: interactive || !saved ? "consent" : "" });
+      tokenClient.requestAccessToken({ prompt: interactive || !saved ? "consent select_account" : "" });
     });
   }
 
@@ -54,6 +54,8 @@
     const j = await r.json().catch(() => ({}));
     if (r.status === 401) { dropTok(); if (retry) return call(method, url, body, false); throw Object.assign(new Error("구글 로그인이 만료됐어요. 다시 눌러 주세요"), { code: 401 }); } // 열쇠가 만료됐으면 한 번 새로 받아서 다시 시도
     if (r.status === 404) throw Object.assign(new Error("연결된 시트를 찾을 수 없어요 (지웠거나 휴지통에 있음)"), { code: 404 });
+    // 403: 다른 구글 계정으로 로그인됐거나(시트 주인과 다름) 시트 권한을 체크하지 않은 경우
+    if (r.status === 403 && !/has not been used|is disabled|SERVICE_DISABLED/i.test((j.error && j.error.message) || "")) throw Object.assign(new Error("이 구글 계정으로는 연결된 시트에 접근할 수 없어요"), { code: 403 });
     if (!r.ok) {
       const m = (j.error && j.error.message) || "";
       if (/has not been used|is disabled|SERVICE_DISABLED/i.test(m)) throw new Error("관리자 설정이 아직 덜 됐어요: Google Cloud에서 'Google Sheets API'를 사용 설정해야 해요. 켠 뒤 몇 분 지나서 다시 눌러 주세요");
@@ -157,16 +159,21 @@
       const label = `${date} (${dayName})`; // 시트에 보이는 날짜: 2026-12-01 (화)
       const rows = orders.map(o => [label, o.seq ?? "", o.name || "", (o.tags || []).join(", "), o.address || "", o.time || "", Number(o.pat) || 0, Number(o.weight) || "", o.items || "", o.sum, o.warn ? "확인 필요" : "", now]);
       const daily = [[label, orders.length, orders.filter(o => o.warn).length, total, now]];
-      try {
+      const write = async s => {
         if (s.v !== LAYOUT) await setup(s);
         const replaced = await replaceDate(s, DETAIL, date, rows);
         await replaceDate(s, DAILY, date, daily);
         const months = await tidyUp(s);
         const m = months.find(r => r[0] === date.slice(0, 7));
         return { url: s.url, replaced: replaced > 0, month: m ? { ym: m[0], days: m[1], sum: m[4] } : null };
-      } catch (e) {
-        if (e.code === 404) ls.del();
-        throw e;
+      };
+      try { return await write(s); }
+      catch (e) {
+        if (e.code !== 403 && e.code !== 404) throw e;
+        // 시트가 없거나 지금 계정으로 접근이 안 되면: 연결을 풀고, 계정을 다시 고르게 한 뒤 새 시트를 만들어 저장
+        ls.del(); dropTok();
+        await getToken(true); const ns = await create();
+        const r = await write(ns); r.newSheet = true; return r;
       }
     },
     open() { const s = ls.get(); if (s) window.open(s.url, "_blank", "noopener"); },
@@ -182,7 +189,7 @@
         daily.forEach(r => { const m = r.date.slice(0, 7), o = by.get(m) || { ym: m, days: 0, n: 0, w: 0, sum: 0 }; o.days++; o.n += r.n; o.w += r.w; o.sum += r.sum; by.set(m, o); });
         const monthly = [...by.values()].sort((a, b) => a.ym.localeCompare(b.ym)).map(o => ({ ...o, avg: Math.round(o.sum / Math.max(1, o.days)) }));
         return { daily, monthly, url: s.url };
-      } catch (e) { if (e.code === 404) ls.del(); throw e; }
+      } catch (e) { if (e.code === 404 || e.code === 403) { ls.del(); dropTok(); throw new Error(e.message + '. 연결을 해제했어요 — 다시 저장하면 새로 연결돼요'); } throw e; }
     },
     unlink() {
       const s = ls.get(); ls.del();
