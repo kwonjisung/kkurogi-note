@@ -118,11 +118,21 @@
   }
 
   // 날짜순(매출은 날짜→순번)으로 정렬하고, 일별 합계로 월별 합계를 다시 계산해 통째로 씀
+  // 정렬은 시트 기능(sortRange) 대신 직접: 서식만 있는 빈 줄까지 정렬돼 데이터가 맨 아래(1000번째 줄 근처)로 밀려가던 문제 방지
+  // 데이터 줄만 모아 날짜순(매출은 날짜→순번)으로 정렬해 2번째 줄부터 빈틈없이 다시 씀 (이미 아래로 밀린 시트도 이걸로 올라옴)
+  async function compact(s, title, ncol, cmp) {
+    const L = String.fromCharCode(64 + ncol);
+    const r = await call("GET", `${API}/${s.id}/values/${encodeURIComponent(q(title) + "!A2:" + L)}?valueRenderOption=UNFORMATTED_VALUE`);
+    const rows = (r.values || []).filter(x => x && x.some(v => v !== "" && v != null)).map(x => { const y = x.slice(0, ncol); while (y.length < ncol) y.push(""); return y; });
+    rows.sort(cmp);
+    await call("POST", `${API}/${s.id}/values/${encodeURIComponent(q(title) + "!A2:" + L)}:clear`, {});
+    if (rows.length) await call("PUT", `${API}/${s.id}/values/${encodeURIComponent(q(title) + "!A2")}?valueInputOption=RAW`, { values: rows });
+    return rows;
+  }
   async function tidyUp(s) {
-    await call("POST", `${API}/${s.id}:batchUpdate`, { requests: [
-      { sortRange: { range: { sheetId: s.sheets[DAILY], startRowIndex: 1, startColumnIndex: 0, endColumnIndex: HEAD2.length }, sortSpecs: [{ dimensionIndex: 0, sortOrder: "ASCENDING" }] } },
-      { sortRange: { range: { sheetId: s.sheets[DETAIL], startRowIndex: 1, startColumnIndex: 0, endColumnIndex: HEAD.length }, sortSpecs: [{ dimensionIndex: 0, sortOrder: "ASCENDING" }, { dimensionIndex: 1, sortOrder: "ASCENDING" }] } }
-    ] });
+    const byDate = (a, b) => String(a[0]).localeCompare(String(b[0]));
+    await compact(s, DAILY, HEAD2.length, byDate);
+    await compact(s, DETAIL, HEAD.length, (a, b) => byDate(a, b) || ((+a[1] || 999) - (+b[1] || 999)));
     const d = await call("GET", `${API}/${s.id}/values/${encodeURIComponent(q(DAILY) + "!A2:D")}?valueRenderOption=UNFORMATTED_VALUE`);
     const by = new Map();
     (d.values || []).forEach(([date, n, w, sum]) => { const m = String(date || "").slice(0, 7); if (!/^\d{4}-\d{2}$/.test(m)) return;
