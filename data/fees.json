@@ -180,7 +180,7 @@
       "unit": "건",
       "replaceDelivery": true,
       "max": 1,
-      "note": "배송비 대신 이 금액 (무게 상관없이)"
+      "note": "(무게 상관없이)"
     },
     {
       "id": "ladder",
