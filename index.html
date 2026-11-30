@@ -263,6 +263,9 @@ tr.hl td{background:rgba(255,138,61,.14);color:var(--acc);font-weight:700}tr.hl 
 .sTbl td{padding:8px 4px;border-bottom:1px solid var(--line)}.sTbl .n{text-align:right;font-variant-numeric:tabular-nums}.sTbl tr.w td:first-child::after{content:" ⚠";color:#ffb44d}
 .sTbl tr.sun td:first-child{color:#ff8f8f}.sTbl tr.sat td:first-child{color:#8fb8ff}
 .zcap{margin:12px 2px 6px;font-size:14px}.zcap small{color:var(--mute);font-size:12px}
+.contract{margin:20px 0 6px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}.contract small{color:var(--mute);font-size:12px}
+.mbox.ct{max-height:90vh}.ctPages{display:flex;flex-direction:column;gap:10px;overflow:auto}.ctPages img{width:100%;height:auto;border-radius:6px;background:#fff;aspect-ratio:595/841;cursor:zoom-in}
+.mbox.ct a{color:var(--acc)}.ctPages.sample img{max-height:none;width:100%;border:0}
 .empty{padding:26px 16px;text-align:center;color:var(--mute);font-size:14px}
 details{margin-top:12px}
 summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:40px;display:flex;align-items:center}
@@ -285,7 +288,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.36 · 2026.11.30</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.37 · 2026.11.30</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i>시트 연결됨 · 매출 보기</button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -392,6 +395,8 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <ul class="plain" id="liftNotes"></ul>
   <h3>당일 취소·연기 보전</h3>
   <ul class="plain" id="cancel"></ul>
+  <div class="contract"><button type="button" class="btn" id="ctOpen">📄 계약서 원본 보기</button>
+    <small>서명·이름·주민번호·연락처·주소·도장은 가려서 보여줘요</small></div>
 </section>
 </div>
 <p class="foot"><button type="button" class="btn ghost" id="replayIntro">▶ 인트로 다시 보기</button></p>
@@ -424,6 +429,13 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
     <div class="seg sTab" role="tablist"><button type="button" role="tab" data-v="day" aria-pressed="true">일별</button><button type="button" role="tab" data-v="month" aria-pressed="false">월별</button></div>
     <div id="salesBody"><p class="sub">불러오는 중…</p></div>
     <div class="mact"><button type="button" class="btn" id="salesOpen">시트 열기 ↗</button><button type="button" class="btn" id="salesReload">새로고침</button></div>
+  </div>
+</div>
+<div class="modal" id="ctModal" hidden role="dialog" aria-modal="true" aria-labelledby="ctTitle">
+  <div class="mbox ct">
+    <div class="sHd"><h2 id="ctTitle">📄 위·수탁 계약서 (개인정보 가림)</h2><button type="button" class="btn ghost" data-close aria-label="닫기">닫기</button></div>
+    <p class="sub" style="margin:4px 0 10px">21쪽 · 누르면 크게 볼 수 있어요 · <a href="contract/contract-redacted.pdf" download="위수탁계약서_개인정보가림.pdf">PDF로 받기</a></p>
+    <div class="ctPages sample" id="ctPages"></div>
   </div>
 </div>
 <div class="modal" id="calcHow" hidden role="dialog" aria-modal="true" aria-labelledby="calcHowTitle">
@@ -511,13 +523,23 @@ function crewEnter(){
   const go=(p,delay,frames,opt,after)=>setTimeout(()=>{p.classList.add('enter');const a=p.querySelector('img').animate(frames,{easing:'ease-out',fill:'both',...opt});
     a.onfinish=()=>{p.classList.add('up');p.classList.remove('enter');a.cancel();after&&after()}},delay);
   pks.forEach(p=>p.classList.remove('up'));
-  // 1번: 뒤쪽 벽에 쾅 구멍 → 구멍에서 튀어나옴
-  {const p=pk(1);setTimeout(()=>{
-    const h=prop('hole','<svg width="78" height="70" viewBox="0 0 78 70"><polygon points="39,2 47,12 60,6 58,20 74,24 63,34 76,46 59,48 62,64 46,56 38,68 31,55 15,64 18,48 2,44 15,33 4,20 20,20 18,5 31,13" fill="#3a2a1f"/><polygon points="39,12 45,20 54,16 52,26 63,29 55,36 64,44 52,45 54,56 44,50 38,58 33,49 22,55 24,45 13,42 22,35 14,26 25,26 24,15 32,21" fill="#120d0a"/></svg>',cx(p),H(p)*.35);
+  // 1번: 뒤쪽 벽에 쾅 구멍 → 머리만 빼꼼 내밀고 두리번 → 다른 사람 다 나오면 얼굴부터 기어 나와 자리 잡기
+  {const p=pk(1),img=p.querySelector('img');let h;
+   setTimeout(()=>{
+    h=prop('hole','<svg width="78" height="70" viewBox="0 0 78 70"><polygon points="39,2 47,12 60,6 58,20 74,24 63,34 76,46 59,48 62,64 46,56 38,68 31,55 15,64 18,48 2,44 15,33 4,20 20,20 18,5 31,13" fill="#3a2a1f"/><polygon points="39,12 45,20 54,16 52,26 63,29 55,36 64,44 52,45 54,56 44,50 38,58 33,49 22,55 24,45 13,42 22,35 14,26 25,26 24,15 32,21" fill="#120d0a"/></svg>',cx(p),H(p)*.42);
     h.animate([{transform:'translateX(-50%) scale(0)'},{transform:'translateX(-50%) scale(1.15)',offset:.6},{transform:'translateX(-50%) scale(1)'}],{duration:260,fill:'forwards'});
-    for(let i=0;i<7;i++){const a=i/7*Math.PI*2,c=prop('chip','',cx(p),H(p)*.6);c.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*46}px,${-Math.sin(a)*40+30}px) rotate(${300+i*40}deg)`,opacity:0}],{duration:650,easing:'cubic-bezier(.2,.8,.4,1)',fill:'forwards'}).onfinish=()=>c.remove()}
-    setTimeout(()=>h.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'}).onfinish=()=>h.remove(),1700)},0);
-   go(p,140,[{transform:'translateY(-18%) scale(.35)',opacity:.3},{transform:'translateY(-6%) scale(1.12)',opacity:1,offset:.6},{transform:'none',opacity:1}],{duration:560,easing:'cubic-bezier(.3,1.4,.5,1)'})}
+    for(let i=0;i<7;i++){const a=i/7*Math.PI*2,c=prop('chip','',cx(p),H(p)*.66);c.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*46}px,${-Math.sin(a)*40+30}px) rotate(${300+i*40}deg)`,opacity:0}],{duration:650,easing:'cubic-bezier(.2,.8,.4,1)',fill:'forwards'}).onfinish=()=>c.remove()}},0);
+   // 머리만: 아래쪽을 잘라 얼굴만 보이게, 구멍 크기에 맞춰 작게
+   const HEAD='inset(0 0 62% 0)',FULL='inset(0 0 0% 0)';
+   setTimeout(()=>{p.classList.add('enter');img.style.transformOrigin='50% 0';
+     img.animate([{transform:'translateY(26%) scale(.2)',clipPath:HEAD,opacity:0},{transform:'translateY(16%) scale(.56)',clipPath:HEAD,opacity:1}],{duration:380,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'forwards'}).onfinish=()=>{
+       // 두리번두리번
+       const look=img.animate([{transform:'translateY(16%) scale(.56) rotate(0)',clipPath:HEAD},{transform:'translateY(16%) scale(.56) rotate(-9deg)',clipPath:HEAD,offset:.25},{transform:'translateY(16%) scale(.56) rotate(8deg)',clipPath:HEAD,offset:.65},{transform:'translateY(16%) scale(.56) rotate(0)',clipPath:HEAD}],{duration:900,iterations:Infinity});
+       // 다른 사람 다 나온 뒤(약 2.9초) 얼굴부터 쭉 기어 나오기
+       setTimeout(()=>{look.cancel();
+         img.animate([{transform:'translateY(16%) scale(.56)',clipPath:HEAD},{transform:'translateY(11%) scale(.7) rotate(-6deg)',clipPath:'inset(0 0 40% 0)',offset:.3},{transform:'translateY(5%) scale(.86) rotate(5deg)',clipPath:'inset(0 0 18% 0)',offset:.6},{transform:'translateY(2%) scale(1.06) rotate(-2deg)',clipPath:FULL,offset:.85},{transform:'none',clipPath:FULL}],{duration:900,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>{
+           p.classList.add('up');p.classList.remove('enter');img.getAnimations().forEach(a=>a.cancel());img.style.transformOrigin='';
+           if(h)h.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'}).onfinish=()=>h.remove()}},2900-520)}},140)}
   // 2번: 로켓 불꽃 뿜으며 위에서 천천히 내려와 착지
   {const p=pk(2),f=document.createElement('div');f.className='prop flame';f.textContent='🔥';
    setTimeout(()=>{p.appendChild(f);f.animate([{translate:'0 -210px'},{translate:'0 -120px',offset:.4},{translate:'0 -30px',offset:.78},{translate:'0 5px',offset:.92},{translate:'0 0'}],{duration:1900,easing:'cubic-bezier(.25,.6,.35,1)',fill:'both'})},500);
@@ -541,6 +563,10 @@ addEventListener('kk:intro-end',enterOnce,{once:true});
  document.addEventListener('click',e=>{const im=e.target.closest('.sample img');if(!im)return;zi.src=im.currentSrc||im.src;zi.alt=im.alt;z.hidden=false;z.scrollTop=0;z.querySelector('button').focus()});
  z.addEventListener('click',()=>{z.hidden=true});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!z.hidden){e.stopImmediatePropagation();z.hidden=true}},true);}
+// 계약서 원본 보기 (개인정보를 가린 쪽 이미지, 처음 열 때 불러옴)
+$('#ctOpen').addEventListener('click',()=>{const m=$('#ctModal'),box=$('#ctPages');
+  if(!box.childElementCount)box.innerHTML=Array.from({length:21},(_,i)=>`<img src="contract/p${String(i+1).padStart(2,'0')}.webp" alt="계약서 ${i+1}쪽" loading="lazy" decoding="async">`).join('');
+  m.hidden=false;m.querySelector('[data-close]').focus()});
 $('#replayIntro').addEventListener('click',()=>{location.href=location.pathname+'?intro=1'+location.hash});
 
 
@@ -604,13 +630,13 @@ function renderOrders(){if(tidy())toast('잘린 카드 조각을 합쳤어요');
   $('#cnt').textContent=`오더 ${st.orders.length}건`;
   $('#total').textContent=won(total);
   $('#sumLine').innerHTML=`오더 ${st.orders.length}건`+(chk?` · <em>확인 필요 ${chk}건</em>`:'');
-  // 오늘 현황: 고객(이름+주소)별로 묶어서 배송만 / 배송+조립 / 출장조립 / 기타, 조립 총 시간
+  // 오늘 현황: 고객(이름+주소)별로 묶어서 배송만 / 배송+조립 / 조립(배송 없는 출장조립) / 기타, 조립 총 시간
   {const g=new Map();st.orders.forEach(o=>{const k=(nm(o)||ad(o))?nm(o)+'|'+ad(o):'#'+o.id;const v=g.get(k)||{del:0,asm:0,etc:0};
      if(has(o,'배송')||has(o,'반품'))v.del=1;else if((Number(o.pat)||0)>0)v.asm=1;else v.etc=1;
      if((Number(o.pat)||0)>0)v.asm=1;g.set(k,v)});
    let d=0,da=0,a=0,e=0;g.forEach(v=>{if(v.del&&v.asm)da++;else if(v.del)d++;else if(v.asm)a++;else e++});
    const pat=st.orders.reduce((t,o)=>t+(Number(o.pat)||0),0),h=Math.floor(pat/60),m=pat%60;
-   const chips=[d&&`배송 <b>${d}</b>건`,da&&`배송+조립 <b>${da}</b>건`,a&&`출장조립 <b>${a}</b>건`,e&&`기타 <b>${e}</b>건`,pat&&`조립 총 <b>${pat}</b>분${h?` (${h}시간${m?` ${m}분`:''})`:''}`].filter(Boolean);
+   const chips=[d&&`배송 <b>${d}</b>건`,da&&`배송+조립 <b>${da}</b>건`,a&&`조립 <b>${a}</b>건`,e&&`기타 <b>${e}</b>건`,pat&&`조립 총 <b>${pat}</b>분${h?` (${h}시간${m?` ${m}분`:''})`:''}`].filter(Boolean);
    $('#kinds').innerHTML=chips.map(c=>`<span>${c}</span>`).join('');$('#kinds').hidden=!chips.length}
   save()}
 
