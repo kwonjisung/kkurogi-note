@@ -203,7 +203,7 @@ ul.plain{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}ul.pl
 .item:last-child{border-bottom:0}
 .item .t{flex:1 1 180px}.item .t b{display:block;font-weight:600}.item .t small{color:var(--mute);overflow-wrap:anywhere}
 .pat{font-size:20px;font-weight:700;white-space:nowrap}
-.split{border:0;height:6px;background:#0d0e11;margin:22px -20px 18px;box-shadow:0 1px 0 rgba(255,255,255,.06),0 -1px 0 rgba(255,255,255,.04)}
+.split{position:relative;height:40px;margin:14px -16px;background:#0d0e11}.split::before,.split::after{content:'';position:absolute;left:0;right:0;height:12px;background:var(--tc)}.split::before{top:0;border-radius:0 0 14px 14px}.split::after{bottom:0;border-radius:14px 14px 0 0}
 .sec2{margin-top:0}
 .vsum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px;border-bottom:1px solid var(--line)}
 .vsum div{background:var(--bg);border-radius:10px;padding:10px 12px}.vsum small{display:block;color:var(--mute);font-size:12px}
@@ -252,7 +252,7 @@ ul.plain{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}ul.pl
 .memoTxt{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap;color:var(--ink)!important;margin-top:2px}
 .mdel{border:0;background:transparent;color:#ff9d9d;font-size:12px;min-height:30px;padding:0 4px;cursor:pointer}
 tr.hl td{background:rgba(255,138,61,.14);color:var(--acc);font-weight:700}tr.hl td:first-child{border-radius:8px 0 0 8px}tr.hl td:last-child{border-radius:0 8px 8px 0}
-.gs{padding:14px 16px;margin-top:14px}.gsHd{display:flex;justify-content:space-between;align-items:center;gap:8px}.gsHd small{color:var(--mute);font-size:12px}
+.gs{padding:14px 16px;margin-top:0}.gsHd{display:flex;justify-content:space-between;align-items:center;gap:8px}.gsHd small{color:var(--mute);font-size:12px}
 .gsRow{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.gsRow .btn{flex:1 1 180px}
 .gsDate{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.gsDate input{height:44px;border:0;border-radius:10px;background:var(--line);color:var(--ink);padding:0 10px;font-size:15px;color-scheme:dark}
 .gsLinks{display:flex;gap:6px;margin-top:6px}.gsLinks[hidden]{display:none}
@@ -293,7 +293,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.50 · 2026.11.30</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.51 · 2026.11.30</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i>시트 연결됨 · 매출 보기</button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -322,12 +322,13 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <div class="altRow"><label class="alt">사진이 안 보이면 <u>파일에서 선택</u><input id="file2" type="file" multiple></label><span class="dot" aria-hidden="true">·</span><button type="button" class="howLink" data-open="calcHow" aria-haspopup="dialog">❓ 매출계산 방법</button></div>
   <div class="prog" id="prog" role="progressbar" aria-label="캡처 읽기 진행률" aria-valuemin="0" aria-valuemax="100"><i></i></div>
   <div class="status" id="status" role="status"></div>
-  <hr class="split" aria-hidden="true">
+  <div class="split" aria-hidden="true"></div>
   <div class="tools">
     <h3 id="cnt">오더 0건</h3>
     <span><button type="button" class="btn" id="addOrder">+ 직접 추가</button> <button type="button" class="btn clr" id="clear" aria-label="새로 시작 (모두 지우기)">🗑️ 새로 시작</button></span>
   </div>
   <div class="orders" id="orders"></div>
+  <div class="split" aria-hidden="true"></div>
   <div class="card gs" id="gsBox">
     <div class="gsHd"><b>📄 내 구글시트에 저장</b><small id="gsState"></small></div>
     <p class="sub" style="margin:4px 0 10px">내 구글 드라이브의 <b>꾸러기 매출</b> 시트에만 저장돼요. 모임 다른 사람은 볼 수 없어요. 같은 날짜로 다시 저장하면 그날 내용을 새로 바꿔요.</p>
@@ -353,7 +354,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <div class="prog" id="patProg" role="progressbar" aria-label="상품정보 읽기 진행률" aria-valuemin="0" aria-valuemax="100"><i></i></div>
   <div class="status" id="patStatus" role="status"></div>
   <div id="patReview"></div>
-  <hr class="split" aria-hidden="true">
+  <div class="split" aria-hidden="true"></div>
   <h2 class="sec2">PAT 조회</h2>
   <p class="note" id="patSync" style="margin:0 0 10px"></p>
   <input class="search" id="q" type="search" placeholder="제품번호나 이름으로 검색 (예: 303.629.19, KALLAX)" aria-label="PAT 조회">
