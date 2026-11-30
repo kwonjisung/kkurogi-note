@@ -119,26 +119,43 @@ function run(THREE) {
   const WH = mat(0xf7f5f0, 0.7), WH2 = mat(0xfbfaf6, 0.5), WD = mat(0xb98a5e, 0.75), DK = mat(0x3a3d44, 0.6), GR = mat(0x9aa0a8, 0.45);
   const parts = [];
   const part = (obj, crewI, t, extra = {}) => {
-    obj.visible = false; scene.add(obj);
+    obj.visible = false; (extra.grp || scene).add(obj);
     parts.push({ obj, crewI, t, to: obj.position.clone(), ...extra });
   };
   const P = (w, h, d, m, x, y, z, crewI, t) => { const o = mesh(w, h, d, m); o.position.set(x, y, z); part(o, crewI, t); return o; };
 
-  // 1번: 옷장 3칸 (왼쪽 벽). 칸마다 옆판·상하판·뒤판 → 서랍 2개 → 옷걸이 봉, 마지막에 문 2짝씩
+  // 1번: 옷장 3칸 (왼쪽 벽). 몸통(옆판·상하판·뒤판)은 바닥에 눕혀서 조립 → 뒤판에 못질 탕탕 → 일으켜 세움
+  //       → 세운 뒤 서랍 2개·옷걸이 봉 → 마지막에 문 2짝씩
+  // 눕히기: 앞 아래 모서리(x=-2.92, y=0)를 축으로 z축 -90° → 윗판이 방 안쪽(+x)으로, 뒤판이 위를 보게
+  const WARD = { pivot: -2.92, standT: 2.2, standLen: 0.34, nails: [] };
+  const wardGrp = new THREE.Group(); wardGrp.position.set(WARD.pivot, 0, 0); scene.add(wardGrp);
   {
-    const fx = -2.92, cx = -3.21, D = 0.58, Hh = 2.3; let t = 1.0;
+    const fx = -2.92, cx = -3.21, D = 0.58, Hh = 2.3, px = WARD.pivot; let t = 1.0;
+    const PG = (w, h, d, m, x, y, z, tt) => { const o = mesh(w, h, d, m); o.position.set(x - px, y, z); part(o, 0, tt, { grp: wardGrp }); return o; };
     for (const c of [-1.6, -0.6, 0.4]) {
-      P(D, Hh, 0.03, WH, cx, Hh / 2, c - 0.49, 0, t); P(D, Hh, 0.03, WH, cx, Hh / 2, c + 0.49, 0, t += 0.05);
-      P(D, 0.04, 1.0, WH, cx, Hh - 0.02, c, 0, t += 0.05); P(D, 0.06, 1.0, WH, cx, 0.03, c, 0, t += 0.04);
-      P(0.02, Hh, 1.0, WH, -3.49, Hh / 2, c, 0, t += 0.04);
-      for (const y of [0.22, 0.56]) { // 서랍
-        P(0.5, 0.26, 0.9, WH, cx + 0.02, y, c, 0, t += 0.05);
-        P(0.03, 0.28, 0.92, WH2, fx - 0.02, y, c, 0, t += 0.02);
-        P(0.03, 0.03, 0.22, GR, fx - 0.05, y + 0.06, c, 0, t += 0.01);
-      }
-      P(0.04, 0.04, 0.9, GR, cx, 1.95, c, 0, t += 0.04); // 옷걸이 봉
+      PG(D, Hh, 0.03, WH, cx, Hh / 2, c - 0.49, t); PG(D, Hh, 0.03, WH, cx, Hh / 2, c + 0.49, t += 0.04);
+      PG(D, 0.04, 1.0, WH, cx, Hh - 0.02, c, t += 0.04); PG(D, 0.06, 1.0, WH, cx, 0.03, c, t += 0.04);
+      PG(0.02, Hh, 1.0, WH, -3.49, Hh / 2, c, t += 0.05);
       t += 0.04;
     }
+    // 뒤판 못 (칸마다 6개) — 눕힌 상태에서 위를 보는 뒤판에 하나씩 탕탕
+    const nailM = mat(0x55504a, 0.4); let nt = 1.78;
+    for (const c of [-1.6, -0.6, 0.4]) for (const y of [0.3, 1.15, 2.0]) for (const dz of [-0.38, 0.38]) {
+      const n = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.012, 10), nailM); n.rotation.z = Math.PI / 2;
+      n.position.set(-3.505 - px, y, c + dz); n.visible = false; wardGrp.add(n); WARD.nails.push({ n, t: nt }); nt += 0.022;
+    }
+    t = WARD.standT + WARD.standLen + 0.04; // 세운 다음: 서랍·옷걸이 봉
+    for (const c of [-1.6, -0.6, 0.4]) {
+      for (const y of [0.22, 0.56]) { // 서랍
+        P(0.5, 0.26, 0.9, WH, cx + 0.02, y, c, 0, t += 0.03);
+        P(0.03, 0.28, 0.92, WH2, fx - 0.02, y, c, 0, t += 0.015);
+        P(0.03, 0.03, 0.22, GR, fx - 0.05, y + 0.06, c, 0, t += 0.01);
+      }
+      P(0.04, 0.04, 0.9, GR, cx, 1.95, c, 0, t += 0.03); // 옷걸이 봉
+    }
+  }
+  {
+    const fx = -2.92, Hh = 2.3; let t;
     t = 3.0; // 문(경첩 그룹): 열린 채로 붙어서 안의 서랍이 보이다가, 3.55초부터 모두 닫힘
     for (const c of [-1.6, -0.6, 0.4]) {
       for (const side of [-1, 1]) {
@@ -189,7 +206,7 @@ function run(THREE) {
 
   // ---------- 꾸러기 세 명: 각자 박스를 들고 들어와 자기 자리에서만 일함 ----------
   const crew = [
-    { src: 'img/full-a.webp', h: 1.75, ar: 0.40, box: [-2.2, -0.6], slots: [[-2.35, -1.75], [-2.35, -0.95], [-2.35, -0.15], [-2.35, 0.65]], bin0: [-1.5, 1.1], work: [[-1.95, -0.8], [-1.95, 0.6]],
+    { src: 'img/full-a.webp', h: 1.75, ar: 0.40, box: [-1.4, 1.45], slots: [[-2.55, 1.45], [-1.75, 1.45], [-0.95, 1.45], [-0.15, 1.45]], bin0: [-2.45, 2.45], work: [[-1.95, -0.8], [-1.95, 0.6]],
       in: [[3.6, 3.8, 0], [-1.85, -0.6, 0.95]], photo: { t: 3.72, at: [-1.3, 0.7], aim: [-3.2, 1.2, -0.6] }, exit: 'hammer', wallSpot: [-3.05, 1.65], out: [[-1.3, 0.7, 4.2], [-3.8, 1.65, 4.95]] },
     { src: 'img/full-b.webp', h: 1.42, ar: 0.37, box: [-2.15, -2.45], slots: [[-2.7, -2.5], [-1.85, -2.5], [-1.0, -2.5]], bin0: [-0.6, -1.75], work: [[-2.35, -2.15], [-1.35, -2.15]],
       in: [[3.8, 1.6, 0.1], [-1.55, -2.0, 1.0]], photo: { t: 3.8, at: [-1.2, -2.0], aim: [-2.15, 1.0, -3.3] }, drillWall: { start: 2.5, spot: [-0.25, -2.75], t0: 2.68, dt: 0.1 }, exit: 'rocket', out: [[-1.2, -2.0, 4.28], [-1.2, -2.0, 4.98]] },
@@ -509,15 +526,26 @@ function run(THREE) {
         if (k <= 0 || k >= 1) { sm.m.visible = false; return; } sm.m.visible = true;
         const a = sm.k * 1.05; sm.m.position.set(B.photo.at[0] + Math.cos(a) * k * 0.7, 0.15 + k * 0.2, B.photo.at[1] + Math.sin(a) * k * 0.7);
         sm.m.scale.setScalar(0.6 + k * 1.6); sm.m.material.opacity = 0.75 * (1 - k); }); }
+    // 옷장 몸통: 눕힌 채 조립 → 못질 → 일으켜 세우기 (살짝 넘쳤다가 제자리)
+    { const k = clamp01((s - WARD.standT) / WARD.standLen), e = k < 1 ? smooth(k) * 1.06 - 0.06 * Math.sin(k * Math.PI) : 1;
+      wardGrp.rotation.z = -Math.PI / 2 * (1 - Math.min(1, e)); wardGrp.updateMatrixWorld();
+      if (k > 0 && !WARD.up) { WARD.up = 1; if (FREEZE == null || s - WARD.standT < 0.05) popWord(new THREE.Vector3(-2.2, 1.6, -0.6), '영차!'); if (sfx) sfx.bang(); }
+      if (k <= 0) WARD.up = 0;
+      WARD.nails.forEach((nl, i) => { nl.n.visible = s >= nl.t;
+        if (s >= nl.t && !nl.hit) { nl.hit = 1; if (sfx) sfx.tok(1.1); if (i % 6 === 0 && (FREEZE == null || s - nl.t < 0.05)) popWord(wardGrp.localToWorld(nl.n.position.clone()).add(new THREE.Vector3(0, 0.25, 0)), '탕탕!'); }
+        if (s < nl.t) nl.hit = 0; }); }
+    const tmpV = new THREE.Vector3();
     parts.forEach(p => {
       const k = (s - p.t) / 0.34;
       if (k <= 0) { p.obj.visible = false; return; }
       p.obj.visible = true;
       const c = crew[p.crewI], e = back(clamp01(k)), kk = clamp01(k), [fx, fz] = c.slots[p.bi];
-      p.obj.position.set(lerp(fx, p.to.x, kk), lerp(0.2, p.to.y, e) + Math.sin(Math.PI * kk) * 0.9, lerp(fz, p.to.z, kk));
+      const to = p.grp ? p.grp.localToWorld(tmpV.copy(p.to)) : p.to; // 눕힌 옷장 안 부품은 지금 기울기 기준 목표
+      p.obj.position.set(lerp(fx, to.x, kk), lerp(0.2, to.y, e) + Math.sin(Math.PI * kk) * 0.9, lerp(fz, to.z, kk));
+      if (p.grp) p.grp.worldToLocal(p.obj.position);
       p.obj.scale.setScalar(0.5 + 0.5 * kk);
       if (p.door) p.obj.rotation.y = lerp(p.ryOpen, p.ryFin, smooth(clamp01((s - 3.55) / 0.35)));
-      if (k >= 1 && !p.popped) { p.popped = true; if (popped++ % 6 === 0) pop(p.to, popped); }
+      if (k >= 1 && !p.popped) { p.popped = true; if (popped++ % 6 === 0) pop(p.grp ? p.grp.localToWorld(p.to.clone()) : p.to, popped); }
     });
 
     junk.forEach(j => {
