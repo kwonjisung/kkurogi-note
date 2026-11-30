@@ -321,7 +321,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.70 · 2026.11.30</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.71 · 2026.11.30</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i>시트 연결됨 · 매출 보기</button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -1183,9 +1183,11 @@ const freshRead=async fs=>{if(st.orders.length){if(!await askReplace())return;st
  ['#file','#file2'].forEach(q=>{const inp=$(q);inp.addEventListener('click',e=>{if(pass||!st.orders.length)return;e.preventDefault();
    askReplace().then(ok=>{if(!ok)return;st.orders=[];renderOrders();$('#status').textContent='';pass=true;inp.click();pass=false})})});}
 dropZone($('#drop'),freshRead);dropZone($('#patDrop'),readPat);
-// 안드로이드: '사진만' 받는 입력은 시스템 사진 선택기(Photo Picker)를 띄우는데, 이게 한 번 취소되면 기기에 따라 먹통·버벅임이 남는 문제가 있음
-// → 안드로이드에선 받는 형식 제한을 빼서 파일 선택 창(최근 항목·이미지·스크린샷 폴더)으로 열고, 이미지가 아닌 파일은 imgs()가 걸러냄
-if(/Android/i.test(navigator.userAgent))['#file','#patFile'].forEach(q=>{const el=$(q);if(el)el.removeAttribute('accept')});
+// 안드로이드: 갤러리(사진 선택기)로 열리도록 accept는 'image/*' 하나만 둔다 (확장자 목록을 섞으면 파일 선택 창으로 열림)
+// 예전에 취소 후 다시 열 때 버벅였던 문제 대비: 취소·선택이 끝날 때마다 입력값을 비워 다음에 새로 열리게 함
+// 그래도 갤러리가 안 열리는 기기는 아래 '파일에서 선택'으로 고를 수 있음
+if(/Android/i.test(navigator.userAgent))['#file','#patFile'].forEach(q=>{const el=$(q);if(!el)return;el.setAttribute('accept','image/*');
+  const clr=()=>setTimeout(()=>{try{el.value=''}catch(e){}},0);el.addEventListener('cancel',()=>{KLOG.add('info','사진 선택 취소');clr()});el.addEventListener('change',clr)});
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.preventDefault());
 
 const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);return r.json()});
