@@ -15,6 +15,11 @@
     del() { try { localStorage.removeItem(KEY); } catch (e) {} }
   };
   let clientId = "", tokenClient = null, token = null, tokenExp = 0, gisP = null;
+  // 구글 접근 열쇠(토큰)는 1시간짜리라, 받은 걸 이 기기에 유효시간까지 보관해서 새로고침해도 다시 로그인하지 않게 한다
+  const TOK = "kk_gtok";
+  try { const t = JSON.parse(localStorage.getItem(TOK)); if (t && t.exp > Date.now() + 60000) { token = t.t; tokenExp = t.exp; } } catch (e) {}
+  const keepTok = () => { try { localStorage.setItem(TOK, JSON.stringify({ t: token, exp: tokenExp })); } catch (e) {} };
+  const dropTok = () => { token = null; tokenExp = 0; try { localStorage.removeItem(TOK); } catch (e) {} };
 
   const loadGis = () => gisP || (gisP = new Promise((res, rej) => {
     if (window.google && google.accounts && google.accounts.oauth2) return res();
@@ -34,7 +39,7 @@
         callback: r => {
           if (r.error) return rej(new Error(r.error === "access_denied" ? "구글 허용을 취소했어요" : `구글 로그인 실패 (${r.error})`));
           if (!google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE)) return rej(new Error("시트 저장 권한을 체크하지 않았어요. 다시 연결하고 체크해 주세요"));
-          token = r.access_token; tokenExp = Date.now() + (Number(r.expires_in) || 3600) * 1000; res(token);
+          token = r.access_token; tokenExp = Date.now() + (Number(r.expires_in) || 3600) * 1000; keepTok(); res(token);
         },
         error_callback: e => rej(new Error(e && e.type === "popup_closed" ? "구글 로그인 창을 닫았어요" : e && e.type === "popup_failed_to_open" ? "팝업이 막혔어요. 브라우저에서 팝업을 허용해 주세요" : "구글 로그인에 실패했어요"))
       });
@@ -43,11 +48,11 @@
     });
   }
 
-  async function call(method, url, body) {
+  async function call(method, url, body, retry = true) {
     const t = await getToken(false);
     const r = await fetch(url, { method, headers: { Authorization: "Bearer " + t, ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
     const j = await r.json().catch(() => ({}));
-    if (r.status === 401) { token = null; throw Object.assign(new Error("구글 로그인이 만료됐어요. 다시 눌러 주세요"), { code: 401 }); }
+    if (r.status === 401) { dropTok(); if (retry) return call(method, url, body, false); throw Object.assign(new Error("구글 로그인이 만료됐어요. 다시 눌러 주세요"), { code: 401 }); } // 열쇠가 만료됐으면 한 번 새로 받아서 다시 시도
     if (r.status === 404) throw Object.assign(new Error("연결된 시트를 찾을 수 없어요 (지웠거나 휴지통에 있음)"), { code: 404 });
     if (!r.ok) {
       const m = (j.error && j.error.message) || "";
@@ -182,7 +187,7 @@
     unlink() {
       const s = ls.get(); ls.del();
       if (token && window.google && google.accounts && google.accounts.oauth2) try { google.accounts.oauth2.revoke(token, () => {}); } catch (e) {}
-      token = null; return s;
+      dropTok(); return s;
     }
   };
 })();
