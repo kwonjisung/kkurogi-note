@@ -295,7 +295,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.58 · 2026.11.30</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.59 · 2026.11.30</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i>시트 연결됨 · 매출 보기</button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -697,7 +697,7 @@ $('#orders').addEventListener('click',e=>{const b=e.target.closest('button[data-
   if(b.dataset.act==='trip'){o.tripOff=!o.tripOff}
   if(b.dataset.act==='unadd'){o.adds[b.dataset.id]=Math.max(0,(o.adds[b.dataset.id]||0)-1)}
   if(b.dataset.act==='add1'){addAddon(o,b.dataset.id);return}
-  if(b.dataset.act==='crew'){o.crew=b.dataset.v===st.crew?undefined:b.dataset.v;toast(`이 오더만 ${b.dataset.v==='two'?'2인':'1인'}으로 바꿨어요`)}
+  if(b.dataset.act==='crew'){o.crew=b.dataset.v===st.crew?undefined:b.dataset.v}
   renderOrders()});
 $('#addOrder').addEventListener('click',()=>{const id=uid++;st.orders.push({id,manual:true,seq:null,name:'직접 추가',pat:0,weight:null,tags:['배송'],address:'',time:'',adds:{}});renderOrders();
   // 추가한 오더로 화면 이동하고 이름 칸에 바로 입력
