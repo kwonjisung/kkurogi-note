@@ -207,7 +207,10 @@
    "id": "recycle",
    "name": "자원순환",
    "fee": 41400,
-   "unit": "건"
+   "unit": "건",
+   "replaceDelivery": true,
+   "max": 1,
+   "note": "(무게 상관없이)"
   },
   {
    "id": "light",

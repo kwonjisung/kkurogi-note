@@ -337,7 +337,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.79 · 2026.12.01</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.80 · 2026.12.01</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -866,9 +866,9 @@ function price(o){const lines=[],warns=[];
   if(isTripAssembly(o)&&!o.tripOff){const t=F.addons.find(x=>x.id==='trip');lines.push(['출장비 (배송 없는 조립)',t?t.fee:0])}
   // 반품 건 단가 = 배송 건과 동일 (무게 구간 그대로)
   const ret=has(o,'반품');
-  // 강동PUP: 배송비를 무게 구간 대신 정해진 금액으로 (추가가 아니라 바꿔치기)
+  // 강동PUP·자원순환(replaceDelivery): 배송비를 무게 구간 대신 정해진 금액으로 (추가가 아니라 바꿔치기), 1개만·단독
   const rep=F.addons.find(x=>x.replaceDelivery&&((o.adds||{})[x.id]||0)>0);
-  if(rep)lines.push([`배송 (${rep.name})`,rep.fee]);
+  if(rep)lines.push([rep.id==='pup'?`배송 (${rep.name})`:`${rep.name} (배송비 대신)`,rep.fee]);
   else if(has(o,'배송')||ret||(!pat&&kg>0&&!has(o,'서비스'))){
     const grp=delGroup(o);
     if(grp.length>1){const lead=grp[0];
@@ -930,14 +930,17 @@ function askBox(msg,{title='알림',ok='확인',no='취소',onlyOk=false}={}){re
   const done=v=>{m.hidden=true;$('#askOk').onclick=$('#askNo').onclick=null;document.removeEventListener('keydown',k);res(v)};
   const k=e=>{if(e.key==='Escape')done(false)};document.addEventListener('keydown',k);
   $('#askOk').onclick=()=>done(true);$('#askNo').onclick=()=>done(false);m.hidden=false;$('#askOk').focus()})}
-// 부가서비스 추가 규칙: 강동PUP(배송비 대체) 건은 PUP 단독 — 다른 서비스와 같이 못 붙임
+// 부가서비스 추가 규칙: 강동PUP·자원순환(배송비 대체) 건은 단독 1개 — 다른 서비스와 같이 못 붙임, 서로 바꿀 땐 기존 것 삭제 확인
+// 받침에 맞는 조사: 자원순환은/자원순환으로, 강동PUP는/강동PUP로
+const jong=w=>{const c=String(w).trim().slice(-1).charCodeAt(0)-0xAC00;return c>=0&&c<11172?c%28:0};
+const eun=w=>w+(jong(w)?'은':'는'),ro=w=>w+(jong(w)&&jong(w)!==8?'으로':'로');
 async function addAddon(o,id,sel){o.adds=o.adds||{};const x=F.addons.find(a=>a.id===id);if(!x)return;
   const others=Object.entries(o.adds).filter(([k,n])=>n>0&&k!==id).map(([k,n])=>{const a=F.addons.find(y=>y.id===k);return a?{a,n}:null}).filter(Boolean);
   const pupOn=others.find(v=>v.a.replaceDelivery);
-  if(pupOn&&!x.replaceDelivery){if(sel)sel.value='';await askBox(`${pupOn.a.name} 건에는 '${x.name}' 서비스를 추가할 수 없어요. ${pupOn.a.name}는 단독으로만 넣을 수 있어요.`,{title:'추가할 수 없어요',onlyOk:true});return}
+  if(pupOn&&!x.replaceDelivery){if(sel)sel.value='';await askBox(`${pupOn.a.name} 건에는 '${x.name}' 서비스를 추가할 수 없어요. ${eun(pupOn.a.name)} 단독으로만 넣을 수 있어요.`,{title:'추가할 수 없어요',onlyOk:true});return}
   if(x.replaceDelivery&&others.length){if(sel)sel.value='';
     const list=others.map(v=>`${v.a.name}${v.n>1?' '+v.n+'개':''}`).join(', ');
-    if(!await askBox(`${x.name}는 단독으로만 넣을 수 있어요. 이미 붙은 부가서비스(${list})를 삭제하고 ${x.name}로 바꿀까요?`,{title:`${x.name}로 바꾸기`,ok:'삭제하고 바꾸기'}))return;
+    if(!await askBox(`${eun(x.name)} 단독으로만 넣을 수 있어요. 이미 붙은 부가서비스(${list})를 삭제하고 ${ro(x.name)} 바꿀까요?`,{title:`${ro(x.name)} 바꾸기`,ok:'삭제하고 바꾸기'}))return;
     others.forEach(v=>{delete o.adds[v.a.id]})}
   const mx=x.max||99;o.adds[id]=Math.min(mx,(o.adds[id]||0)+1);renderOrders()}
 $('#orders').addEventListener('change',e=>{const el=e.target,card=el.closest('.o');if(!card)return;const o=st.orders[card.dataset.i];const f=el.dataset.f;
