@@ -1,0 +1,127 @@
+/* 비밀키로 매출 기록 — 내가 정한 비밀키로 폰에서 매출을 잠근(AES-GCM 암호화) 뒤 서버(/api/vault)에 보관한다.
+   · 서버에는 알아볼 수 없는 암호문만 남는다. 비밀키는 서버로 보내지 않는다.
+   · 파일 이름(id)도 비밀키에서 만든 값이라, 같은 비밀키를 넣으면 카톡·크롬·다른 폰 어디서든 같은 기록을 연다.
+   · 비밀키를 잊으면 아무도(서버·관리자 포함) 되살릴 수 없다.
+   · 이 기기에는 비밀키 자체가 아니라 비밀키에서 만든 열쇠(id·암호 키)만 기억한다.
+   Vault.has() / Vault.unlock(secret,{create}) / Vault.forget()
+   Vault.save(date, rows, total) → { replaced, month }   Vault.read() → { daily, monthly }  (GSheet.read와 같은 모양) */
+(() => {
+  const LS = "kk_vault", ITER = 200000, enc = new TextEncoder(), dec = new TextDecoder();
+  const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+  const b64 = b => { let s = ""; new Uint8Array(b).forEach(c => s += String.fromCharCode(c)); return btoa(s); };
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const norm = s => String(s || "").normalize("NFC").trim();
+  let K = null; // { id, key(CryptoKey) }
+  async function derive(secret) {
+    const base = await crypto.subtle.importKey("raw", enc.encode(norm(secret)), "PBKDF2", false, ["deriveBits", "deriveKey"]);
+    const idBits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc.encode("kkurogi-note/vault-id/v1"), iterations: ITER }, base, 256);
+    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: enc.encode("kkurogi-note/vault-key/v1"), iterations: ITER }, base, { name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
+    return { id: hex(idBits), key };
+  }
+  async function remember(k) { const jwk = await crypto.subtle.exportKey("jwk", k.key); try { localStorage.setItem(LS, JSON.stringify({ id: k.id, jwk })); } catch (e) {} }
+  async function restore() {
+    if (K) return K;
+    try { const s = JSON.parse(localStorage.getItem(LS)); if (!s) return null;
+      K = { id: s.id, key: await crypto.subtle.importKey("jwk", s.jwk, { name: "AES-GCM" }, true, ["encrypt", "decrypt"]) }; return K; } catch (e) { return null; }
+  }
+  async function lock(k, doc) { const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k.key, enc.encode(JSON.stringify(doc))); return "v1." + b64(iv) + "." + b64(ct); }
+  async function open(k, blob) { const [v, iv, ct] = String(blob).split(".");
+    if (v !== "v1") throw new Error("알 수 없는 기록 형식이에요");
+    try { return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(iv) }, k.key, unb64(ct)))); }
+    catch (e) { throw new Error("비밀키가 맞지 않아요"); } }
+  async function fetchDoc(k) {
+    let r; try { r = await fetch("/api/vault?id=" + k.id, { cache: "no-store" }); } catch (e) { throw new Error("인터넷 연결을 확인해 주세요"); }
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error("기록을 불러오지 못했어요 (" + r.status + ")");
+    const j = await r.json(); return { doc: await open(k, j.blob), etag: j.etag };
+  }
+  async function putDoc(k, doc, etag) {
+    const r = await fetch("/api/vault", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: k.id, blob: await lock(k, doc), etag: etag || null }) });
+    if (r.status === 409) { const e = new Error("conflict"); e.conflict = true; throw e; }
+    if (!r.ok) throw new Error("저장하지 못했어요 (" + r.status + ")");
+  }
+  // 읽고 → 고치고 → 저장. 다른 기기가 그사이 저장했으면 다시 읽어서 다시 적용 (서로 덮어쓰지 않게)
+  async function update(fn) {
+    const k = await restore(); if (!k) throw new Error("비밀키를 먼저 입력해 주세요");
+    for (let i = 0; i < 4; i++) {
+      const cur = await fetchDoc(k), doc = cur ? cur.doc : { v: 1, days: {} };
+      const out = fn(doc);
+      try { await putDoc(k, doc, cur && cur.etag); return out; } catch (e) { if (!e.conflict) throw e; }
+    }
+    throw new Error("다른 기기에서 동시에 저장 중이에요. 잠시 뒤 다시 눌러 주세요");
+  }
+  const dayName = d => "일월화수목금토"[new Date(d + "T00:00").getDay()];
+  const label = d => `${d} (${dayName(d)})`;
+  const list = doc => Object.values(doc.days || {}).sort((a, b) => a.date.localeCompare(b.date));
+  const summarize = days => {
+    const daily = days.map(d => ({ date: d.date, label: label(d.date), n: d.n, w: d.w, sum: d.sum }));
+    const by = new Map();
+    daily.forEach(r => { const m = r.date.slice(0, 7), o = by.get(m) || { ym: m, days: 0, n: 0, w: 0, sum: 0 }; o.days++; o.n += r.n; o.w += r.w; o.sum += r.sum; by.set(m, o); });
+    const monthly = [...by.values()].sort((a, b) => a.ym.localeCompare(b.ym)).map(o => ({ ...o, avg: Math.round(o.sum / Math.max(1, o.days)) }));
+    return { daily, monthly };
+  };
+  const pickRow = o => ({ seq: o.seq ?? "", name: o.name || "", tags: Array.isArray(o.tags) ? o.tags.join(", ") : (o.tags || ""), address: o.address || "", time: o.time || "", pat: Number(o.pat) || 0, weight: Number(o.weight) || "", items: o.items || "", sum: Number(o.sum) || 0, warn: !!o.warn });
+  const now = () => new Date().toLocaleString("ko-KR", { timeZone: "Asia/Seoul", hour12: false });
+  let xp = null;
+  const xlsx = () => window.XLSX ? Promise.resolve(window.XLSX) : xp || (xp = new Promise((ok, no) => {
+    const s = document.createElement("script"); s.src = "js/vendor/xlsx.mini.min.js";
+    s.onload = () => ok(window.XLSX); s.onerror = () => { xp = null; no(new Error("엑셀 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요")); };
+    document.head.appendChild(s);
+  }));
+  const HEAD = ["날짜", "순번", "이름", "구분", "주소", "시간", "PAT(분)", "중량(kg)", "내역", "금액", "확인", "저장 시각"];
+  // v1.77에서 잠깐 쓰던 '내 폰에 저장'(IndexedDB) 기록이 있으면 비밀키 기록으로 옮긴다
+  function oldLocal() { return new Promise(ok => { try { const r = indexedDB.open("kkurogi-sales", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("days", { keyPath: "date" });
+    r.onsuccess = () => { try { const t = r.result.transaction("days", "readonly").objectStore("days").getAll(); t.onsuccess = () => { ok(t.result || []); r.result.close(); }; t.onerror = () => ok([]); } catch (e) { ok([]); } };
+    r.onerror = () => ok([]); } catch (e) { ok([]); } }); }
+
+  window.Vault = {
+    has: () => { try { return !!localStorage.getItem(LS); } catch (e) { return false; } },
+    minLen: 8,
+    // 비밀키 확인: 기록이 있으면 열어 보고, 없으면 create일 때만 새로 만든다
+    async unlock(secret, { create = false } = {}) {
+      if (norm(secret).length < 8) throw new Error("비밀키는 8자 이상으로 정해 주세요");
+      const k = await derive(secret), cur = await fetchDoc(k);
+      if (!cur && !create) return { exists: false };
+      if (!cur) await putDoc(k, { v: 1, days: {}, createdAt: now() }, null);
+      K = k; await remember(k);
+      let moved = 0; const old = await oldLocal();
+      if (old.length) { await update(doc => { old.forEach(r => { if (!doc.days[r.date]) { doc.days[r.date] = { date: r.date, n: r.n, w: r.w, sum: r.sum, orders: r.orders, savedAt: r.savedAt }; moved++; } }); });
+        try { indexedDB.deleteDatabase("kkurogi-sales"); } catch (e) {} }
+      return { exists: !!cur, created: !cur, days: cur ? Object.keys(cur.doc.days || {}).length : 0, moved };
+    },
+    forget() { K = null; try { localStorage.removeItem(LS); } catch (e) {} },
+    async save(date, orders, total) {
+      let replaced = false;
+      const doc = await update(doc => { replaced = !!doc.days[date];
+        doc.days[date] = { date, n: orders.length, w: orders.filter(o => o.warn).length, sum: total, orders: orders.map(pickRow), savedAt: now() }; return doc; });
+      const m = summarize(list(doc)).monthly.find(x => x.ym === date.slice(0, 7));
+      return { replaced, month: m ? { ym: m.ym, days: m.days, sum: m.sum } : null };
+    },
+    async read() { const k = await restore(); if (!k) throw new Error("비밀키를 먼저 입력해 주세요"); const cur = await fetchDoc(k); return summarize(cur ? list(cur.doc) : []); },
+    async exportXlsx() {
+      const k = await restore(); if (!k) throw new Error("비밀키를 먼저 입력해 주세요");
+      const [X, cur] = await Promise.all([xlsx(), fetchDoc(k)]), days = cur ? list(cur.doc) : [];
+      if (!days.length) throw new Error("저장된 매출이 없어요");
+      const { daily, monthly } = summarize(days), wb = X.utils.book_new();
+      const add = (name, aoa, cols) => { const ws = X.utils.aoa_to_sheet(aoa); ws["!cols"] = cols.map(w => ({ wch: w })); X.utils.book_append_sheet(wb, ws, name); };
+      add("일별 합계", [["날짜", "오더", "확인 필요", "매출"], ...daily.slice().reverse().map(r => [r.label, r.n, r.w, r.sum])], [17, 6, 9, 12]);
+      add("월별 합계", [["월", "근무일", "오더", "매출", "하루 평균"], ...monthly.slice().reverse().map(m => [m.ym, m.days, m.n, m.sum, m.avg])], [9, 7, 6, 12, 11]);
+      add("매출", [HEAD, ...days.slice().reverse().flatMap(d => d.orders.map(o => [label(d.date), o.seq, o.name, o.tags, o.address, o.time, o.pat, o.weight, o.items, o.sum, o.warn ? "확인 필요" : "", d.savedAt]))], [17, 5, 8, 10, 28, 9, 7, 8, 40, 10, 9, 19]);
+      const name = `꾸러기매출_${new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" })}.xlsx`;
+      return { blob: new Blob([X.write(wb, { bookType: "xlsx", type: "array" })], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), name, days: days.length };
+    },
+    async importXlsx(file) {
+      const X = await xlsx(), wb = X.read(await file.arrayBuffer(), { type: "array" });
+      const ws = wb.Sheets["매출"]; if (!ws) throw new Error("꾸러기 수첩에서 받은 엑셀 파일이 아니에요 ('매출' 탭이 없어요)");
+      const rows = X.utils.sheet_to_json(ws, { header: 1, raw: true }).slice(1).filter(r => /^\d{4}-\d{2}-\d{2}/.test(String(r[0] || "")));
+      const by = new Map();
+      for (const r of rows) { const d = String(r[0]).slice(0, 10), x = by.get(d) || { date: d, orders: [], savedAt: r[11] || "" };
+        x.orders.push(pickRow({ seq: r[1], name: r[2], tags: r[3], address: r[4], time: r[5], pat: r[6], weight: r[7], items: r[8], sum: r[9], warn: !!r[10] })); by.set(d, x); }
+      if (!by.size) throw new Error("파일에 매출 기록이 없어요");
+      await update(doc => { by.forEach(x => { doc.days[x.date] = { ...x, n: x.orders.length, w: x.orders.filter(o => o.warn).length, sum: x.orders.reduce((t, o) => t + o.sum, 0) }; }); });
+      return { days: by.size, orders: rows.length };
+    }
+  };
+})();

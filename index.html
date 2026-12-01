@@ -255,7 +255,7 @@ tr.hl td{background:rgba(255,138,61,.14);color:var(--acc);font-weight:700}tr.hl 
 .gs{padding:14px 16px;margin-top:0}.gsHd{display:flex;justify-content:space-between;align-items:center;gap:8px}.gsHd small{color:var(--mute);font-size:12px}
 .gsRow{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.gsRow .btn{flex:1 1 180px}
 .gsDate{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.gsDate input{height:44px;border:0;border-radius:10px;background:var(--line);color:var(--ink);padding:0 10px;font-size:15px;color-scheme:dark}
-.gsBtns{flex:1 1 220px;display:flex;gap:8px;flex-wrap:wrap}.gsBtns .btn{flex:1 1 130px}.gsHelp{margin:10px 0 0;padding-left:18px;font-size:12px;color:var(--mute);line-height:1.55}.gsHelp li{margin:3px 0}
+.gsBtns{flex:1 1 220px;display:flex;gap:8px;flex-wrap:wrap}.gsBtns .btn{flex:1 1 130px}.gsHelp{margin:10px 0 0;padding-left:18px;font-size:12px;color:var(--mute);line-height:1.55}.gsHelp li{margin:3px 0}.vkIn{width:100%;height:46px;border:0;border-radius:10px;background:var(--line);color:var(--ink);padding:0 12px;font-size:16px;margin:10px 0 0;box-sizing:border-box}.vkNew{margin:12px 0 0;font-size:13px;color:var(--warn)}.vkShow{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);margin:10px 0 0}.vkMsg{min-height:1.4em;margin:8px 0 0;font-size:13px;color:#ff9d9d}.vkMsg.ok{color:#9be3b8}.vkWarn{font-size:12px;margin:6px 0 0}
 .gsLinks{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.gsLinks[hidden]{display:none}
 .gsBadge{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;font-weight:600;color:#9be3b8;background:rgba(76,175,125,.12);border:1px solid rgba(76,175,125,.35);border-radius:999px;padding:4px 10px;min-height:30px;cursor:pointer;white-space:nowrap}
 .gsBadge[hidden]{display:none}.gsBadge i{width:8px;height:8px;border-radius:50%;background:#4caf7d;box-shadow:0 0 0 3px rgba(76,175,125,.25)}
@@ -330,7 +330,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.77 · 2026.12.01</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.78 · 2026.12.01</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -370,12 +370,13 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
     <div class="gsHd"><b>💾 매출 저장</b><small id="gsState"></small></div>
     <p class="sub" style="margin:4px 0 10px">날짜를 고르고 저장할 곳을 누르세요. 같은 날짜로 다시 저장하면 그날 내용을 새로 바꿔요.</p>
     <div class="gsRow"><label class="gsDate">날짜<input type="date" id="gsDate"></label>
-      <div class="gsBtns"><button type="button" class="btn pri" id="lsSave">📱 내 폰에 저장</button><button type="button" class="btn" id="gsSave">구글로 연결하고 저장</button></div></div>
-    <div class="gsLinks" id="lsLinks"><button type="button" class="btn ghost" id="lsView">📱 폰 매출 보기</button><button type="button" class="btn ghost" id="lsExport">⬇️ 엑셀 파일로 받기</button><button type="button" class="btn ghost" id="lsImport">⬆️ 엑셀 불러오기</button>
+      <div class="gsBtns"><button type="button" class="btn pri" id="lsSave">🔑 비밀키 저장</button><button type="button" class="btn" id="gsSave">구글로 연결하고 저장</button></div></div>
+    <div class="gsLinks" id="lsLinks"><button type="button" class="btn ghost" id="lsView">🔑 기록 보기</button><button type="button" class="btn ghost" id="lsExport">⬇️ 엑셀 파일로 받기</button><button type="button" class="btn ghost" id="lsImport">⬆️ 엑셀 불러오기</button>
+      <button type="button" class="btn ghost" id="vkForget" hidden>🔑 이 기기에서 비밀키 잊기</button>
       <input type="file" id="lsFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div>
     <div class="gsLinks" id="gsLinks" hidden><button type="button" class="btn ghost" id="gsOpen">시트 열기 ↗</button><button type="button" class="btn ghost" id="gsUnlink">시트 연결 해제</button></div>
     <div class="status" id="gsStatus" role="status"></div>
-    <ul class="gsHelp"><li><b>📱 내 폰</b>: 이 폰 브라우저 안에만 쌓여요. 로그인·인터넷이 필요 없어요. 크롬 앱을 지우거나 사이트 데이터를 지우면 없어지니 가끔 <b>엑셀 파일로 받기</b>로 백업해 두세요. 그 파일을 <b>엑셀 불러오기</b>로 올리면 기록이 돌아와요.</li>
+    <ul class="gsHelp"><li><b>🔑 비밀키 저장</b>: 내가 정한 비밀키로 폰에서 잠근 뒤 웹에 보관해요. 같은 비밀키를 넣으면 카톡·크롬·다른 폰 어디서든 같은 기록이 열려요. 서버에는 알아볼 수 없는 암호만 남아서 관리자도 내용을 볼 수 없어요. <b>비밀키를 잊으면 되살릴 수 없으니</b> 꼭 메모해 두세요.</li>
       <li><b>📄 구글시트</b>: 내 구글 드라이브의 <b>꾸러기 매출</b> 시트에 저장돼요. 모임 다른 사람은 볼 수 없어요.</li></ul>
   </div>
   <p class="note">PAT·중량은 AI가 읽은 값이에요. 잘못 읽은 값은 각 오더에서 고칠 수 있어요. 벽고정·양중 같은 부가서비스는 목록 캡처에 나오지 않으니 오더마다 직접 추가하세요.</p>
@@ -469,7 +470,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 <div class="modal" id="salesModal" hidden role="dialog" aria-modal="true" aria-labelledby="salesTitle">
   <div class="mbox sales">
     <div class="sHd"><h2 id="salesTitle">📊 내 매출</h2><button type="button" class="btn ghost" data-close aria-label="닫기">닫기</button></div>
-    <div class="seg sSrc" role="tablist"><button type="button" data-src="phone" aria-pressed="true">📱 내 폰</button><button type="button" data-src="sheet" aria-pressed="false">📄 구글시트</button></div>
+    <div class="seg sSrc" role="tablist"><button type="button" data-src="vault" aria-pressed="true">🔑 비밀키 기록</button><button type="button" data-src="sheet" aria-pressed="false">📄 구글시트</button></div>
     <div class="seg sTab" role="tablist"><button type="button" role="tab" data-v="day" aria-pressed="true">일별</button><button type="button" role="tab" data-v="month" aria-pressed="false">월별</button></div>
     <div id="salesBody"><p class="sub">불러오는 중…</p></div>
     <div class="mact"><button type="button" class="btn" id="salesExport" hidden>⬇️ 엑셀 파일로 받기</button><button type="button" class="btn" id="salesOpen">시트 열기 ↗</button><button type="button" class="btn" id="salesReload">새로고침</button></div>
@@ -506,6 +507,19 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
     </div>
   </div>
 </div>
+<div class="modal" id="vkModal" hidden role="dialog" aria-modal="true" aria-labelledby="vkTitle">
+  <div class="mbox vk">
+    <h2 id="vkTitle">🔑 비밀키 입력</h2>
+    <p class="sub">처음이면 새로 정하고, 전에 쓰던 비밀키가 있으면 그대로 넣으세요. 같은 비밀키면 카톡·크롬·다른 폰 어디서든 같은 기록이 열려요.</p>
+    <input type="password" id="vkIn" class="vkIn" autocomplete="current-password" placeholder="비밀키 (8자 이상)" maxlength="64">
+    <div id="vkNew" hidden><p class="vkNew">이 비밀키로 저장된 기록이 없어요. <b>새로 시작</b>하려면 같은 비밀키를 한 번 더 입력하세요. 전에 쓰던 비밀키라면 오타가 없는지 확인해 주세요.</p>
+      <input type="password" id="vkIn2" class="vkIn" autocomplete="new-password" placeholder="비밀키 한 번 더" maxlength="64"></div>
+    <label class="vkShow"><input type="checkbox" id="vkShow"> 비밀키 보이기</label>
+    <p class="vkMsg" id="vkMsg" role="status"></p>
+    <p class="sub vkWarn">⚠️ 비밀키를 잊으면 아무도(관리자 포함) 기록을 되살릴 수 없어요. 남이 맞히기 어려운 걸로 정하고 꼭 메모해 두세요. 이 기기는 비밀키를 기억해서 다음부터는 안 물어봐요.</p>
+    <div class="mact"><button type="button" class="btn" data-close>취소</button><button type="button" class="btn pri" id="vkOk">확인</button></div>
+  </div>
+</div>
 <div id="egg" aria-hidden="true"></div>
 <div class="modal" id="calcHow" hidden role="dialog" aria-modal="true" aria-labelledby="calcHowTitle">
   <div class="mbox how">
@@ -540,7 +554,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 
 <script src="js/pat-store.js"></script>
 <script src="js/gsheet.js"></script>
-<script src="js/localsales.js"></script>
+<script src="js/vault.js"></script>
 <script type="module" src="js/intro3d.js"></script>
 <script>
 {
@@ -1251,29 +1265,52 @@ const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);re
  const d=$('#gsDate');d.value=tomorrow();
  window.saveRows=()=>st.orders.map(o=>{const p=price(o);return{...o,items:p.lines.map(l=>`${l[0]} ${num(l[1])}`).join(' / '),sum:p.sum,warn:p.warns.length>0}});
  const dlabel=v=>`${v} (${'일월화수목금토'[new Date(v+'T00:00').getDay()]})`;
- // 📱 내 폰에 저장 (js/localsales.js)
+ // 🔑 비밀키로 저장 (js/vault.js) — 비밀키가 없으면 먼저 입력창
+ window.vaultAsk=()=>new Promise(res=>{const m=$('#vkModal'),i1=$('#vkIn'),i2=$('#vkIn2'),msg=$('#vkMsg'),ok=$('#vkOk');let step=1,done=false;
+   i1.value=i2.value='';$('#vkNew').hidden=true;msg.textContent='';msg.className='vkMsg';ok.textContent='확인';ok.disabled=false;m.hidden=false;setTimeout(()=>i1.focus(),50);
+   const fin=v=>{if(done)return;done=true;mo.disconnect();ok.onclick=null;m.hidden=true;res(v)};
+   const mo=new MutationObserver(()=>{if(m.hidden)fin(false)});mo.observe(m,{attributes:true,attributeFilter:['hidden']});
+   const go=async()=>{const a=i1.value;msg.className='vkMsg';
+     if(a.trim().length<Vault.minLen){msg.textContent=`비밀키는 ${Vault.minLen}자 이상으로 정해 주세요`;i1.focus();return}
+     if(step===2&&i2.value!==a){msg.textContent='두 번 입력한 비밀키가 달라요';i2.focus();return}
+     ok.disabled=true;msg.className='vkMsg ok';msg.textContent='비밀키 확인 중…';
+     try{const r=await Vault.unlock(a,{create:step===2});
+       if(!r.exists&&!r.created){step=2;$('#vkNew').hidden=false;ok.textContent='새로 시작';msg.textContent='';ok.disabled=false;i2.focus();return}
+       KLOG.add('info',r.created?'비밀키 기록 새로 만듦':'비밀키 기록 열림');
+       toast(r.created?'새 비밀키 기록을 만들었어요':`비밀키 확인 · 저장된 기록 ${r.days}일`+(r.moved?` · 폰 기록 ${r.moved}일 옮김`:''));vkUi();fin(true)}
+     catch(err){msg.className='vkMsg';msg.textContent=err.message;ok.disabled=false}};
+   ok.onclick=go;[i1,i2].forEach(x=>x.onkeydown=e=>{if(e.key==='Enter')go()});
+   i1.oninput=()=>{if(step===2){step=1;$('#vkNew').hidden=true;ok.textContent='확인'}}});
+ $('#vkShow').addEventListener('change',e=>{['#vkIn','#vkIn2'].forEach(q=>$(q).type=e.target.checked?'text':'password')});
+ const vkUi=()=>{const h=Vault.has();$('#vkForget').hidden=!h;$('#lsView').hidden=$('#lsExport').hidden=!h;window.gsStateUi&&gsStateUi();window.salesBadge&&salesBadge()};window.vkUi=vkUi;
+ const needKey=async()=>Vault.has()||await vaultAsk();
  $('#lsSave').addEventListener('click',async e=>{const b=e.currentTarget,s=$('#gsStatus');
    if(!st.orders.length){toast('저장할 오더가 없어요');return}
    if(!d.value){toast('날짜를 골라 주세요');d.focus();return}
-   const rows=saveRows(),total=rows.reduce((t,r)=>t+r.sum,0);b.disabled=true;s.classList.remove('err');
-   try{const r=await LocalSales.save(d.value,rows,total);KLOG.add('info','폰에 매출 저장 '+d.value);
-     s.textContent=`📱 ${dlabel(d.value)} · 오더 ${rows.length}건 · ${won(total)} 폰에 저장했어요${r.replaced?' (그날 내용을 새로 바꿈)':''}`+(r.month?` · ${+r.month.ym.slice(5)}월 누적 ${r.month.days}일 ${won(r.month.sum)}`:'');toast('내 폰에 저장했어요');window.salesBadge&&salesBadge()}
+   if(!await needKey())return;
+   const rows=saveRows(),total=rows.reduce((t,r)=>t+r.sum,0);b.disabled=true;s.classList.remove('err');s.textContent='비밀키로 잠가서 저장하는 중…';
+   try{const r=await Vault.save(d.value,rows,total);KLOG.add('info','비밀키 기록 저장 '+d.value);
+     s.textContent=`🔑 ${dlabel(d.value)} · 오더 ${rows.length}건 · ${won(total)} 저장했어요${r.replaced?' (그날 내용을 새로 바꿈)':''}`+(r.month?` · ${+r.month.ym.slice(5)}월 누적 ${r.month.days}일 ${won(r.month.sum)}`:'');toast('비밀키 기록에 저장했어요')}
    catch(err){s.classList.add('err');s.textContent=err.message}
    b.disabled=false});
- $('#lsView').addEventListener('click',()=>window.openSales&&openSales('phone'));
- $('#lsExport').addEventListener('click',async e=>{const b=e.currentTarget,s=$('#gsStatus');b.disabled=true;s.classList.remove('err');s.textContent='엑셀 파일을 만드는 중…';
-   try{const r=await LocalSales.exportXlsx(),u=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=u;a.download=r.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60e3);
+ $('#lsView').addEventListener('click',async()=>{if(await needKey())window.openSales&&openSales('vault')});
+ $('#lsExport').addEventListener('click',async e=>{if(!await needKey())return;const b=e.currentTarget,s=$('#gsStatus');b.disabled=true;s.classList.remove('err');s.textContent='엑셀 파일을 만드는 중…';
+   try{const r=await Vault.exportXlsx(),u=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=u;a.download=r.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60e3);
      s.textContent=`⬇️ ${r.name} (${r.days}일치)를 받았어요. 휴대폰 '다운로드' 폴더에 있어요.`;KLOG.add('info','엑셀 내보내기 '+r.days+'일')}
    catch(err){s.classList.add('err');s.textContent=err.message}b.disabled=false});
- $('#lsImport').addEventListener('click',()=>$('#lsFile').click());
+ $('#lsImport').addEventListener('click',async()=>{if(await needKey())$('#lsFile').click()});
  $('#lsFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const s=$('#gsStatus');
-   if(!await askBox(`${f.name}의 매출 기록을 이 폰에 불러와요. 같은 날짜가 이미 있으면 파일 내용으로 바꿔요.`,{title:'엑셀 불러오기',ok:'불러오기'}))return;
+   if(!await askBox(`${f.name}의 매출 기록을 비밀키 기록에 불러와요. 같은 날짜가 이미 있으면 파일 내용으로 바꿔요.`,{title:'엑셀 불러오기',ok:'불러오기'}))return;
    s.classList.remove('err');s.textContent='불러오는 중…';
-   try{const r=await LocalSales.importXlsx(f);s.textContent=`⬆️ ${r.days}일치 · 오더 ${r.orders}건을 폰에 불러왔어요`;toast('엑셀에서 불러왔어요');window.salesBadge&&salesBadge()}
+   try{const r=await Vault.importXlsx(f);s.textContent=`⬆️ ${r.days}일치 · 오더 ${r.orders}건을 불러왔어요`;toast('엑셀에서 불러왔어요')}
    catch(err){s.classList.add('err');s.textContent=err.message}});
+ $('#vkForget').addEventListener('click',async()=>{if(!await askBox('이 기기에서만 비밀키를 잊어요. 웹에 저장된 기록은 그대로 있고, 같은 비밀키를 다시 넣으면 열려요. 다른 비밀키로 바꾸고 싶을 때 쓰세요.',{title:'비밀키 잊기',ok:'잊기'}))return;
+   Vault.forget();vkUi();$('#gsStatus').textContent='이 기기에서 비밀키를 잊었어요.';toast('비밀키를 잊었어요')});
+ vkUi();
  const ui=()=>{const ok=GSheet.ready(),ln=GSheet.linked();
    $('#gsSave').textContent=!ok?'준비 중 (관리자 설정 필요)':ln?'📄 시트에 저장':'구글로 연결하고 저장';$('#gsSave').disabled=!ok;
-   $('#gsState').textContent=!ok?'':ln?'구글시트 연결됨':'구글시트 연결 안 됨';$('#gsLinks').hidden=!ln};
+   gsStateUi();$('#gsLinks').hidden=!ln};
+ window.gsStateUi=()=>{const ok=GSheet.ready(),ln=GSheet.linked();$('#gsState').textContent=[Vault.has()?'🔑 비밀키 연결됨':'',ok&&ln?'📄 시트 연결됨':''].filter(Boolean).join(' · ')};
  GSheet.ui=ui;
  $('#gsSave').addEventListener('click',async e=>{const b=e.currentTarget,s=$('#gsStatus');
    if(!st.orders.length){toast('저장할 오더가 없어요');return}
@@ -1290,15 +1327,15 @@ const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);re
 get('data/config.json').then(c=>{GSheet.init(c);GSheet.ui()}).catch(()=>{});
 /* 상단 '시트 연결됨' 표시 + 내 매출(일별·월별) 보기 화면 — 연결 안 되어 있으면 숨김 */
 {const badge=$('#gsBadge'),m=$('#salesModal'),body=$('#salesBody');let data=null,view='day',ym=null;
- let src='phone',lsN=0;const sheetOn=()=>GSheet.ready()&&GSheet.linked();
+ let src='vault';const sheetOn=()=>GSheet.ready()&&GSheet.linked();
  // 상단 표시: 폰에 저장된 매출이 있거나 시트가 연결돼 있으면 '매출 보기'를 보여 줌
- const show=()=>{badge.hidden=!(sheetOn()||lsN>0);$('#gsBadgeTx').textContent=sheetOn()?'시트 연결됨 · 매출 보기':'📱 내 매출 보기';
-   const sb=m.querySelector('.sSrc');sb.hidden=!(sheetOn()&&lsN>0);if(!sheetOn())src='phone';else if(!lsN)src='sheet';
-   sb.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.src===src)));$('#salesOpen').hidden=src!=='sheet';$('#salesExport').hidden=src!=='phone'};
- window.salesBadge=()=>LocalSales.count().then(n=>{lsN=n;show()});
+ const show=()=>{const vOn=Vault.has();badge.hidden=!(sheetOn()||vOn);$('#gsBadgeTx').textContent=sheetOn()&&!vOn?'시트 연결됨 · 매출 보기':'내 매출 보기';
+   const sb=m.querySelector('.sSrc');sb.hidden=!(sheetOn()&&vOn);if(!sheetOn())src='vault';else if(!vOn)src='sheet';
+   sb.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.src===src)));$('#salesOpen').hidden=src!=='sheet';$('#salesExport').hidden=src!=='vault'};
+ window.salesBadge=()=>show();
  const wd=d=>new Date(d+'T00:00').getDay(),dn=d=>'일월화수목금토'[wd(d)];
  const render=()=>{if(!data)return;
-   if(!data.daily.length){body.innerHTML=`<p class="sub">아직 저장된 매출이 없어요. 매출계산 아래 <b>${src==='phone'?'📱 내 폰에 저장':'📄 시트에 저장'}</b>으로 저장해 보세요.</p>`;return}
+   if(!data.daily.length){body.innerHTML=`<p class="sub">아직 저장된 매출이 없어요. 매출계산 아래 <b>${src==='vault'?'🔑 비밀키 저장':'📄 시트에 저장'}</b>으로 저장해 보세요.</p>`;return}
    if(view==='day'){const months=data.monthly.map(x=>x.ym);if(!ym||!months.includes(ym))ym=months[months.length-1];
      const i=months.indexOf(ym),mo=data.monthly[i],rows=data.daily.filter(r=>r.date.startsWith(ym));
      body.innerHTML=`<div class="sMon"><button type="button" data-mv="-1" ${i?'':'disabled'} aria-label="이전 달">‹</button><b>${ym.slice(0,4)}년 ${+ym.slice(5)}월</b><button type="button" data-mv="1" ${i<months.length-1?'':'disabled'} aria-label="다음 달">›</button></div>
@@ -1307,10 +1344,10 @@ get('data/config.json').then(c=>{GSheet.init(c);GSheet.ui()}).catch(()=>{});
    else{const tot=data.monthly.reduce((t,x)=>t+x.sum,0);
      body.innerHTML=`<div class="sSum"><div class="big"><small>전체 누적 매출</small><b>${won(tot)}</b></div></div>
       <table class="sTbl"><thead><tr><th>월</th><th class="n">근무일</th><th class="n">매출</th><th class="n">하루 평균</th></tr></thead><tbody>${data.monthly.slice().reverse().map(x=>`<tr><td>${x.ym.slice(0,4)}.${x.ym.slice(5)}</td><td class="n">${x.days}일</td><td class="n">${won(x.sum)}</td><td class="n">${won(x.avg)}</td></tr>`).join('')}</tbody></table>`}};
- const load=async()=>{body.innerHTML=`<p class="sub">${src==='phone'?'폰에서':'시트에서'} 불러오는 중…</p>`;
-   try{data=src==='phone'?await LocalSales.read():await GSheet.read();render()}catch(e){body.innerHTML=`<p class="sub" style="color:#ff9d9d">${esc(e.message)}</p>`;show()}};
+ const load=async()=>{body.innerHTML=`<p class="sub">${src==='vault'?'비밀키 기록에서':'시트에서'} 불러오는 중…</p>`;
+   try{data=src==='vault'?await Vault.read():await GSheet.read();render()}catch(e){body.innerHTML=`<p class="sub" style="color:#ff9d9d">${esc(e.message)}</p>`;show()}};
  badge.addEventListener('pointerdown',()=>GSheet.preload());
- window.openSales=w=>{if(w)src=w;show();if(w)src=w;m.querySelectorAll('.sSrc button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.src===src)));$('#salesOpen').hidden=src!=='sheet';$('#salesExport').hidden=src!=='phone';
+ window.openSales=w=>{if(w)src=w;show();if(w)src=w;m.querySelectorAll('.sSrc button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.src===src)));$('#salesOpen').hidden=src!=='sheet';$('#salesExport').hidden=src!=='vault';
    m.hidden=false;m.querySelector('[data-close]').focus();data=null;load()};
  badge.addEventListener('click',()=>openSales());
  m.querySelector('.sSrc').addEventListener('click',e=>{const b=e.target.closest('button[data-src]');if(!b)return;openSales(b.dataset.src)});

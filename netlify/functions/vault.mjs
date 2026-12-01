@@ -1,0 +1,36 @@
+// 비밀키 매출 기록 — 폰에서 비밀키로 잠근(암호화한) 덩어리만 받아 Netlify Blobs에 보관한다.
+// 서버는 비밀키도, 매출 내용(고객 이름·주소 등)도 모른다. id는 비밀키에서 만든 64자리 값이고 목록 조회는 없다.
+// GET  /api/vault?id=<64hex>            → { blob, etag } | 404
+// PUT  /api/vault { id, blob, etag }     → { etag }  (etag가 다르면 409 — 다른 기기가 먼저 저장함)
+import { getStore } from "@netlify/blobs";
+
+const okId = id => /^[0-9a-f]{64}$/.test(id || "");
+const MAXB = 3_000_000; // 암호문 최대 약 3MB (수년치 매출도 충분)
+
+export default async (req) => {
+  const store = getStore("kkurogi-vault");
+  const nc = { "Cache-Control": "no-store" };
+  try {
+    if (req.method === "GET") {
+      const id = new URL(req.url).searchParams.get("id");
+      if (!okId(id)) return Response.json({ error: "잘못된 요청" }, { status: 400 });
+      const r = await store.getWithMetadata(id, { type: "text" });
+      if (!r) return Response.json({ error: "없음" }, { status: 404, headers: nc });
+      return Response.json({ blob: r.data, etag: r.etag }, { headers: nc });
+    }
+    if (req.method === "PUT") {
+      const b = await req.json().catch(() => ({}));
+      if (!okId(b.id) || typeof b.blob !== "string" || !b.blob) return Response.json({ error: "잘못된 요청" }, { status: 400 });
+      if (b.blob.length > MAXB) return Response.json({ error: "기록이 너무 커요" }, { status: 413 });
+      const opt = b.etag ? { onlyIfMatch: b.etag } : { onlyIfNew: true };
+      const res = await store.set(b.id, b.blob, opt);
+      if (res && res.modified === false) return Response.json({ error: "다른 기기에서 먼저 저장했어요" }, { status: 409 });
+      return Response.json({ etag: res && res.etag });
+    }
+    return Response.json({ error: "GET 또는 PUT만 가능해요" }, { status: 405 });
+  } catch (e) {
+    return Response.json({ error: e.message || "저장소 오류" }, { status: 500 });
+  }
+};
+
+export const config = { path: "/api/vault" };
