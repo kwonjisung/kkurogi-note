@@ -5,8 +5,8 @@
 (function () {
   const KEY = "kk_gsheet", SCOPE = "https://www.googleapis.com/auth/drive.file";
   const API = "https://sheets.googleapis.com/v4/spreadsheets";
-  const DETAIL = "매출", DAILY = "일별 합계", MONTH = "월별 합계", LAYOUT = 2;
-  const HEAD = ["날짜", "순번", "고객", "태그", "주소", "시간", "PAT(분)", "중량(kg)", "항목", "금액", "확인 필요", "저장 시각"];
+  const DETAIL = "매출", DAILY = "일별 합계", MONTH = "월별 합계", LAYOUT = 3;
+  const HEAD = ["날짜", "순번", "고객", "태그", "주소", "시간", "PAT(분)", "중량(kg)", "항목", "금액", "확인 필요", "저장 시각", "원본(수정용)"]; // 원본 칸(숨김): 다시 불러와 고칠 때 부가서비스·인원까지 되살리는 용도
   const HEAD2 = ["날짜", "오더 수", "확인 필요", "예상 매출", "저장 시각"];
   const HEAD3 = ["월", "근무일", "오더 수", "확인 필요", "매출 합계", "하루 평균"];
   const ls = {
@@ -88,7 +88,7 @@
   const LOOK = {
     [DAILY]: { tab: "#ff8a3d", i: 0, w: [128, 76, 84, 120, 150], hide: [4], center: [0, 1, 2], fmt: { 1: '0"건"', 2: '0"건"', 3: MONEY }, warn: 2 },
     [MONTH]: { tab: "#4caf7d", i: 1, w: [90, 76, 84, 84, 130, 120], hide: [], center: [0, 1, 2, 3], fmt: { 1: '0"일"', 2: '0"건"', 3: '0"건"', 4: MONEY, 5: MONEY } },
-    [DETAIL]: { tab: "#8a8f98", i: 2, w: [128, 52, 96, 120, 240, 104, 72, 86, 280, 100, 84, 150], hide: [4, 8, 11], center: [0, 1, 5, 10], fmt: { 6: '0"분"', 7: '0.00"kg"', 9: MONEY }, warn: 10 }
+    [DETAIL]: { tab: "#8a8f98", i: 2, w: [128, 52, 96, 120, 240, 104, 72, 86, 280, 100, 84, 150, 80], hide: [4, 8, 11, 12], center: [0, 1, 5, 10], fmt: { 6: '0"분"', 7: '0.00"kg"', 9: MONEY }, warn: 10 }
   };
   async function setup(s) {
     const meta = await call("GET", `${API}/${s.id}?fields=sheets(properties(sheetId,title),bandedRanges(bandedRangeId))`);
@@ -99,6 +99,7 @@
       await call("PUT", `${API}/${s.id}/values/${encodeURIComponent(q(MONTH) + "!A1")}?valueInputOption=RAW`, { values: [HEAD3] });
     }
     s.sheets = Object.fromEntries(Object.entries(have).map(([t, x]) => [t, x.properties.sheetId]));
+    await call("PUT", `${API}/${s.id}/values/${encodeURIComponent(q(DETAIL) + "!A1")}?valueInputOption=RAW`, { values: [HEAD] }); // 예전 시트에도 새 머리줄(원본 칸) 반영
     const req = [];
     for (const [t, L] of Object.entries(LOOK)) {
       const id = s.sheets[t]; if (id == null) continue;
@@ -174,7 +175,7 @@
       const now = new Date().toLocaleString("ko-KR", { timeZone: "Asia/Seoul", hour12: false });
       const [yy, mm, dd] = date.split("-").map(Number), dayName = "일월화수목금토"[new Date(yy, mm - 1, dd).getDay()];
       const label = `${date} (${dayName})`; // 시트에 보이는 날짜: 2026-12-01 (화)
-      const rows = orders.map(o => [label, o.seq ?? "", o.name || "", (o.tags || []).join(", "), o.address || "", o.time || "", Number(o.pat) || 0, Number(o.weight) || "", o.items || "", o.sum, o.cx || (o.warn ? "확인 필요" : ""), now]);
+      const rows = orders.map(o => [label, o.seq ?? "", o.name || "", (o.tags || []).join(", "), o.address || "", o.time || "", Number(o.pat) || 0, Number(o.weight) || "", o.items || "", o.sum, o.cx || (o.warn ? "확인 필요" : ""), now, o.raw ? JSON.stringify(o.raw) : ""]);
       const live = orders.filter(o => !o.cx); // 주문 후 취소 건은 오더 수에서 뺌 (매출 칸에는 0원 또는 보전 금액으로 남음)
       const daily = [[label, live.length, live.filter(o => o.warn).length, total, now]];
       const write = async s => {
@@ -193,6 +194,16 @@
         await getToken(true); const ns = await create();
         const r = await write(ns); r.newSheet = true; return r;
       }
+    },
+    // 저장한 하루를 다시 꺼내기 (매출계산에 불러와서 수정용) — 원본 칸이 있으면 그대로, 없으면(예전 저장) 보이는 값으로
+    async readDay(date) {
+      const s = ls.get(); if (!s) throw new Error("구글시트가 연결돼 있지 않아요");
+      const d = await call("GET", `${API}/${s.id}/values/${encodeURIComponent(q(DETAIL) + "!A2:M")}?valueRenderOption=UNFORMATTED_VALUE`);
+      return (d.values || []).filter(r => String(r[0] || "").slice(0, 10) === date).map(r => {
+        let raw = null; try { raw = r[12] ? JSON.parse(r[12]) : null; } catch (e) {}
+        const chk = String(r[10] || "");
+        return { raw, seq: r[1] ?? "", name: r[2] || "", tags: r[3] || "", address: r[4] || "", time: r[5] || "", pat: +r[6] || 0, weight: r[7] === "" || r[7] == null ? "" : +r[7], items: r[8] || "", sum: +r[9] || 0, cx: /취소/.test(chk) ? chk : "" };
+      });
     },
     open() { const s = ls.get(); if (s) window.open(s.url, "_blank", "noopener"); },
     // 연결된 시트에서 일별 합계를 읽어 와서 일별·월별로 정리 (보기 화면용)
