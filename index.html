@@ -262,7 +262,7 @@ tr.hl td{background:rgba(255,138,61,.14);color:var(--acc);font-weight:700}tr.hl 
 .gs{padding:14px 16px;margin-top:0}.gsHd{display:flex;justify-content:space-between;align-items:center;gap:8px}.gsHd small{color:var(--mute);font-size:12px}
 .gsRow{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.gsRow .btn{flex:1 1 180px}
 .gsDate{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.gsDate input{height:44px;border:0;border-radius:10px;background:var(--line);color:var(--ink);padding:0 10px;font-size:15px;color-scheme:dark}
-.gsBtns{flex:1 1 220px;display:flex;gap:8px;flex-wrap:wrap}.gsBtns .btn{flex:1 1 130px}.gsHelp{margin:10px 0 0;padding-left:18px;font-size:12px;color:var(--mute);line-height:1.55}.gsHelp li{margin:3px 0}.mbox.cl{max-height:88vh;display:flex;flex-direction:column}.clNow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.clNow div{background:var(--line);border-radius:10px;padding:8px 10px}.clNow small{display:block;font-size:11px;color:var(--mute)}.clNow b{font-size:15px}.clList{overflow:auto;flex:1;min-height:0}.clDay{font-size:12px;color:var(--mute);margin:12px 0 4px;font-weight:700}.clIt{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.5}.clIt b{flex:0 0 auto;color:var(--acc);font-size:12px;min-width:40px}.clIt.cur b{color:#9be3b8}.clMore{width:100%;margin-top:10px}.ver{cursor:pointer;-webkit-user-select:none;user-select:none}.gsDate{max-width:220px}.svWays{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.gsBtns{flex:1 1 220px;display:flex;gap:8px;flex-wrap:wrap}.gsBtns .btn{flex:1 1 130px}.gsHelp{margin:10px 0 0;padding-left:18px;font-size:12px;color:var(--mute);line-height:1.55}.gsHelp li{margin:3px 0}.mbox.cl{max-height:88vh;display:flex;flex-direction:column}.clNow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.clNow div{background:var(--line);border-radius:10px;padding:8px 10px}.clNow small{display:block;font-size:11px;color:var(--mute)}.clNow b{font-size:15px}.clList{overflow:auto;flex:1;min-height:0}.clDay{font-size:12px;color:var(--mute);margin:12px 0 4px;font-weight:700}.clIt{border-bottom:1px solid var(--line);font-size:13px}.clIt summary{display:flex;gap:8px;align-items:center;padding:9px 0;cursor:pointer;list-style:none}.clIt summary::-webkit-details-marker{display:none}.clIt summary::after{content:'▾';margin-left:auto;color:var(--mute);font-size:11px;transition:transform .15s}.clIt[open] summary::after{transform:rotate(180deg)}.clIt summary span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}.clIt em{font-style:normal;font-weight:700;color:#ffb067}.clIt b{flex:0 0 auto;color:var(--mute);font-size:12px;min-width:40px}.clIt.cur b{color:#9be3b8}.clIt p{margin:0 0 10px 48px;font-size:12px;line-height:1.6;color:var(--mute)}.clIt p small{display:block;margin-top:2px;opacity:.7}.clMore{width:100%;margin-top:10px}.ver{cursor:pointer;-webkit-user-select:none;user-select:none}.gsDate{max-width:220px}.svWays{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .svWay{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .svWay h4{margin:0;font-size:14px}.svSt{font-size:11px;color:var(--mute);min-height:1.2em;margin-top:-4px}.svSt.on{color:#9be3b8}
 .svWay>.btn{width:100%;min-height:44px;padding:0 6px;font-size:14px}
@@ -343,7 +343,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v1.86 · 2026.12.01</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v1.87 · 2026.12.01</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -740,7 +740,9 @@ const VIS={days:14,load:null};
  const wd=d=>'일월화수목금토'[new Date(d+'T00:00').getDay()];
  const draw=()=>{const it=data.items,c=cur(),last=it[0];
    $('#clNow').innerHTML=`<div><small>지금 버전</small><b>${esc(c)}</b></div><div><small>마지막 업데이트</small><b>${esc(last.date.slice(5).replace('-','/'))} (${wd(last.date)}) ${esc(last.time)}</b></div>`;
-   let h='',day='';it.slice(0,shown).forEach(x=>{if(x.date!==day){day=x.date;h+=`<div class="clDay">${+x.date.slice(5,7)}월 ${+x.date.slice(8)}일 (${wd(x.date)})</div>`}h+=`<div class="clIt${x.v===c?' cur':''}"><b>${esc(x.v)}</b><span>${esc(x.text)}</span></div>`});
+   const hl=t=>esc(t).replace(/\[([^\]]+)\]/g,'<em>$1</em>');
+   let h='',day='';it.slice(0,shown).forEach(x=>{if(x.date!==day){day=x.date;h+=`<div class="clDay">${+x.date.slice(5,7)}월 ${+x.date.slice(8)}일 (${wd(x.date)})</div>`}
+     h+=`<details class="clIt${x.v===c?' cur':''}"><summary><b>${esc(x.v)}</b><span>${x.sum?hl(x.sum):esc(x.text)}</span></summary><p>${esc(x.text)}<small>${esc(x.time)}</small></p></details>`});
    if(it.length>shown)h+=`<button type="button" class="btn ghost clMore">이전 기록 더 보기 (${it.length-shown}개)</button>`;$('#clList').innerHTML=h};
  const open=async()=>{m.hidden=false;KLOG.add('info','업데이트 기록 열림');
    try{data=data||await get('data/changelog.json');draw()}catch(e){$('#clList').innerHTML='<p class="sub">업데이트 기록을 불러오지 못했어요</p>'}};
