@@ -209,7 +209,6 @@
    "fee": 41400,
    "unit": "건",
    "replaceDelivery": true,
-   "max": 1,
    "note": "(무게 상관없이)"
   },
   {
