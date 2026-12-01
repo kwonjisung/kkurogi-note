@@ -64,13 +64,13 @@
   const label = d => `${d} (${dayName(d)})`;
   const list = doc => Object.values(doc.days || {}).sort((a, b) => a.date.localeCompare(b.date));
   const summarize = days => {
-    const daily = days.map(d => ({ date: d.date, label: label(d.date), n: d.n, w: d.w, sum: d.sum }));
+    const daily = days.map(d => ({ date: d.date, label: label(d.date), n: d.n, w: d.w, c: d.c || 0, sum: d.sum }));
     const by = new Map();
     daily.forEach(r => { const m = r.date.slice(0, 7), o = by.get(m) || { ym: m, days: 0, n: 0, w: 0, sum: 0 }; o.days++; o.n += r.n; o.w += r.w; o.sum += r.sum; by.set(m, o); });
     const monthly = [...by.values()].sort((a, b) => a.ym.localeCompare(b.ym)).map(o => ({ ...o, avg: Math.round(o.sum / Math.max(1, o.days)) }));
     return { daily, monthly };
   };
-  const pickRow = o => ({ seq: o.seq ?? "", name: o.name || "", tags: Array.isArray(o.tags) ? o.tags.join(", ") : (o.tags || ""), address: o.address || "", time: o.time || "", pat: Number(o.pat) || 0, weight: Number(o.weight) || "", items: o.items || "", sum: Number(o.sum) || 0, warn: !!o.warn });
+  const pickRow = o => ({ cx: o.cx || "", ...(o.raw ? { raw: o.raw } : {}), seq: o.seq ?? "", name: o.name || "", tags: Array.isArray(o.tags) ? o.tags.join(", ") : (o.tags || ""), address: o.address || "", time: o.time || "", pat: Number(o.pat) || 0, weight: Number(o.weight) || "", items: o.items || "", sum: Number(o.sum) || 0, warn: !!o.warn });
   const now = () => new Date().toLocaleString("ko-KR", { timeZone: "Asia/Seoul", hour12: false });
   let xp = null;
   const xlsx = () => window.XLSX ? Promise.resolve(window.XLSX) : xp || (xp = new Promise((ok, no) => {
@@ -104,10 +104,13 @@
     async save(date, orders, total) {
       let replaced = false;
       const doc = await update(doc => { replaced = !!doc.days[date];
-        doc.days[date] = { date, n: orders.length, w: orders.filter(o => o.warn).length, sum: total, orders: orders.map(pickRow), savedAt: now() }; return doc; });
+        const live = orders.filter(o => !o.cx);
+        doc.days[date] = { date, n: live.length, w: live.filter(o => o.warn).length, c: orders.length - live.length, sum: total, orders: orders.map(pickRow), savedAt: now() }; return doc; });
       const m = summarize(list(doc)).monthly.find(x => x.ym === date.slice(0, 7));
       return { replaced, month: m ? { ym: m.ym, days: m.days, sum: m.sum } : null };
     },
+    // 저장한 하루를 다시 꺼내기 (매출계산에 불러와서 수정용)
+    async getDay(date) { const k = await restore(); if (!k) throw new Error("비밀키를 먼저 입력해 주세요"); const cur = await fetchDoc(k); return cur && cur.doc.days[date] || null; },
     async read() { const k = await restore(); if (!k) throw new Error("비밀키를 먼저 입력해 주세요"); const cur = await fetchDoc(k); return summarize(cur ? list(cur.doc) : []); },
     async exportXlsx() {
       const k = await restore(); if (!k) throw new Error("비밀키를 먼저 입력해 주세요");
@@ -115,9 +118,9 @@
       if (!days.length) throw new Error("저장된 매출이 없어요");
       const { daily, monthly } = summarize(days), wb = X.utils.book_new();
       const add = (name, aoa, cols) => { const ws = X.utils.aoa_to_sheet(aoa); ws["!cols"] = cols.map(w => ({ wch: w })); X.utils.book_append_sheet(wb, ws, name); };
-      add("일별 합계", [["날짜", "오더", "확인 필요", "매출"], ...daily.slice().reverse().map(r => [r.label, r.n, r.w, r.sum])], [17, 6, 9, 12]);
+      add("일별 합계", [["날짜", "오더", "취소", "확인 필요", "매출"], ...daily.slice().reverse().map(r => [r.label, r.n, r.c, r.w, r.sum])], [17, 6, 6, 9, 12]);
       add("월별 합계", [["월", "근무일", "오더", "매출", "하루 평균"], ...monthly.slice().reverse().map(m => [m.ym, m.days, m.n, m.sum, m.avg])], [9, 7, 6, 12, 11]);
-      add("매출", [HEAD, ...days.slice().reverse().flatMap(d => d.orders.map(o => [label(d.date), o.seq, o.name, o.tags, o.address, o.time, o.pat, o.weight, o.items, o.sum, o.warn ? "확인 필요" : "", d.savedAt]))], [17, 5, 8, 10, 28, 9, 7, 8, 40, 10, 9, 19]);
+      add("매출", [HEAD, ...days.slice().reverse().flatMap(d => d.orders.map(o => [label(d.date), o.seq, o.name, o.tags, o.address, o.time, o.pat, o.weight, o.items, o.sum, o.cx || (o.warn ? "확인 필요" : ""), d.savedAt]))], [17, 5, 8, 10, 28, 9, 7, 8, 40, 10, 9, 19]);
       const name = `꾸러기매출_${new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" })}.xlsx`;
       return { blob: new Blob([X.write(wb, { bookType: "xlsx", type: "array" })], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), name, days: days.length };
     },
@@ -127,9 +130,10 @@
       const rows = X.utils.sheet_to_json(ws, { header: 1, raw: true }).slice(1).filter(r => /^\d{4}-\d{2}-\d{2}/.test(String(r[0] || "")));
       const by = new Map();
       for (const r of rows) { const d = String(r[0]).slice(0, 10), x = by.get(d) || { date: d, orders: [], savedAt: r[11] || "" };
-        x.orders.push(pickRow({ seq: r[1], name: r[2], tags: r[3], address: r[4], time: r[5], pat: r[6], weight: r[7], items: r[8], sum: r[9], warn: !!r[10] })); by.set(d, x); }
+        const chk = String(r[10] || ""), cx = /취소/.test(chk) ? chk : "";
+        x.orders.push(pickRow({ cx, seq: r[1], name: r[2], tags: r[3], address: r[4], time: r[5], pat: r[6], weight: r[7], items: r[8], sum: r[9], warn: !cx && !!chk })); by.set(d, x); }
       if (!by.size) throw new Error("파일에 매출 기록이 없어요");
-      await update(doc => { by.forEach(x => { doc.days[x.date] = { ...x, n: x.orders.length, w: x.orders.filter(o => o.warn).length, sum: x.orders.reduce((t, o) => t + o.sum, 0) }; }); });
+      await update(doc => { by.forEach(x => { const live = x.orders.filter(o => !o.cx); doc.days[x.date] = { ...x, n: live.length, w: live.filter(o => o.warn).length, c: x.orders.length - live.length, sum: x.orders.reduce((t, o) => t + o.sum, 0) }; }); });
       return { days: by.size, orders: rows.length };
     }
   };

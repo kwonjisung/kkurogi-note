@@ -157,7 +157,7 @@ section[hidden]{display:none}
 .tools h3{margin:0}
 .orders{display:grid;gap:10px}
 .o{background:var(--card);border-radius:12px;padding:12px 14px;border:1px solid transparent}
-.o.chk{border-color:var(--warn)}
+.o.chk{border-color:var(--warn)}.o.cx{opacity:.72;border:1px dashed #6b6f78}.o.cx .nm,.o.cx .addr{text-decoration:line-through;text-decoration-color:#8a8f98}.tg.cxt{background:#5a2328;color:#ffb3b3;border-color:#8a3a41}.comp{display:flex;align-items:center;gap:8px;font-size:13px;flex:1 1 100%;flex-wrap:wrap;white-space:nowrap}.comp input{width:20px;height:20px;min-height:0;flex:0 0 20px;margin:0;accent-color:var(--acc)}.comp small{color:var(--mute);font-size:11px;white-space:normal}.cxBtns{display:inline-flex;gap:6px;margin-left:auto}.cxb{min-height:36px;font-size:12px;padding:0 10px;color:#ffb3b3}
 .oh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .oh .seq{color:var(--mute);font-size:13px;min-width:22px}
 .oh .nm{font-weight:600;flex:1 1 120px}
@@ -273,7 +273,7 @@ tr.hl td{background:rgba(255,138,61,.14);color:var(--acc);font-weight:700}tr.hl 
 .gsBadge{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;font-weight:600;color:#9be3b8;background:rgba(76,175,125,.12);border:1px solid rgba(76,175,125,.35);border-radius:999px;padding:4px 10px;min-height:30px;cursor:pointer;white-space:nowrap}
 .gsBadge[hidden]{display:none}.gsBadge i{width:8px;height:8px;border-radius:50%;background:#4caf7d;box-shadow:0 0 0 3px rgba(76,175,125,.25)}
 .mbox.sales{max-height:86vh}.sHd{display:flex;justify-content:space-between;align-items:center;gap:8px}.sHd h2{margin:0}
-.sSrc{margin:10px 0 0}.sSrc[hidden]{display:none}.sTab{margin:10px 0}.sMon{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}
+.sSrc{margin:10px 0 0}.sSrc[hidden]{display:none}.sTab{margin:10px 0}.sEd{border:0;background:var(--line);color:var(--ink);border-radius:8px;font-size:12px;padding:6px 8px;cursor:pointer;white-space:nowrap}.sCx{color:#ffb3b3;font-size:11px}.sMon{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}
 .sMon button{min-width:44px;min-height:40px;border:0;border-radius:10px;background:var(--line);color:var(--ink);font-size:16px;cursor:pointer}.sMon button:disabled{opacity:.3}
 .sMon b{font-size:16px}
 .sSum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.sSum div{background:var(--line);border-radius:10px;padding:8px 10px}.sSum small{display:block;font-size:11px;color:var(--mute)}.sSum b{font-size:15px}
@@ -343,7 +343,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v1.88 · 2026.12.01</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v1.89 · 2026.12.01</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -893,13 +893,18 @@ function hasDeliveryFor(o){return st.orders.some(x=>x!==o&&has(x,'배송')&&nm(x
 function isTripAssembly(o){return (Number(o.pat)||0)>0&&(has(o,'서비스')||has(o,'설치'))&&!has(o,'배송')&&!hasDeliveryFor(o)}
 // 같은 이름·같은 주소로 배송 카드가 여러 장이면(오더 2개) 무게를 합쳐 한 번만 구간 요금 → 첫 카드에 합산, 나머지는 0원
 const repOf=o=>F.addons.find(x=>x.replaceDelivery&&((o.adds||{})[x.id]||0)>0);
-const delPriced=o=>!repOf(o)&&(Number(o.weight)||0)>0&&(has(o,'배송')||has(o,'반품')||(!(Number(o.pat)||0)&&!has(o,'서비스')));
+const delPriced=o=>!o.cancel&&!repOf(o)&&(Number(o.weight)||0)>0&&(has(o,'배송')||has(o,'반품')||(!(Number(o.pat)||0)&&!has(o,'서비스')));
 // 반품이 붙은 오더는 합산하지 않고 따로 계산 (배송끼리만 합산)
 const grpable=o=>delPriced(o)&&!has(o,'반품');
 function delGroup(o){if(!grpable(o)||!nm(o)||!ad(o))return[o];return st.orders.filter(x=>grpable(x)&&nm(x)===nm(o)&&ad(x)===ad(o))}
 const kgs=v=>(Math.round(v*100)/100).toString();
 function price(o){const lines=[],warns=[];
   const pat=Number(o.pat)||0,kg=Number(o.weight)||0;
+  // 주문 후 고객 취소: 매출 0원. PAT 200분 초과 + CS 사전 접수 건은 '취소 보전'을 직접 체크하면 조립비의 30%
+  if(o.cancel){const c=F.cancel,ok=pat>c.minPat;
+    if(o.comp&&ok){const a=asmFee(pat);lines.push([`취소 보전 (조립비 ${num(a.fee)}의 ${Math.round(c.rate*100)}%)`,Math.round(a.fee*c.rate)])}
+    else lines.push(['주문 후 고객 취소',0]);
+    return{lines,warns,sum:lines.reduce((s,l)=>s+l[1],0)}}
   if(pat>0){const a=asmFee(pat);lines.push([a.label,a.fee])}
   if(isTripAssembly(o)&&!o.tripOff){const t=F.addons.find(x=>x.id==='trip');lines.push(['출장비 (배송 없는 조립)',t?t.fee:0])}
   // 반품 건 단가 = 배송 건과 동일 (무게 구간 그대로)
@@ -930,6 +935,13 @@ function renderOrders(){if(tidy())toast('잘린 카드 조각을 합쳤어요');
   $('#orders').innerHTML=!st.orders.length?`<div class="card empty">캡처를 올리면 오더별 매출이 여기에 나와요.</div>`:st.orders.map((o,i)=>{
     const p=price(o);total+=p.sum;if(p.warns.length)chk++;
     const svc=has(o,'서비스')&&!(Number(o.pat)>0);
+    if(o.cancel){const ok=(Number(o.pat)||0)>F.cancel.minPat;
+      return`<article class="o cx" data-i="${i}" data-id="${esc(o.id)}">
+      <div class="oh"><span class="seq">${esc(o.seq??'')}</span><span class="nm">${esc(o.name||'이름 없음')}</span><span class="tg cxt">${o.comp&&ok?'취소 보전':'주문 후 취소'}</span>${(o.tags||[]).map(t=>`<span class="tg">${esc(t)}</span>`).join('')}<span class="fee">${won(p.sum)}</span></div>
+      ${o.address?`<div class="addr">${esc(o.address)}${o.time?' · '+esc(o.time):''}</div>`:''}
+      <div class="lines">${p.lines.map(l=>`<div class="ln"><span>${esc(l[0])}</span><span class="n">${num(l[1])}</span></div>`).join('')}</div>
+      <div class="edit">${ok?`<label class="comp"><input type="checkbox" data-f="comp" ${o.comp?'checked':''}> 취소 보전 ${Math.round(F.cancel.rate*100)}% <small>(PAT ${F.cancel.minPat}분 초과 · CS 사전 접수 건)</small></label>`:''}
+        <button type="button" class="btn" data-act="uncancel">↩︎ 취소 되돌리기</button><button type="button" class="x" data-act="del">삭제</button></div></article>`}
     return`<article class="o${p.warns.length?' chk':''}" data-i="${i}" data-id="${esc(o.id)}">
       <div class="oh"><span class="seq">${esc(o.seq??'')}</span><span class="nm">${esc(o.name||'이름 없음')}</span>${o.fixed?`<span class="tg fix">시간지정 ${esc(o.fixed)}</span>`:''}${(o.tags||[]).map(t=>`<span class="tg">${esc(t)}</span>`).join('')}<span class="fee">${won(p.sum)}</span></div>
       ${o.address?`<div class="addr">${esc(o.address)}${o.time?' · '+esc(o.time):''}</div>`:''}
@@ -945,18 +957,19 @@ function renderOrders(){if(tidy())toast('잘린 카드 조각을 합쳤어요');
         <select data-f="add" aria-label="부가서비스 추가"><option value="">+ 부가서비스</option>${addOpts.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} ${num(x.fee)}</option>`).join('')}</select>
         ${Object.entries(o.adds||{}).filter(([,n])=>n>0).map(([id,n])=>{const x=F.addons.find(a=>a.id===id);if(!x)return'';const mx=x.max||99;
           return`<span class="chip"><span>${esc(x.name)}</span><button type="button" data-act="unadd" data-id="${esc(id)}" aria-label="${esc(x.name)} 하나 빼기">−</button>${mx>1?`<b class="cn" aria-live="polite">${n}</b><button type="button" data-act="add1" data-id="${esc(id)}" aria-label="${esc(x.name)} 하나 더" ${n>=mx?'disabled':''}>+</button>`:''}</span>`}).join('')}
-        <button type="button" class="x" data-act="del">삭제</button>
+        <span class="cxBtns"><button type="button" class="btn cxb" data-act="cancel" title="고객이 주문 후 취소 — 기록은 남기고 0원(또는 보전)">주문 후 취소</button><button type="button" class="x" data-act="del" title="진행 전 취소 — 목록에서 지움">삭제</button></span>
       </div></article>`}).join('');
   $('#cnt').textContent=`오더 ${st.orders.length}건`;
   $('#total').textContent=won(total);
-  $('#sumLine').innerHTML=`오더 ${st.orders.length}건`+(chk?` · <em>확인 필요 ${chk}건</em>`:'');
+  const cxN=st.orders.filter(o=>o.cancel).length;
+  $('#sumLine').innerHTML=`오더 ${st.orders.length-cxN}건`+(cxN?` · 취소 ${cxN}`:'')+(chk?` · <em>확인 필요 ${chk}건</em>`:'');
   // 오늘 현황: 고객(이름+주소)별로 묶어서 배송만 / 배송+조립 / 조립(배송 없는 출장조립) / 기타, 조립 총 시간
-  {const g=new Map();st.orders.forEach(o=>{const k=(nm(o)||ad(o))?nm(o)+'|'+ad(o):'#'+o.id;const v=g.get(k)||{del:0,asm:0,etc:0};
+  {const live=st.orders.filter(o=>!o.cancel),g=new Map();live.forEach(o=>{const k=(nm(o)||ad(o))?nm(o)+'|'+ad(o):'#'+o.id;const v=g.get(k)||{del:0,asm:0,etc:0};
      if(has(o,'배송')||has(o,'반품'))v.del=1;else if((Number(o.pat)||0)>0)v.asm=1;else v.etc=1;
      if((Number(o.pat)||0)>0)v.asm=1;g.set(k,v)});
    let d=0,da=0,a=0,e=0;g.forEach(v=>{if(v.del&&v.asm)da++;else if(v.del)d++;else if(v.asm)a++;else e++});
-   const pat=st.orders.reduce((t,o)=>t+(Number(o.pat)||0),0),h=Math.floor(pat/60),m=pat%60;
-   const chips=[d&&`배송 <b>${d}</b>`,da&&`배송+조립 <b>${da}</b>`,a&&`조립 <b>${a}</b>`,e&&`기타 <b>${e}</b>`,pat&&`조립 총 <b>${pat}</b>분${h?`<small> (${h}시간${m?` ${m}분`:''})</small>`:''}`].filter(Boolean);
+   const pat=live.reduce((t,o)=>t+(Number(o.pat)||0),0),h=Math.floor(pat/60),m=pat%60;
+   const chips=[d&&`배송 <b>${d}</b>`,da&&`배송+조립 <b>${da}</b>`,a&&`조립 <b>${a}</b>`,e&&`기타 <b>${e}</b>`,pat&&`조립 총 <b>${pat}</b>분${h?`<small> (${h}시간${m?` ${m}분`:''})</small>`:''}`,cxN&&`취소 <b>${cxN}</b>`].filter(Boolean);
    const K=$('#kinds');K.innerHTML=chips.join('<i>·</i>');K.title=`조립 총 ${pat}분`;K.hidden=!chips.length;
    // 한 줄을 넘으면 글씨를 조금씩 줄여서 맞춤 (최소 10px)
    K.style.fontSize='';if(!K.hidden){let f=12.5;while(K.scrollWidth>K.clientWidth+1&&f>10){f-=.5;K.style.fontSize=f+'px'}}}
@@ -983,6 +996,7 @@ async function addAddon(o,id,sel){o.adds=o.adds||{};const x=F.addons.find(a=>a.i
   const mx=x.max||99;o.adds[id]=Math.min(mx,(o.adds[id]||0)+1);renderOrders()}
 $('#orders').addEventListener('change',e=>{const el=e.target,card=el.closest('.o');if(!card)return;const o=st.orders[card.dataset.i];const f=el.dataset.f;
   if(f==='name'){o.name=el.value.trim().slice(0,40)||'직접 추가'}
+  else if(f==='comp'){o.comp=el.checked}
   else if(f==='pat'){o.pat=Math.max(0,parseInt(el.value,10)||0);o.unsure=false}
   else if(f==='weight'){o.weight=el.value===''?null:Math.max(0,parseFloat(el.value)||0);o.unsure=false}
   else if(f==='svc'){const was=o.svc;o.svc=el.value;o.svcOk=true;o.adds=o.adds||{};
@@ -994,6 +1008,8 @@ $('#orders').addEventListener('change',e=>{const el=e.target,card=el.closest('.o
   renderOrders()});
 $('#orders').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const i=Number(b.closest('.o').dataset.i),o=st.orders[i];
   if(b.dataset.act==='del'){st.orders.splice(i,1);toast('삭제했어요')}
+  if(b.dataset.act==='cancel'){o.cancel=true;o.comp=false;toast('주문 후 취소로 표시했어요 (0원)')}
+  if(b.dataset.act==='uncancel'){o.cancel=false;o.comp=false;toast('취소를 되돌렸어요')}
   if(b.dataset.act==='svcok'){o.svcOk=true}
   if(b.dataset.act==='trip'){o.tripOff=!o.tripOff}
   if(b.dataset.act==='unadd'){o.adds[b.dataset.id]=Math.max(0,(o.adds[b.dataset.id]||0)-1)}
@@ -1332,7 +1348,7 @@ const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);re
 {// 기본 날짜는 내일 (일정을 미리 기록하는 용도)
  const tomorrow=()=>new Date(Date.now()+864e5).toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
  const d=$('#gsDate');d.value=tomorrow();
- window.saveRows=()=>st.orders.map(o=>{const p=price(o);return{...o,items:p.lines.map(l=>`${l[0]} ${num(l[1])}`).join(' / '),sum:p.sum,warn:p.warns.length>0}});
+ window.saveRows=()=>st.orders.map(o=>{const p=price(o);return{...o,items:p.lines.map(l=>`${l[0]} ${num(l[1])}`).join(' / '),sum:p.sum,warn:p.warns.length>0,cx:o.cancel?(o.comp&&(Number(o.pat)||0)>F.cancel.minPat?'취소 보전':'취소'):'',raw:JSON.parse(JSON.stringify(o))}});
  const dlabel=v=>`${v} (${'일월화수목금토'[new Date(v+'T00:00').getDay()]})`;
  // 🔑 비밀키로 저장 (js/vault.js) — 비밀키가 없으면 먼저 입력창
  window.vaultAsk=()=>new Promise(res=>{const m=$('#vkModal'),i1=$('#vkIn'),i2=$('#vkIn2'),msg=$('#vkMsg'),ok=$('#vkOk');let step=1,done=false;
@@ -1359,7 +1375,7 @@ const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);re
    if(!await needKey())return;
    const rows=saveRows(),total=rows.reduce((t,r)=>t+r.sum,0);b.disabled=true;s.classList.remove('err');s.textContent='비밀키로 잠가서 저장하는 중…';
    try{const r=await Vault.save(d.value,rows,total);KLOG.add('info','비밀키 기록 저장 '+d.value);
-     s.textContent=`🔑 ${dlabel(d.value)} · 오더 ${rows.length}건 · ${won(total)} 저장했어요${r.replaced?' (그날 내용을 새로 바꿈)':''}`+(r.month?` · ${+r.month.ym.slice(5)}월 누적 ${r.month.days}일 ${won(r.month.sum)}`:'');toast('비밀키 기록에 저장했어요')}
+     s.textContent=`🔑 ${dlabel(d.value)} · 오더 ${rows.filter(r=>!r.cx).length}건${rows.some(r=>r.cx)?` · 취소 ${rows.filter(r=>r.cx).length}`:''} · ${won(total)} 저장했어요${r.replaced?' (그날 내용을 새로 바꿈)':''}`+(r.month?` · ${+r.month.ym.slice(5)}월 누적 ${r.month.days}일 ${won(r.month.sum)}`:'');toast('비밀키 기록에 저장했어요')}
    catch(err){s.classList.add('err');s.textContent=err.message}
    b.disabled=false});
  $('#lsView').addEventListener('click',async()=>{if(await needKey())window.openSales&&openSales('vault')});
@@ -1386,7 +1402,7 @@ const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);re
    if(!d.value){toast('날짜를 골라 주세요');d.focus();return}
    const rows=saveRows(),total=rows.reduce((t,r)=>t+r.sum,0);
    b.disabled=true;s.classList.remove('err');s.textContent=GSheet.linked()?'시트에 저장하는 중…':'구글 로그인 창에서 허용해 주세요…';
-   try{const r=await GSheet.save(d.value,rows,total);s.textContent=`${d.value} (${'일월화수목금토'[new Date(d.value+'T00:00').getDay()]}) · 오더 ${rows.length}건 · ${won(total)} 저장했어요${r.replaced?' (그날 내용을 새로 바꿈)':''}`+(r.month?` · ${+r.month.ym.slice(5)}월 누적 ${r.month.days}일 ${won(r.month.sum)}`:'')+(r.newSheet?' · 권한 문제로 이 계정에 새 시트를 만들어 저장했어요':'');toast('내 구글시트에 저장했어요')}
+   try{const r=await GSheet.save(d.value,rows,total);s.textContent=`${d.value} (${'일월화수목금토'[new Date(d.value+'T00:00').getDay()]}) · 오더 ${rows.filter(r=>!r.cx).length}건${rows.some(r=>r.cx)?` · 취소 ${rows.filter(r=>r.cx).length}`:''} · ${won(total)} 저장했어요${r.replaced?' (그날 내용을 새로 바꿈)':''}`+(r.month?` · ${+r.month.ym.slice(5)}월 누적 ${r.month.days}일 ${won(r.month.sum)}`:'')+(r.newSheet?' · 권한 문제로 이 계정에 새 시트를 만들어 저장했어요':'');toast('내 구글시트에 저장했어요')}
    catch(err){s.classList.add('err');s.textContent=err.message+(err.raw?` (구글: ${err.raw})`:'')}
    b.disabled=false;ui()});
  $('#gsOpen').addEventListener('click',()=>GSheet.open());
@@ -1409,7 +1425,7 @@ get('data/config.json').then(c=>{GSheet.init(c);GSheet.ui()}).catch(()=>{});
      const i=months.indexOf(ym),mo=data.monthly[i],rows=data.daily.filter(r=>r.date.startsWith(ym));
      body.innerHTML=`<div class="sMon"><button type="button" data-mv="-1" ${i?'':'disabled'} aria-label="이전 달">‹</button><b>${ym.slice(0,4)}년 ${+ym.slice(5)}월</b><button type="button" data-mv="1" ${i<months.length-1?'':'disabled'} aria-label="다음 달">›</button></div>
       <div class="sSum"><div class="big"><small>이달 매출</small><b>${won(mo.sum)}</b></div><div><small>근무일</small><b>${mo.days}일</b></div><div><small>오더</small><b>${mo.n}건</b></div><div><small>하루 평균</small><b>${won(mo.avg)}</b></div></div>
-      <table class="sTbl"><thead><tr><th>날짜</th><th class="n">오더</th><th class="n">매출</th></tr></thead><tbody>${rows.slice().reverse().map(r=>`<tr class="${r.w?'w ':''}${wd(r.date)===0?'sun':wd(r.date)===6?'sat':''}"><td>${+r.date.slice(5,7)}/${+r.date.slice(8)} (${dn(r.date)})</td><td class="n">${r.n}건</td><td class="n">${won(r.sum)}</td></tr>`).join('')}</tbody></table>`}
+      <table class="sTbl"><thead><tr><th>날짜</th><th class="n">오더</th><th class="n">매출</th>${src==='vault'?'<th></th>':''}</tr></thead><tbody>${rows.slice().reverse().map(r=>`<tr class="${r.w?'w ':''}${wd(r.date)===0?'sun':wd(r.date)===6?'sat':''}"><td>${+r.date.slice(5,7)}/${+r.date.slice(8)} (${dn(r.date)})</td><td class="n">${r.n}건${r.c?`<small class="sCx"> 취소${r.c}</small>`:''}</td><td class="n">${won(r.sum)}</td>${src==='vault'?`<td class="n"><button type="button" class="sEd" data-edit="${r.date}" aria-label="${r.date} 불러와서 수정">✏️ 수정</button></td>`:''}</tr>`).join('')}</tbody></table>${src==='vault'?'<p class="sub" style="font-size:12px;margin-top:8px">✏️ 수정: 그날 오더를 매출계산에 불러와요. 취소 표시 등을 고친 뒤 <b>비밀키로 저장</b>하면 그날 기록이 바뀌어요.</p>':''}`}
    else{const tot=data.monthly.reduce((t,x)=>t+x.sum,0);
      body.innerHTML=`<div class="sSum"><div class="big"><small>전체 누적 매출</small><b>${won(tot)}</b></div></div>
       <table class="sTbl"><thead><tr><th>월</th><th class="n">근무일</th><th class="n">매출</th><th class="n">하루 평균</th></tr></thead><tbody>${data.monthly.slice().reverse().map(x=>`<tr><td>${x.ym.slice(0,4)}.${x.ym.slice(5)}</td><td class="n">${x.days}일</td><td class="n">${won(x.sum)}</td><td class="n">${won(x.avg)}</td></tr>`).join('')}</tbody></table>`}};
@@ -1422,6 +1438,17 @@ get('data/config.json').then(c=>{GSheet.init(c);GSheet.ui()}).catch(()=>{});
  m.querySelector('.sSrc').addEventListener('click',e=>{const b=e.target.closest('button[data-src]');if(!b)return;openSales(b.dataset.src)});
  $('#salesExport').addEventListener('click',()=>$('#lsExport').click());
  m.querySelector('.sTab').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;view=b.dataset.v;m.querySelectorAll('.sTab button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()});
+ body.addEventListener('click',async e=>{const ed=e.target.closest('button[data-edit]');if(!ed)return;const date=ed.dataset.edit;
+   try{const rec=await Vault.getDay(date);if(!rec){toast('그날 기록이 없어요');return}
+     if(st.orders.length&&!await askBox(`지금 매출계산에 있는 오더 ${st.orders.length}건을 지우고 ${+date.slice(5,7)}월 ${+date.slice(8)}일 기록(${rec.orders.length}건)을 불러올까요?`,{title:'불러와서 수정',ok:'지우고 불러오기'}))return;
+     let legacy=0;
+     st.orders=rec.orders.map(o=>{if(o.raw)return{...o.raw,id:uid++};legacy++;
+       return{id:uid++,seq:o.seq===''?null:o.seq,name:o.name,tags:String(o.tags||'').split(/,\s*/).filter(Boolean),address:o.address,time:o.time,pat:Number(o.pat)||0,weight:o.weight===''?null:Number(o.weight),adds:{},svcOk:true,cancel:/취소/.test(o.cx||''),comp:o.cx==='취소 보전'}});
+     renderOrders();$('#gsDate').value=date;m.hidden=true;location.hash='#calc';setTimeout(()=>$('#orders').scrollIntoView({behavior:'smooth',block:'start'}),100);
+     KLOG.add('info','기록 불러와서 수정 '+date);
+     if(legacy)await askBox(`${legacy}건은 예전 버전에서 저장해서 부가서비스·1인/2인·서비스 종류가 빠져 있어요. 금액이 저장 때와 다르면 부가서비스를 다시 붙여 주세요.`,{title:'불러왔어요',onlyOk:true});
+     else toast(`${+date.slice(5,7)}/${+date.slice(8)} 기록을 불러왔어요. 고친 뒤 비밀키로 저장하세요`)}
+   catch(err){toast(err.message)}});
  body.addEventListener('click',e=>{const b=e.target.closest('button[data-mv]');if(!b||!data)return;const ms=data.monthly.map(x=>x.ym),i=ms.indexOf(ym)+ +b.dataset.mv;if(ms[i]){ym=ms[i];render()}});
  $('#salesOpen').addEventListener('click',()=>GSheet.open());$('#salesReload').addEventListener('click',load);
  const ui0=GSheet.ui;GSheet.ui=()=>{ui0&&ui0();show()};salesBadge();}

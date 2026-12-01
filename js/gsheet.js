@@ -174,8 +174,9 @@
       const now = new Date().toLocaleString("ko-KR", { timeZone: "Asia/Seoul", hour12: false });
       const [yy, mm, dd] = date.split("-").map(Number), dayName = "일월화수목금토"[new Date(yy, mm - 1, dd).getDay()];
       const label = `${date} (${dayName})`; // 시트에 보이는 날짜: 2026-12-01 (화)
-      const rows = orders.map(o => [label, o.seq ?? "", o.name || "", (o.tags || []).join(", "), o.address || "", o.time || "", Number(o.pat) || 0, Number(o.weight) || "", o.items || "", o.sum, o.warn ? "확인 필요" : "", now]);
-      const daily = [[label, orders.length, orders.filter(o => o.warn).length, total, now]];
+      const rows = orders.map(o => [label, o.seq ?? "", o.name || "", (o.tags || []).join(", "), o.address || "", o.time || "", Number(o.pat) || 0, Number(o.weight) || "", o.items || "", o.sum, o.cx || (o.warn ? "확인 필요" : ""), now]);
+      const live = orders.filter(o => !o.cx); // 주문 후 취소 건은 오더 수에서 뺌 (매출 칸에는 0원 또는 보전 금액으로 남음)
+      const daily = [[label, live.length, live.filter(o => o.warn).length, total, now]];
       const write = async s => {
         if (s.v !== LAYOUT) await setup(s);
         const replaced = await replaceDate(s, DETAIL, date, rows);
