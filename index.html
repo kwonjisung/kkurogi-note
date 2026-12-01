@@ -282,6 +282,7 @@ tr.hl td{background:rgba(255,138,61,.14);color:var(--acc);font-weight:700}tr.hl 
 .vH{font-size:13px;font-weight:700;margin:10px 0 4px;display:flex;justify-content:space-between;align-items:center}.vH small{font-weight:400;color:var(--mute)}
 .vList{font-size:12px;background:#0d0e11;border-radius:10px;padding:4px 8px}.vList div{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid #1b1d22;align-items:center}.vList div:last-child{border:0}.vList .me{color:#ffd27a}.vList span{color:var(--mute)}.vList b{font-weight:600;min-width:62px}.vList .r{margin-left:auto;text-align:right;color:var(--mute)}
 .vOpt{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);margin:10px 0 2px}
+.extBox{margin:14px 0 8px;padding:10px 12px;border:1.5px dashed #c9a24a;border-radius:12px;background:rgba(245,166,35,.06)}.extHd{margin:0 0 8px;font-size:14px}.extHd small{color:var(--mute);font-weight:400;margin-left:4px}.extBox .card{margin:0}.extBox .sub{margin:8px 0 0;font-size:12px}
 .devTab{margin:6px 0}.devLog{flex:1;min-height:180px;overflow:auto;background:#0d0e11;border-radius:10px;padding:8px;font:12px/1.5 ui-monospace,Menlo,monospace}
 .devLog div{padding:2px 0;border-bottom:1px solid #1b1d22;white-space:pre-wrap;word-break:break-all}.devLog .error{color:#ff8f8f}.devLog .warn{color:#ffcf6b}.devLog .net{color:#8fc7ff}.devLog .info{color:#b9c0c9}.devLog time{color:#6b7280;margin-right:6px}
 .devAct{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.devAct .btn{flex:1 1 40%}
@@ -328,7 +329,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.75 · 2026.12.01</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.76 · 2026.12.01</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i>시트 연결됨 · 매출 보기</button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -421,6 +422,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <h3>배송비 (무게별, 원) · Zone7 수도권 일반지역</h3>
   <div class="card"><table id="tDel"></table></div>
   <p class="sub" style="margin-top:6px">반품 건도 배송 건과 같은 단가예요.</p>
+  <div class="extBox" id="tDelExt" hidden><p class="extHd">⚠️ <b id="extTitle"></b> <small>계약서에 없는 금액</small></p><div class="card"><table id="tExt"></table></div><p class="sub" id="extNote"></p></div>
   <details><summary>다른 지역 단가 보기 (Zone8·9)</summary><div id="tDel2"></div></details>
   <h3>조립비 (PAT 기준)</h3>
   <div class="card"><table id="tAsm"></table></div>
@@ -791,7 +793,9 @@ $('#replayIntro').addEventListener('click',()=>{location.href=location.pathname+
 const crewOf=o=>(o&&o.crew)||st.crew;
 function delFee(kg,crew=st.crew){const d=F.delivery;const z=d.zones.find(z=>z.id===st.zone);
   const i=d.bands.findIndex(b=>kg<=b[1]);
-  if(i<0)return{fee:0,label:'600kg 초과, 표 범위 밖',warn:true};
+  if(i<0){const x=d.ext,j=x&&x.zone===st.zone?x.bands.findIndex(b=>kg<=b[1]):-1;   // 600kg 초과: 계약서에 없어 임의 환산 단가(Zone7만)
+    if(j<0)return{fee:0,label:`${x&&x.zone===st.zone?x.bands.at(-1)[1]:600}kg 초과, 단가표 범위 밖`,warn:true};
+    return{fee:x.fee[j],label:`배송 ${x.bands[j][0]}–${x.bands[j][1]}kg (임의 환산 단가)`,est:true}}
   return{fee:z[crew][i],label:`배송 ${d.bands[i][0]}–${d.bands[i][1]}kg${crew==='two'?' · 2인':''}`}}
 function asmFee(p){const a=F.assembly;const t=a.tiers.find(t=>p>=t.from&&p<=t.to);
   if(t&&p<a.perPatFrom)return{fee:t.fee,label:`조립 ${p}분`};
@@ -1066,6 +1070,9 @@ function buildFees(){
   const z7=d.zones.find(z=>z.id===st.zone)||d.zones[0];
   const dt=(z,cap)=>`<thead><tr><th>무게</th><th class="n">${cap===false?'':esc(cap||z.name)+' '}1인</th><th class="n">2인</th></tr></thead><tbody>${d.bands.map((b,i)=>`<tr><td class="kg">${b[0]}–${b[1]}kg</td><td class="n">${num(z.one[i])}</td><td class="n">${num(z.two[i])}</td></tr>`).join('')}</tbody>`;
   $('#tDel').innerHTML=dt(z7);
+  const x=d.ext;$('#tDelExt').hidden=!x;
+  if(x){$('#extTitle').textContent=x.title;$('#extNote').textContent=x.note;
+    $('#tExt').innerHTML=`<thead><tr><th>무게</th><th class="n">배수</th><th class="n">1인·2인</th></tr></thead><tbody>${x.bands.map((b,i)=>`<tr><td class="kg">${b[0]}–${b[1]}kg</td><td class="n">×${x.mult[i]}</td><td class="n">${num(x.fee[i])}</td></tr>`).join('')}</tbody>`}
   // 지역 이름이 길어 표 머리에 넣으면 화면을 넘어가서, 표 위에 제목으로 따로 보여 줌
   $('#tDel2').innerHTML=d.zones.filter(z=>z!==z7).map(z=>`<p class="zcap"><b>${esc(z.name)}</b> <small>${esc(z.desc)}</small></p><div class="card"><table>${dt(z,false)}</table></div>`).join('');
   const a=F.assembly;
