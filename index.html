@@ -343,7 +343,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v1.87 · 2026.12.01</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v1.88 · 2026.12.01</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -387,7 +387,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
       <section class="svWay" aria-labelledby="vkHd">
         <h4 id="vkHd">🔑 비밀키 저장</h4><small class="svSt" id="vkState"></small>
         <button type="button" class="btn pri" id="lsSave">비밀키로 저장</button>
-        <div class="svSub"><button type="button" class="btn ghost" id="lsView">기록 보기</button><button type="button" class="btn ghost" id="lsExport">⬇️ 엑셀 파일로 받기</button><button type="button" class="btn ghost" id="lsImport">⬆️ 엑셀 불러오기</button><button type="button" class="btn ghost" id="vkForget" hidden>비밀키 잊기</button></div>
+        <div class="svSub"><button type="button" class="btn ghost" id="lsView">기록 보기</button><button type="button" class="btn ghost" id="lsExport">⬇️ 엑셀 파일로 받기</button><button type="button" class="btn ghost" id="lsImport">⬆️ 엑셀 불러오기</button><button type="button" class="btn ghost" id="vkForget" hidden>비밀키 잊기 (연결해제)</button></div>
         <input type="file" id="lsFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
       </section>
       <section class="svWay" aria-labelledby="shHd">
@@ -1373,8 +1373,8 @@ const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);re
    s.classList.remove('err');s.textContent='불러오는 중…';
    try{const r=await Vault.importXlsx(f);s.textContent=`⬆️ ${r.days}일치 · 오더 ${r.orders}건을 불러왔어요`;toast('엑셀에서 불러왔어요')}
    catch(err){s.classList.add('err');s.textContent=err.message}});
- $('#vkForget').addEventListener('click',async()=>{if(!await askBox('이 기기에서만 비밀키를 잊어요. 웹에 저장된 기록은 그대로 있고, 같은 비밀키를 다시 넣으면 열려요. 다른 비밀키로 바꾸고 싶을 때 쓰세요.',{title:'비밀키 잊기',ok:'잊기'}))return;
-   Vault.forget();vkUi();$('#gsStatus').textContent='이 기기에서 비밀키를 잊었어요.';toast('비밀키를 잊었어요')});
+ $('#vkForget').addEventListener('click',async()=>{if(!await askBox('이 기기에서만 비밀키를 잊어요. 웹에 저장된 기록은 그대로 있고, 같은 비밀키를 다시 넣으면 열려요. 다른 비밀키로 바꾸고 싶을 때 쓰세요.',{title:'비밀키 잊기 (연결해제)',ok:'연결해제'}))return;
+   Vault.forget();vkUi();$('#gsStatus').textContent='이 기기에서 비밀키 연결을 해제했어요. 웹 기록은 그대로 있어요.';toast('비밀키 연결을 해제했어요')});
  vkUi();
  const ui=()=>{const ok=GSheet.ready(),ln=GSheet.linked();
    $('#gsSave').textContent=!ok?'준비 중':'구글시트에 저장';$('#gsSave').disabled=!ok;

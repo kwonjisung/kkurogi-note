@@ -24,12 +24,21 @@
     try { const s = JSON.parse(localStorage.getItem(LS)); if (!s) return null;
       K = { id: s.id, key: await crypto.subtle.importKey("jwk", s.jwk, { name: "AES-GCM" }, true, ["encrypt", "decrypt"]) }; return K; } catch (e) { return null; }
   }
+  // 압축(gzip) 후 암호화: 하루 약 5KB → 3년치(900일)도 1MB 안팎. 압축을 못 하는 브라우저는 v1(압축 없음)으로
+  const canZip = typeof CompressionStream === "function" && typeof DecompressionStream === "function";
+  const pipe = async (bytes, T) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new T("gzip"))).arrayBuffer());
   async function lock(k, doc) { const iv = crypto.getRandomValues(new Uint8Array(12));
-    const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k.key, enc.encode(JSON.stringify(doc))); return "v1." + b64(iv) + "." + b64(ct); }
+    let data = enc.encode(JSON.stringify(doc)), v = "v1";
+    if (canZip) { data = await pipe(data, CompressionStream); v = "v2"; }
+    const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k.key, data); return v + "." + b64(iv) + "." + b64(ct); }
   async function open(k, blob) { const [v, iv, ct] = String(blob).split(".");
-    if (v !== "v1") throw new Error("알 수 없는 기록 형식이에요");
-    try { return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(iv) }, k.key, unb64(ct)))); }
-    catch (e) { throw new Error("비밀키가 맞지 않아요"); } }
+    if (v !== "v1" && v !== "v2") throw new Error("알 수 없는 기록 형식이에요");
+    if (v === "v2" && !canZip) throw new Error("이 브라우저는 압축된 기록을 열 수 없어요. 크롬 최신 버전에서 열어 주세요");
+    let plain;
+    try { plain = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(iv) }, k.key, unb64(ct))); }
+    catch (e) { throw new Error("비밀키가 맞지 않아요"); }
+    if (v === "v2") plain = await pipe(plain, DecompressionStream);
+    return JSON.parse(dec.decode(plain)); }
   async function fetchDoc(k) {
     let r; try { r = await fetch("/api/vault?id=" + k.id, { cache: "no-store" }); } catch (e) { throw new Error("인터넷 연결을 확인해 주세요"); }
     if (r.status === 404) return null;

@@ -5,7 +5,7 @@
 import { getStore } from "@netlify/blobs";
 
 const okId = id => /^[0-9a-f]{64}$/.test(id || "");
-const MAXB = 3_000_000; // 암호문 최대 약 3MB (수년치 매출도 충분)
+const MAXB = 12_000_000; // 암호문 최대 약 12MB (압축하면 3년치가 1MB 안팎, 압축 못 하는 기기 대비 여유)
 
 export default async (req) => {
   const store = getStore("kkurogi-vault");
