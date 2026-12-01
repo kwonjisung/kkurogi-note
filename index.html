@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#121316">
 <title>꾸러기 수첩</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
+<meta name="theme-color" content="#121316">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="꾸러기 수첩">
 <style>
 /* VOICE: 심플 다크 — 차 안, 밤 현장에서도 눈이 편한 업무 수첩
    IDEA: 계기판처럼 어두운 화면에 꼭 필요한 숫자만 밝게
@@ -330,7 +337,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.78 · 2026.12.01</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="버전 정보">v1.79 · 2026.12.01</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -445,6 +452,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </section>
 </div>
 <p class="foot"><button type="button" class="btn ghost" id="replayIntro">▶ 인트로 다시 보기</button></p>
+<p class="foot"><button type="button" class="btn ghost" id="addHome">📲 바탕화면에 바로가기 만들기</button></p>
 <p class="build"><a href="privacy.html" style="color:inherit">개인정보처리방침</a> · <span id="devTap" aria-hidden="true">007</span></p>
 </div>
 
@@ -701,6 +709,23 @@ const VIS={days:14,load:null};
  $('#devReload').addEventListener('click',()=>location.reload());
  $('#devReset').addEventListener('click',async()=>{if(!await askBox('이 기기에 저장된 꾸러기 수첩 데이터(오늘 오더, PAT 사본, 구글시트 연결, 로그)를 모두 지워요. 공용 PAT와 구글시트 내용은 그대로예요.',{title:'이 기기 데이터 초기화',ok:'모두 지우기'}))return;
    try{Object.keys(localStorage).filter(k=>k.startsWith('kk_')).forEach(k=>localStorage.removeItem(k));sessionStorage.clear()}catch(e){}location.reload()});}
+
+/* ---- 바탕화면 바로가기: 안드로이드 크롬·삼성인터넷은 설치 창, 아이폰·카톡 등은 방법 안내 ---- */
+{let bip=null;const b=$('#addHome'),ua=navigator.userAgent;
+ const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const kakao=/KAKAOTALK/i.test(ua),ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/Android/.test(ua),samsung=/SamsungBrowser/.test(ua),naver=/NAVER/i.test(ua);
+ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e});
+ addEventListener('appinstalled',()=>{bip=null;KLOG.add('info','바탕화면 바로가기 설치됨');toast('바탕화면에 바로가기를 만들었어요');b.hidden=true});
+ if(standalone())b.closest('.foot').hidden=true;   // 이미 바로가기로 연 경우엔 숨김
+ b.addEventListener('click',async()=>{
+   if(bip){bip.prompt();const r=await bip.userChoice.catch(()=>({}));KLOG.add('info','바로가기 설치 창: '+(r.outcome||'?'));bip=null;return}
+   if(kakao||naver){const how=android?'아래 <b>크롬으로 열기</b>를 누른 뒤, 크롬에서 이 버튼을 다시 눌러 주세요.':'오른쪽 아래 <b>⋯</b> 메뉴 → <b>다른 브라우저로 열기(Safari)</b>로 연 뒤, 이 버튼을 다시 눌러 주세요.';
+     const ok=await askBox(`${kakao?'카카오톡':'네이버 앱'} 안에서는 바로가기를 만들 수 없어요. ${how}`.replace(/<\/?b>/g,''),{title:'바탕화면 바로가기',ok:android?'크롬으로 열기':'확인',onlyOk:!android});
+     if(ok&&android){const u=location.href.split('#')[0];location.href=kakao?'kakaotalk://web/openExternal?url='+encodeURIComponent(u):'intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end'}return}
+   if(ios){await askBox('사파리 아래쪽 공유 버튼(□↑)을 누르고 → 아래로 내려서 "홈 화면에 추가" → 오른쪽 위 "추가"를 누르면 바탕화면에 꾸러기 수첩 아이콘이 생겨요. (크롬 앱이면 주소창 오른쪽 공유 버튼 → "홈 화면에 추가")',{title:'바탕화면 바로가기 (아이폰)',onlyOk:true});return}
+   if(samsung){await askBox('아래쪽 메뉴(☰) → "현재 페이지 추가" → "홈 화면"을 누르면 바탕화면에 아이콘이 생겨요.',{title:'바탕화면 바로가기',onlyOk:true});return}
+   await askBox(android?'크롬 오른쪽 위 ⋮ 메뉴 → "홈 화면에 추가"(또는 "앱 설치") → "설치/추가"를 누르면 바탕화면에 아이콘이 생겨요.':'브라우저 주소창 오른쪽의 설치 아이콘(⊕) 또는 메뉴의 "앱 설치/바로가기 만들기"를 눌러 주세요.',{title:'바탕화면 바로가기',onlyOk:true})});}
 /* ---- 이스터 에그: 상단 캐릭터를 연속 10번(누름 사이 1.2초 안) ---- */
 let eggSfx=null,eggBusy=false;const eggCnt={},eggTm={};
 const getSfx=async()=>{if(eggSfx)return eggSfx;try{const m=await import('./js/intro-sfx.js');eggSfx=m.makeSfx();await eggSfx.unlock()}catch(e){eggSfx=null}return eggSfx};
