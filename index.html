@@ -343,7 +343,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v1.85 · 2026.12.01</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v1.86 · 2026.12.01</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -875,9 +875,9 @@ $('#replayIntro').addEventListener('click',()=>{location.href=location.pathname+
 const crewOf=o=>(o&&o.crew)||st.crew;
 function delFee(kg,crew=st.crew){const d=F.delivery;const z=d.zones.find(z=>z.id===st.zone);
   const i=d.bands.findIndex(b=>kg<=b[1]);
-  if(i<0){const x=d.ext,j=x&&x.zone===st.zone?x.bands.findIndex(b=>kg<=b[1]):-1;   // 600kg 초과: 계약서에 없어 임의 환산 단가(Zone7만)
+  if(i<0){const x=d.ext,j=x&&x.zone===st.zone?x.bands.findIndex(b=>kg<=b[1]):-1;   // 600kg 초과: 계약서에 없어 환산 단가(Zone7만)
     if(j<0)return{fee:0,label:`${x&&x.zone===st.zone?x.bands.at(-1)[1]:600}kg 초과, 단가표 범위 밖`,warn:true};
-    return{fee:x.fee[j],label:`배송 ${x.bands[j][0]}–${x.bands[j][1]}kg (임의 환산 단가)`,est:true}}
+    return{fee:x.fee[j],label:`배송 ${x.bands[j][0]}–${x.bands[j][1]}kg (환산단가)`,est:true}}
   return{fee:z[crew][i],label:`배송 ${d.bands[i][0]}–${d.bands[i][1]}kg${crew==='two'?' · 2인':''}`}}
 function asmFee(p){const a=F.assembly;const t=a.tiers.find(t=>p>=t.from&&p<=t.to);
   if(t&&p<a.perPatFrom)return{fee:t.fee,label:`조립 ${p}분`};
