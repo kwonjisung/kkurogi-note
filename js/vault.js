@@ -78,7 +78,7 @@
     s.onload = () => ok(window.XLSX); s.onerror = () => { xp = null; no(new Error("엑셀 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요")); };
     document.head.appendChild(s);
   }));
-  const HEAD = ["날짜", "순번", "이름", "구분", "주소", "시간", "PAT(분)", "중량(kg)", "내역", "금액", "확인", "저장 시각"];
+  const HEAD = ["날짜", "순번", "이름", "구분", "주소", "시간", "PAT(분)", "중량(kg)", "내역", "금액", "확인", "저장 시각", "원본(수정용)"];
   // v1.77에서 잠깐 쓰던 '내 폰에 저장'(IndexedDB) 기록이 있으면 비밀키 기록으로 옮긴다
   function oldLocal() { return new Promise(ok => { try { const r = indexedDB.open("kkurogi-sales", 1);
     r.onupgradeneeded = () => r.result.createObjectStore("days", { keyPath: "date" });
@@ -120,7 +120,7 @@
       const add = (name, aoa, cols) => { const ws = X.utils.aoa_to_sheet(aoa); ws["!cols"] = cols.map(w => ({ wch: w })); X.utils.book_append_sheet(wb, ws, name); };
       add("일별 합계", [["날짜", "오더", "취소", "확인 필요", "매출"], ...daily.slice().reverse().map(r => [r.label, r.n, r.c, r.w, r.sum])], [17, 6, 6, 9, 12]);
       add("월별 합계", [["월", "근무일", "오더", "매출", "하루 평균"], ...monthly.slice().reverse().map(m => [m.ym, m.days, m.n, m.sum, m.avg])], [9, 7, 6, 12, 11]);
-      add("매출", [HEAD, ...days.slice().reverse().flatMap(d => d.orders.map(o => [label(d.date), o.seq, o.name, o.tags, o.address, o.time, o.pat, o.weight, o.items, o.sum, o.cx || (o.warn ? "확인 필요" : ""), d.savedAt]))], [17, 5, 8, 10, 28, 9, 7, 8, 40, 10, 9, 19]);
+      add("매출", [HEAD, ...days.slice().reverse().flatMap(d => d.orders.map(o => [label(d.date), o.seq, o.name, o.tags, o.address, o.time, o.pat, o.weight, o.items, o.sum, o.cx || (o.warn ? "확인 필요" : ""), d.savedAt, o.raw ? JSON.stringify(o.raw) : ""]))], [17, 5, 8, 10, 28, 9, 7, 8, 40, 10, 9, 19, 12]);
       const name = `꾸러기매출_${new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" })}.xlsx`;
       return { blob: new Blob([X.write(wb, { bookType: "xlsx", type: "array" })], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), name, days: days.length };
     },
@@ -131,7 +131,8 @@
       const by = new Map();
       for (const r of rows) { const d = String(r[0]).slice(0, 10), x = by.get(d) || { date: d, orders: [], savedAt: r[11] || "" };
         const chk = String(r[10] || ""), cx = /취소/.test(chk) ? chk : "";
-        x.orders.push(pickRow({ cx, seq: r[1], name: r[2], tags: r[3], address: r[4], time: r[5], pat: r[6], weight: r[7], items: r[8], sum: r[9], warn: !cx && !!chk })); by.set(d, x); }
+        let raw = null; try { raw = r[12] ? JSON.parse(r[12]) : null; } catch (e) {}
+        x.orders.push(pickRow({ cx, raw, seq: r[1], name: r[2], tags: r[3], address: r[4], time: r[5], pat: r[6], weight: r[7], items: r[8], sum: r[9], warn: !cx && !!chk })); by.set(d, x); }
       if (!by.size) throw new Error("파일에 매출 기록이 없어요");
       await update(doc => { by.forEach(x => { const live = x.orders.filter(o => !o.cx); doc.days[x.date] = { ...x, n: live.length, w: live.filter(o => o.warn).length, c: x.orders.length - live.length, sum: x.orders.reduce((t, o) => t + o.sum, 0) }; }); });
       return { days: by.size, orders: rows.length };

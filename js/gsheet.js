@@ -202,7 +202,7 @@
       return (d.values || []).filter(r => String(r[0] || "").slice(0, 10) === date).map(r => {
         let raw = null; try { raw = r[12] ? JSON.parse(r[12]) : null; } catch (e) {}
         const chk = String(r[10] || "");
-        return { raw, seq: r[1] ?? "", name: r[2] || "", tags: r[3] || "", address: r[4] || "", time: r[5] || "", pat: +r[6] || 0, weight: r[7] === "" || r[7] == null ? "" : +r[7], items: r[8] || "", sum: +r[9] || 0, cx: /취소/.test(chk) ? chk : "" };
+        return { raw, seq: r[1] ?? "", name: r[2] || "", tags: r[3] || "", address: r[4] || "", time: r[5] || "", pat: +r[6] || 0, weight: r[7] === "" || r[7] == null ? "" : +r[7], items: r[8] || "", sum: +r[9] || 0, cx: /취소/.test(chk) ? chk : "", warn: chk === "확인 필요" };
       });
     },
     open() { const s = ls.get(); if (s) window.open(s.url, "_blank", "noopener"); },

@@ -353,7 +353,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v1.92 · 2026.12.02</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v1.93 · 2026.12.02</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -1370,7 +1370,19 @@ const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);re
 {// 기본 날짜는 내일 (일정을 미리 기록하는 용도)
  const tomorrow=()=>new Date(Date.now()+864e5).toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
  const d=$('#gsDate');d.value=tomorrow();
- window.saveRows=()=>st.orders.map(o=>{const p=price(o);return{...o,items:p.lines.map(l=>`${l[0]} ${num(l[1])}`).join(' / '),sum:p.sum,warn:p.warns.length>0,cx:o.cancel?(o.comp&&(Number(o.pat)||0)>F.cancel.minPat?'취소 보전':'취소'):'',raw:JSON.parse(JSON.stringify(o))}});
+ // 저장된 내역 글자("자원순환 ×2 (배송비 대신) 82,800 / 서비스 · 알뜰배송 0 …")에서 부가서비스·서비스 종류·인원을 되살림 (원본 칸이 없는 예전 기록·엑셀)
+function fromItems(x,o){const rx=v=>v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');let trip=false,del=null;
+  String(o.items||'').split(' / ').map(l=>l.replace(/\s-?[\d,]+$/,'').trim()).filter(Boolean).forEach(l=>{let m;
+    if(l==='배송 (강동PUP)'){x.adds.pup=1;return}
+    if(l.startsWith('출장비')){trip=true;return}
+    if((m=l.match(/^서비스 · (.+)$/))){const op=F.serviceCheck.options.find(y=>y.name===m[1]);if(op)x.svc=op.id;x.svcOk=!(op&&op.default&&o.warn);return}
+    for(const a of F.addons){if(a.replaceDelivery){if((m=l.match(new RegExp('^'+rx(a.name)+'(?: ×(\\d+))? \\(배송비 대신\\)$')))){x.adds[a.id]=+(m[1]||1);return}}
+      else if((m=l.match(new RegExp('^'+rx(a.name)+' ×(\\d+)$')))){x.adds[a.id]=+m[1];return}}
+    if(/^(배송|반품) \d/.test(l))del=/kg · 2인/.test(l)?'two':'one'});
+  if(del&&del!==st.crew)x.crew=del;
+  if(x.svc==='saver'&&x.adds.recycle>0)x.recycleAuto=true;
+  return{trip,sum:o.sum===''||o.sum==null?null:Number(o.sum)}}
+window.saveRows=()=>st.orders.map(o=>{const p=price(o);return{...o,items:p.lines.map(l=>`${l[0]} ${num(l[1])}`).join(' / '),sum:p.sum,warn:p.warns.length>0,cx:o.cancel?(o.comp&&(Number(o.pat)||0)>F.cancel.minPat?'취소 보전':'취소'):'',raw:JSON.parse(JSON.stringify(o))}});
  const dlabel=v=>`${v} (${'일월화수목금토'[new Date(v+'T00:00').getDay()]})`;
  // 🔑 비밀키로 저장 (js/vault.js) — 비밀키가 없으면 먼저 입력창
  window.vaultAsk=()=>new Promise(res=>{const m=$('#vkModal'),i1=$('#vkIn'),i2=$('#vkIn2'),msg=$('#vkMsg'),ok=$('#vkOk');let step=1,done=false;
@@ -1464,12 +1476,15 @@ get('data/config.json').then(c=>{GSheet.init(c);GSheet.ui()}).catch(()=>{});
    const from=src;ed.disabled=true;
    try{const list=from==='vault'?((await Vault.getDay(date))||{}).orders:await GSheet.readDay(date);ed.disabled=false;if(!list||!list.length){toast('그날 기록이 없어요');return}const rec={orders:list};
      if(st.orders.length&&!await askBox(`지금 매출계산에 있는 오더 ${st.orders.length}건을 지우고 ${+date.slice(5,7)}월 ${+date.slice(8)}일 기록(${rec.orders.length}건)을 불러올까요?`,{title:'불러와서 수정',ok:'지우고 불러오기'}))return;
-     let legacy=0;
-     st.orders=rec.orders.map(o=>{if(o.raw)return{...o.raw,id:uid++};legacy++;
-       return{id:uid++,seq:o.seq===''?null:o.seq,name:o.name,tags:String(o.tags||'').split(/,\s*/).filter(Boolean),address:o.address,time:o.time,pat:Number(o.pat)||0,weight:o.weight===''?null:Number(o.weight),adds:{},svcOk:true,cancel:/취소/.test(o.cx||''),comp:o.cx==='취소 보전'}});
+     let legacy=0,lost=0;const pend=[];
+     st.orders=rec.orders.map(o=>{if(o.raw&&typeof o.raw==='object')return{...o.raw,adds:{...(o.raw.adds||{})},id:uid++};legacy++;
+       const x={id:uid++,seq:o.seq===''||o.seq==null?null:o.seq,name:o.name,tags:String(o.tags||'').split(/,\s*/).filter(Boolean),address:o.address,time:o.time,pat:Number(o.pat)||0,weight:o.weight===''||o.weight==null?null:Number(o.weight),adds:{},svcOk:true,cancel:/취소/.test(o.cx||''),comp:o.cx==='취소 보전'};
+       pend.push([x,fromItems(x,o)]);return x});
+     // 원본이 없는 예전 기록: 내역 글자에서 되살린 뒤, 금액이 저장 때와 같은지 확인
+     pend.forEach(([x,r])=>{if(isTripAssembly(x)&&!r.trip)x.tripOff=true;if(r.sum!=null&&price(x).sum!==r.sum)lost++});
      renderOrders();$('#gsDate').value=date;m.hidden=true;location.hash='#calc';setTimeout(()=>$('#orders').scrollIntoView({behavior:'smooth',block:'start'}),100);
      KLOG.add('info','기록 불러와서 수정 '+date);KACT('redit');
-     if(legacy)await askBox(`${legacy}건은 예전 버전에서 저장해서 부가서비스·1인/2인·서비스 종류가 빠져 있어요. 금액이 저장 때와 다르면 부가서비스를 다시 붙여 주세요.`,{title:'불러왔어요',onlyOk:true});
+     if(lost)await askBox(`${lost}건은 예전 버전에서 저장한 기록이라 내역 글자로 부가서비스를 되살렸는데, 금액이 저장 때와 달라요. 노란 테두리 건을 확인해 주세요.`,{title:'불러왔어요',onlyOk:true});
      else toast(`${+date.slice(5,7)}/${+date.slice(8)} 기록을 불러왔어요. 고친 뒤 ${from==='vault'?'비밀키로':'구글시트에'} 저장하세요`)}
    catch(err){ed.disabled=false;toast(err.message)}});
  body.addEventListener('click',e=>{const b=e.target.closest('button[data-mv]');if(!b||!data)return;const ms=data.monthly.map(x=>x.ym),i=ms.indexOf(ym)+ +b.dataset.mv;if(ms[i]){ym=ms[i];render()}});
