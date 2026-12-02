@@ -295,6 +295,10 @@ tr.hl td{background:rgba(255,138,61,.14);color:var(--acc);font-weight:700}tr.hl 
 .vLbl{display:flex;gap:2px;font-size:9px;color:var(--mute);margin-bottom:8px}.vLbl span{flex:1;text-align:center}
 .vH{font-size:13px;font-weight:700;margin:10px 0 4px;display:flex;justify-content:space-between;align-items:center}.vH small{font-weight:400;color:var(--mute)}
 .vList{font-size:12px;background:#0d0e11;border-radius:10px;padding:4px 8px}.vList div{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid #1b1d22;align-items:center}.vList div:last-child{border:0}.vList .me{color:#ffd27a}.vList span{color:var(--mute)}.vList b{font-weight:600;min-width:62px}.vList .r{margin-left:auto;text-align:right;color:var(--mute)}
+.vList details{border-bottom:1px solid #1b1d22}.vList details:last-child{border:0}.vList details div{border:0}.vList summary{display:block;list-style:none;cursor:pointer;padding:0;min-height:0;font-size:inherit;color:inherit}.vList summary::-webkit-details-marker{display:none}
+.vN{font-style:normal;color:#7fb8ff}.vS{margin:-2px 0 5px;font-size:11px;color:#9aa3ad;line-height:1.5}.vList details[open] .vS{display:none}
+.vAct ol{list-style:none;margin:0 0 6px;padding:6px 8px;background:#15171b;border-radius:8px}.vAct li{display:flex;gap:10px;padding:3px 0;font-size:12px}.vAct time{color:var(--mute);font-variant-numeric:tabular-nums}
+.vChips{display:flex;flex-wrap:wrap;gap:5px}.vChips span{font-size:11.5px;background:#0d0e11;border-radius:999px;padding:4px 9px;color:var(--mute)}.vChips b{color:var(--ink);margin-left:2px}
 .vOpt{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);margin:10px 0 2px}
 .extBox{margin:14px 0 8px;padding:10px 12px;border:1.5px dashed #c9a24a;border-radius:12px;background:rgba(245,166,35,.06)}.extHd{margin:0 0 8px;font-size:14px}.extHd small{color:var(--mute);font-weight:400;margin-left:4px}.extBox .card{margin:0}.extBox .sub{margin:8px 0 0;font-size:12px}
 .devTab{margin:6px 0}.devLog{flex:1;min-height:180px;overflow:auto;background:#0d0e11;border-radius:10px;padding:8px;font:12px/1.5 ui-monospace,Menlo,monospace}
@@ -323,6 +327,12 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
  var save=function(){try{localStorage.setItem(K,JSON.stringify(L.slice(-MAX)))}catch(e){}};var t=0;
  function add(lv,msg){L.push({t:Date.now(),lv:lv,m:String(msg).slice(0,500)});if(L.length>MAX)L.splice(0,L.length-MAX);clearTimeout(t);t=setTimeout(save,400)}
  window.KLOG={add:add,all:function(){return L.slice()},clear:function(){L=[];save()}};
+ /* 작업 기록: 어떤 접속에서 무슨 작업(조회·저장 등)을 했는지 서버 접속 통계에 짧은 코드만 남김. 내용(제품명·금액 등)은 안 보냄 */
+ var LA={},TH=/^(v|s|psearch|contract|dev)/;
+ window.KACT=function(a){try{if(location.protocol!=='https:'||/^(localhost|127\.|\[)/.test(location.hostname)||localStorage.getItem('kk_novisit'))return;
+   var sid=sessionStorage.getItem('kk_sid'),vid=localStorage.getItem('kk_vid');if(!sid||!vid)return;
+   var now=Date.now();if(TH.test(a)&&LA[a]&&now-LA[a]<20000)return;LA[a]=now;
+   fetch('/api/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({vid:vid,sid:sid,a:a}),keepalive:true}).catch(function(){})}catch(e){}};
  add('info','열림 '+location.pathname+location.hash+' · '+(navigator.onLine?'온라인':'오프라인'));
  addEventListener('error',function(e){add('error',(e.message||'오류')+(e.filename?' @'+e.filename.split('/').pop()+':'+e.lineno:''))});
  addEventListener('unhandledrejection',function(e){var r=e.reason;add('error','처리 안 된 오류: '+(r&&r.message||r))});
@@ -343,7 +353,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v1.90 · 2026.12.01</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v1.91 · 2026.12.02</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -628,7 +638,7 @@ document.addEventListener('click',e=>{const img=e.target.closest('.pk img');if(!
   b.classList.add('on');clearTimeout(pkTimer.get(pk));pk.classList.add('up','talk');const cr=pk.closest('.crew');if(cr)cr.classList.add('talking');
   pkTimer.set(pk,setTimeout(()=>{b.classList.remove('on');pk.classList.remove('talk');const cr=pk.closest('.crew');if(cr&&!cr.querySelector('.talk'))cr.classList.remove('talking')},1600));
   if(pk.closest('.crew'))eggTap(pk.dataset.n,b)});
-addEventListener('hashchange',()=>{route();peekShow()});route();
+addEventListener('hashchange',()=>{route();peekShow();KACT('v'+document.body.dataset.tab)});route();
 // 인트로가 있으면 끝난 뒤에만 등장 (인트로 중에 미리 나왔다 들어가는 일 없게)
 /* 인트로 끝나고 상단 4명 등장 쇼: 1번 벽 뚫고 / 2번 로켓으로 위에서 천천히 착지 / 3번 축구공 트래핑하며 와서 계속 트래핑 / 4번 햄버거 먹으며 */
 function crewEnter(){
@@ -682,7 +692,7 @@ addEventListener('kk:intro-end',enterOnce,{once:true});
  z.addEventListener('click',()=>{z.hidden=true});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!z.hidden){e.stopImmediatePropagation();z.hidden=true}},true);}
 // 계약서 원본 보기 (개인정보를 가린 쪽 이미지, 처음 열 때 불러옴)
-$('#ctOpen').addEventListener('click',()=>{const m=$('#ctModal'),box=$('#ctPages');
+$('#ctOpen').addEventListener('click',()=>{KACT('contract');const m=$('#ctModal'),box=$('#ctPages');
   if(!box.childElementCount)box.innerHTML=Array.from({length:21},(_,i)=>`<img src="contract/p${String(i+1).padStart(2,'0')}.webp" alt="계약서 ${i+1}쪽" loading="lazy" decoding="async">`).join('');
   m.hidden=false;m.querySelector('[data-close]').focus()});
 // 개발자 모드: 007을 연속 10번(누름 사이 1.2초 안) 누르면 열림
@@ -690,11 +700,20 @@ $('#ctOpen').addEventListener('click',()=>{const m=$('#ctModal'),box=$('#ctPages
 /* ---- 접속 기록: 들어올 때마다(같은 창에서 30분 안 재접속은 1번) 서버에 무작위 기기번호만 보냄 ---- */
 const VID=(()=>{try{let v=localStorage.getItem('kk_vid');if(!v){v=Math.random().toString(36).slice(2,10);localStorage.setItem('kk_vid',v)}return v}catch(e){return'anon'}})();
 (()=>{try{if(/^(localhost|127\.|\[)/.test(location.hostname)||location.protocol!=='https:'||localStorage.getItem('kk_novisit'))return;
-  const last=+sessionStorage.getItem('kk_vs')||0;if(Date.now()-last<30*60e3)return;sessionStorage.setItem('kk_vs',Date.now());
-  fetch('/api/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({vid:VID,v:document.querySelector('.ver').textContent.split(' ')[0]}),keepalive:true}).catch(()=>{})}catch(e){}})();
+  const last=+sessionStorage.getItem('kk_vs')||0;if(Date.now()-last<30*60e3&&sessionStorage.getItem('kk_sid'))return;
+  const sid=Math.random().toString(36).slice(2,8);sessionStorage.setItem('kk_vs',Date.now());sessionStorage.setItem('kk_sid',sid);
+  fetch('/api/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({vid:VID,sid,v:document.querySelector('.ver').textContent.split(' ')[0]}),keepalive:true}).catch(()=>{})}catch(e){}})();
 const VIS={days:14,load:null};
 {const DEV={Android:'안드로이드',iPhone:'아이폰',iPad:'아이패드',Windows:'윈도우',Mac:'맥',etc:'기타'},BR={chrome:'크롬',samsung:'삼성인터넷',safari:'사파리',kakao:'카톡',naver:'네이버',edge:'엣지',firefox:'파이어폭스',etc:'기타'};
  const nm=v=>v===VID?'나 (이 기기)':'방문자 #'+v.slice(0,4);
+ const ACT={vfees:'📋 서비스 비용 보기',vcalc:'🧮 매출계산 열기',vpat:'📦 제품 PAT 열기',psearch:'🔍 PAT 검색',pread:'📷 PAT 캡처 읽기',pfail:'⚠️ PAT 캡처 읽기 실패',psave:'💾 PAT 저장',
+   cread:'📷 매출 캡처 읽기',cfail:'⚠️ 매출 캡처 읽기 실패',oadd:'➕ 오더 직접 추가',vsave:'📱 내 폰에 매출 저장',gsave:'📊 구글시트에 매출 저장',svault:'📒 내 폰 매출 기록 조회',ssheet:'📒 구글시트 매출 기록 조회',
+   gopen:'↗️ 구글시트 열기',xout:'⬇️ 엑셀 받기',xin:'⬆️ 엑셀 불러오기',redit:'✏️ 기록 불러와서 수정',contract:'📄 계약서 보기',dev:'🛠️ 개발자 모드'};
+ const al=a=>ACT[a]||a;
+ const actRow=x=>{const row=`<div class="${x.vid===VID?'me':''}"><span>${x.t.slice(5,16)}</span><b>${nm(x.vid)}</b><span class="r">${DEV[x.dev]||x.dev} · ${x.v}${x.acts&&x.acts.length?`<br><em class="vN">작업 ${x.acts.length} ▾</em>`:''}</span></div>`;
+   if(!x.acts||!x.acts.length)return row;
+   const sum=Object.entries(x.acts.reduce((o,a)=>(o[a.a]=(o[a.a]||0)+1,o),{})).map(([a,n])=>al(a)+(n>1?' ×'+n:'')).join(' · ');
+   return`<details class="vAct"><summary>${row}<p class="vS">${esc(sum)}</p></summary><ol>${x.acts.map(a=>`<li><time>${a.t.slice(11,19)}</time>${esc(al(a.a))}</li>`).join('')}</ol></details>`};
  const ago=t=>{const d=(Date.now()-new Date(t.replace(' ','T')+'+09:00'))/60e3;return d<1?'방금':d<60?Math.round(d)+'분 전':d<1440?Math.round(d/60)+'시간 전':Math.round(d/1440)+'일 전'};
  const draw=r=>{const D=r.days.slice().reverse(),mx=Math.max(1,...D.map(x=>x.visits)),td=r.days[0],wk=new Set(r.recent.filter(x=>x.t.slice(0,10)>=r.days[Math.min(6,r.days.length-1)].date).map(x=>x.vid));
    const lbl=(d,i)=>(i===D.length-1?'오늘':(D.length>14&&i%3)?'':+d.date.slice(8)+'일');
@@ -703,9 +722,11 @@ const VIS={days:14,load:null};
      <div class="vChart">${D.map((d,i)=>`<div class="${i===D.length-1?'td':''}" title="${d.date} · ${d.people}명 · ${d.visits}회">${d.people?`<em>${d.people}</em>`:''}<i style="height:${d.visits/mx*80}%"></i></div>`).join('')}</div>
      <div class="vLbl">${D.map((d,i)=>`<span>${lbl(d,i)}</span>`).join('')}</div>
      <div class="vH">사람별 <small>${VIS.days}일간 ${r.people.length}명 · ${r.visits}회</small></div>
-     <div class="vList">${r.people.length?r.people.map(p=>`<div class="${p.vid===VID?'me':''}"><b>${nm(p.vid)}</b><span>${DEV[p.dev]||p.dev} · ${BR[p.br]||p.br}</span><span class="r">${p.days}일 · ${p.visits}회<br>${ago(p.last)}</span></div>`).join(''):'<div><span>아직 접속 기록이 없어요</span></div>'}</div>
-     <div class="vH">최근 접속 <small>최근 ${Math.min(30,r.recent.length)}건</small></div>
-     <div class="vList">${r.recent.slice(0,30).map(x=>`<div class="${x.vid===VID?'me':''}"><span>${x.t.slice(5,16)}</span><b>${nm(x.vid)}</b><span class="r">${DEV[x.dev]||x.dev} · ${x.v}</span></div>`).join('')||'<div><span>기록 없음</span></div>'}</div>`};
+     <div class="vList">${r.people.length?r.people.map(p=>`<div class="${p.vid===VID?'me':''}"><b>${nm(p.vid)}</b><span>${DEV[p.dev]||p.dev} · ${BR[p.br]||p.br}</span><span class="r">${p.days}일 · ${p.visits}회${p.acts?` · 작업 ${p.acts}`:''}<br>${ago(p.last)}</span></div>`).join(''):'<div><span>아직 접속 기록이 없어요</span></div>'}</div>
+     <div class="vH">기능별 사용 <small>${VIS.days}일간 작업 ${Object.values(r.actions||{}).reduce((a,b)=>a+b,0)}회</small></div>
+     <div class="vChips">${Object.entries(r.actions||{}).sort((a,b)=>b[1]-a[1]).map(([a,n])=>`<span>${esc(al(a))} <b>${n}</b></span>`).join('')||'<span>아직 작업 기록이 없어요 (v1.91부터 쌓여요)</span>'}</div>
+     <div class="vH">최근 접속 <small>최근 ${Math.min(30,r.recent.length)}건 · 누르면 작업 내역</small></div>
+     <div class="vList">${r.recent.slice(0,30).map(actRow).join('')||'<div><span>기록 없음</span></div>'}</div>`};
  VIS.load=async()=>{$('#visBody').innerHTML='<div class="vOpt">불러오는 중…</div>';
    try{const r=await fetch('/api/visit?days='+VIS.days,{cache:'no-store'});if(!r.ok)throw new Error(r.status);draw(await r.json())}
    catch(e){$('#visBody').innerHTML=`<div class="vOpt">접속 통계를 불러오지 못했어요 (${esc(String(e.message||e))}). 배포된 사이트(netlify.app)에서만 볼 수 있어요.</div>`}};
@@ -724,7 +745,7 @@ const VIS={days:14,load:null};
  const fmt=t=>{const d=new Date(t);return d.toLocaleDateString('sv-SE').slice(5)+' '+d.toTimeString().slice(0,8)};
  const draw=()=>{const L=KLOG.all().filter(x=>lv==='all'||x.lv===lv||(lv==='error'&&x.lv==='warn')).reverse();
    $('#devLog').innerHTML=L.length?L.map(x=>`<div class="${x.lv}"><time>${fmt(x.t)}</time>${esc(x.m)}</div>`).join(''):'<div class="info">기록이 없어요</div>'};
- const open=()=>{info();draw();m.hidden=false;VIS.load();KLOG.add('info','개발자 모드 열림')};
+ const open=()=>{info();draw();m.hidden=false;VIS.load();KLOG.add('info','개발자 모드 열림');KACT('dev')};
  $('#devTap').addEventListener('click',()=>{clearTimeout(tm);n++;if(n>=10){n=0;open();return}tm=setTimeout(()=>n=0,1200)});
  m.querySelector('.devTab').addEventListener('click',e=>{const b=e.target.closest('button[data-lv]');if(!b)return;lv=b.dataset.lv;m.querySelectorAll('.devTab button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));draw()});
  $('#devCopy').addEventListener('click',async()=>{const txt=[...$('#devInfo').querySelectorAll('span')].map(s=>s.textContent+': '+s.nextElementSibling.textContent).join('\n')+'\n\n'+KLOG.all().map(x=>`${fmt(x.t)} [${x.lv}] ${x.m}`).join('\n');
@@ -1019,7 +1040,7 @@ $('#orders').addEventListener('click',e=>{const b=e.target.closest('button[data-
 $('#addOrder').addEventListener('click',()=>{const id=uid++;st.orders.push({id,manual:true,seq:null,name:'직접 추가',pat:0,weight:null,tags:['배송'],address:'',time:'',adds:{}});renderOrders();
   // 추가한 오더로 화면 이동하고 이름 칸에 바로 입력
   const card=document.querySelector(`#orders .o[data-id="${id}"]`);if(card){card.scrollIntoView({behavior:'smooth',block:'center'});const n=card.querySelector('[data-f="name"]');if(n)setTimeout(()=>{n.focus();n.select()},350)}
-  toast('오더를 추가했어요. 이름·PAT·중량을 넣어 주세요')});
+  (toast('오더를 추가했어요. 이름·PAT·중량을 넣어 주세요'),KACT('oadd'))});
 
 $('#clear').addEventListener('click',()=>{if(!st.orders.length){toast('지울 주문이 없어요');return}
   $('#clrMsg').textContent=`지금까지 올린 주문 ${st.orders.length}건이 모두 지워져요. 지운 내용은 되돌릴 수 없어요.`;
@@ -1147,6 +1168,7 @@ async function readFiles(files){
   }catch(err){s.classList.add('err');s.textContent=`캡처를 읽지 못했어요: ${err.message}`}
   st.orders.sort((a,b)=>(a.seq??999)-(b.seq??999));
   drop.classList.remove('busy');pg.end();
+  KACT(s.classList.contains('err')?'cfail':'cread');
   if(!s.classList.contains('err'))s.textContent=`오더 ${added}건을 읽었어요${dup?` (겹친 ${dup}건은 합쳤어요)`:''}. 노란 테두리 건을 확인하세요.`;
   renderOrders()}
 // 파일 선택 창(accept 없음)으로 고른 경우 이미지가 아닌 파일은 거른다
@@ -1247,7 +1269,7 @@ function renderPat(){const q=$('#q').value.trim().toLowerCase();
     <span class="pat">${esc(x.pat)}분</span><button type="button" class="btn ghost" data-act="memo">메모</button></div>`}).join('');
   if(editing){const el=$('#memoIn');if(el)el.focus()}
   $('#outPat').value=PatStore.exportJSON();syncNote()}
-$('#q').addEventListener('input',()=>{pPage=0;renderPat()});
+$('#q').addEventListener('input',()=>{pPage=0;renderPat();clearTimeout(renderPat.ah);if($('#q').value.trim().length>1)renderPat.ah=setTimeout(()=>KACT('psearch'),1500)});
 $('#pSort').addEventListener('change',()=>{pPage=0;renderPat()});$('#pMemo').addEventListener('change',()=>{pPage=0;renderPat()});
 $('#pPager').addEventListener('click',e=>{const b=e.target.closest('button[data-pg]');if(!b||b.disabled)return;pPage=+b.dataset.pg;editing=null;renderPat();$('#q').scrollIntoView({block:'start',behavior:'smooth'})});
 $('#patList').addEventListener('click',async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const k=b.closest('.item').dataset.k;
@@ -1305,7 +1327,7 @@ async function autoRegister(){
   renderReview();renderPat();
   const n=review.filter(r=>r.res==='added').length,c=review.filter(r=>r.res==='changed').length;
   s.textContent=`검증 완료 · 새로 등록 ${n}개${c?` · PAT 변경 ${c}개`:''} — 아래 PAT 조회에서 바로 찾을 수 있어요.`;
-  if(n||c)toast('공용 저장소에 저장했어요')}
+  if(n||c)(toast('공용 저장소에 저장했어요'),KACT('psave'))}
 async function readPat(files){const s=$('#patStatus'),drop=$('#patDrop'),pg=progress($('#patProg'));s.classList.remove('err');drop.classList.add('busy');pg.start();
   review=[];capTotal=capQty=null;capN=files.length;capMiss=0;const known=new Map(pats().map(p=>[pkey(p),p]));
   try{for(let k=0;k<files.length;k++){
@@ -1320,7 +1342,7 @@ async function readPat(files){const s=$('#patStatus'),drop=$('#patDrop'),pg=prog
       const one=[];res.flatMap(r=>r.items||[]).forEach(it=>{const n={...it,cat:CATS.includes(it.category)?it.category:'기타',memo:''};if(!one.some(x=>pkey(x)===pkey(n)))one.push(n)});
       one.forEach(n=>{const o=review.find(x=>pkey(x)===pkey(n));if(o)o.qty=(+o.qty||1)+(+n.qty||1);else review.push(n)})}
   }catch(err){s.classList.add('err');s.textContent=`캡처를 읽지 못했어요: ${err.message}`}
-  drop.classList.remove('busy');pg.end();if(!s.classList.contains('err'))if(review.length){s.textContent='검증하고 등록하는 중…';await autoRegister()}else{s.textContent='제품을 찾지 못했어요.';renderReview()}}
+  drop.classList.remove('busy');pg.end();KACT(s.classList.contains('err')?'pfail':'pread');if(!s.classList.contains('err'))if(review.length){s.textContent='검증하고 등록하는 중…';await autoRegister()}else{s.textContent='제품을 찾지 못했어요.';renderReview()}}
 $('#patFile').addEventListener('change',onPick(readPat));$('#patFile2').addEventListener('change',onPick(readPat));
 
 /* 끌어다 놓기 */
@@ -1375,19 +1397,19 @@ const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);re
    if(!await needKey())return;
    const rows=saveRows(),total=rows.reduce((t,r)=>t+r.sum,0);b.disabled=true;s.classList.remove('err');s.textContent='비밀키로 잠가서 저장하는 중…';
    try{const r=await Vault.save(d.value,rows,total);KLOG.add('info','비밀키 기록 저장 '+d.value);
-     s.textContent=`🔑 ${dlabel(d.value)} · 오더 ${rows.filter(r=>!r.cx).length}건${rows.some(r=>r.cx)?` · 취소 ${rows.filter(r=>r.cx).length}`:''} · ${won(total)} 저장했어요${r.replaced?' (그날 내용을 새로 바꿈)':''}`+(r.month?` · ${+r.month.ym.slice(5)}월 누적 ${r.month.days}일 ${won(r.month.sum)}`:'');toast('비밀키 기록에 저장했어요')}
+     s.textContent=`🔑 ${dlabel(d.value)} · 오더 ${rows.filter(r=>!r.cx).length}건${rows.some(r=>r.cx)?` · 취소 ${rows.filter(r=>r.cx).length}`:''} · ${won(total)} 저장했어요${r.replaced?' (그날 내용을 새로 바꿈)':''}`+(r.month?` · ${+r.month.ym.slice(5)}월 누적 ${r.month.days}일 ${won(r.month.sum)}`:'');(toast('비밀키 기록에 저장했어요'),KACT('vsave'))}
    catch(err){s.classList.add('err');s.textContent=err.message}
    b.disabled=false});
  $('#lsView').addEventListener('click',async()=>{if(await needKey())window.openSales&&openSales('vault')});
  $('#lsExport').addEventListener('click',async e=>{if(!await needKey())return;const b=e.currentTarget,s=$('#gsStatus');b.disabled=true;s.classList.remove('err');s.textContent='엑셀 파일을 만드는 중…';
    try{const r=await Vault.exportXlsx(),u=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=u;a.download=r.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60e3);
-     s.textContent=`⬇️ ${r.name} (${r.days}일치)를 받았어요. 휴대폰 '다운로드' 폴더에 있어요.`;KLOG.add('info','엑셀 내보내기 '+r.days+'일')}
+     s.textContent=`⬇️ ${r.name} (${r.days}일치)를 받았어요. 휴대폰 '다운로드' 폴더에 있어요.`;KLOG.add('info','엑셀 내보내기 '+r.days+'일');KACT('xout')}
    catch(err){s.classList.add('err');s.textContent=err.message}b.disabled=false});
  $('#lsImport').addEventListener('click',async()=>{if(await needKey())$('#lsFile').click()});
  $('#lsFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const s=$('#gsStatus');
    if(!await askBox(`${f.name}의 매출 기록을 비밀키 기록에 불러와요. 같은 날짜가 이미 있으면 파일 내용으로 바꿔요.`,{title:'엑셀 불러오기',ok:'불러오기'}))return;
    s.classList.remove('err');s.textContent='불러오는 중…';
-   try{const r=await Vault.importXlsx(f);s.textContent=`⬆️ ${r.days}일치 · 오더 ${r.orders}건을 불러왔어요`;toast('엑셀에서 불러왔어요')}
+   try{const r=await Vault.importXlsx(f);s.textContent=`⬆️ ${r.days}일치 · 오더 ${r.orders}건을 불러왔어요`;(toast('엑셀에서 불러왔어요'),KACT('xin'))}
    catch(err){s.classList.add('err');s.textContent=err.message}});
  $('#vkForget').addEventListener('click',async()=>{if(!await askBox('이 기기에서만 비밀키를 잊어요. 웹에 저장된 기록은 그대로 있고, 같은 비밀키를 다시 넣으면 열려요. 다른 비밀키로 바꾸고 싶을 때 쓰세요.',{title:'비밀키 잊기 (연결해제)',ok:'연결해제'}))return;
    Vault.forget();vkUi();$('#gsStatus').textContent='이 기기에서 비밀키 연결을 해제했어요. 웹 기록은 그대로 있어요.';toast('비밀키 연결을 해제했어요')});
@@ -1402,10 +1424,10 @@ const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);re
    if(!d.value){toast('날짜를 골라 주세요');d.focus();return}
    const rows=saveRows(),total=rows.reduce((t,r)=>t+r.sum,0);
    b.disabled=true;s.classList.remove('err');s.textContent=GSheet.linked()?'시트에 저장하는 중…':'구글 로그인 창에서 허용해 주세요…';
-   try{const r=await GSheet.save(d.value,rows,total);s.textContent=`${d.value} (${'일월화수목금토'[new Date(d.value+'T00:00').getDay()]}) · 오더 ${rows.filter(r=>!r.cx).length}건${rows.some(r=>r.cx)?` · 취소 ${rows.filter(r=>r.cx).length}`:''} · ${won(total)} 저장했어요${r.replaced?' (그날 내용을 새로 바꿈)':''}`+(r.month?` · ${+r.month.ym.slice(5)}월 누적 ${r.month.days}일 ${won(r.month.sum)}`:'')+(r.newSheet?' · 권한 문제로 이 계정에 새 시트를 만들어 저장했어요':'');toast('내 구글시트에 저장했어요')}
+   try{const r=await GSheet.save(d.value,rows,total);s.textContent=`${d.value} (${'일월화수목금토'[new Date(d.value+'T00:00').getDay()]}) · 오더 ${rows.filter(r=>!r.cx).length}건${rows.some(r=>r.cx)?` · 취소 ${rows.filter(r=>r.cx).length}`:''} · ${won(total)} 저장했어요${r.replaced?' (그날 내용을 새로 바꿈)':''}`+(r.month?` · ${+r.month.ym.slice(5)}월 누적 ${r.month.days}일 ${won(r.month.sum)}`:'')+(r.newSheet?' · 권한 문제로 이 계정에 새 시트를 만들어 저장했어요':'');(toast('내 구글시트에 저장했어요'),KACT('gsave'))}
    catch(err){s.classList.add('err');s.textContent=err.message+(err.raw?` (구글: ${err.raw})`:'')}
    b.disabled=false;ui()});
- $('#gsOpen').addEventListener('click',()=>GSheet.open());
+ $('#gsOpen').addEventListener('click',()=>{KACT('gopen');GSheet.open()});
  $('#gsUnlink').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='한 번 더 누르면 해제';setTimeout(()=>{b.dataset.arm='';b.textContent='연결 해제'},3000);return}
    b.dataset.arm='';b.textContent='연결 해제';GSheet.unlink();$('#gsStatus').textContent='연결을 해제했어요. 시트는 내 드라이브에 그대로 남아 있어요.';ui()});
  ui();}
@@ -1432,7 +1454,7 @@ get('data/config.json').then(c=>{GSheet.init(c);GSheet.ui()}).catch(()=>{});
  const load=async()=>{body.innerHTML=`<p class="sub">${src==='vault'?'비밀키 기록에서':'시트에서'} 불러오는 중…</p>`;
    try{data=src==='vault'?await Vault.read():await GSheet.read();render()}catch(e){body.innerHTML=`<p class="sub" style="color:#ff9d9d">${esc(e.message)}</p>`;show()}};
  badge.addEventListener('pointerdown',()=>GSheet.preload());
- window.openSales=w=>{if(w)src=w;show();if(w)src=w;m.querySelectorAll('.sSrc button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.src===src)));$('#salesOpen').hidden=src!=='sheet';$('#salesExport').hidden=src!=='vault';
+ window.openSales=w=>{if(w)src=w;KACT(src==='sheet'?'ssheet':'svault');show();if(w)src=w;m.querySelectorAll('.sSrc button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.src===src)));$('#salesOpen').hidden=src!=='sheet';$('#salesExport').hidden=src!=='vault';
    m.hidden=false;m.querySelector('[data-close]').focus();data=null;load()};
  badge.addEventListener('click',()=>openSales());
  m.querySelector('.sSrc').addEventListener('click',e=>{const b=e.target.closest('button[data-src]');if(!b)return;openSales(b.dataset.src)});
@@ -1446,7 +1468,7 @@ get('data/config.json').then(c=>{GSheet.init(c);GSheet.ui()}).catch(()=>{});
      st.orders=rec.orders.map(o=>{if(o.raw)return{...o.raw,id:uid++};legacy++;
        return{id:uid++,seq:o.seq===''?null:o.seq,name:o.name,tags:String(o.tags||'').split(/,\s*/).filter(Boolean),address:o.address,time:o.time,pat:Number(o.pat)||0,weight:o.weight===''?null:Number(o.weight),adds:{},svcOk:true,cancel:/취소/.test(o.cx||''),comp:o.cx==='취소 보전'}});
      renderOrders();$('#gsDate').value=date;m.hidden=true;location.hash='#calc';setTimeout(()=>$('#orders').scrollIntoView({behavior:'smooth',block:'start'}),100);
-     KLOG.add('info','기록 불러와서 수정 '+date);
+     KLOG.add('info','기록 불러와서 수정 '+date);KACT('redit');
      if(legacy)await askBox(`${legacy}건은 예전 버전에서 저장해서 부가서비스·1인/2인·서비스 종류가 빠져 있어요. 금액이 저장 때와 다르면 부가서비스를 다시 붙여 주세요.`,{title:'불러왔어요',onlyOk:true});
      else toast(`${+date.slice(5,7)}/${+date.slice(8)} 기록을 불러왔어요. 고친 뒤 ${from==='vault'?'비밀키로':'구글시트에'} 저장하세요`)}
    catch(err){ed.disabled=false;toast(err.message)}});
