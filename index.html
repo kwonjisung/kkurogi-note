@@ -26,8 +26,8 @@ body.calc .wrap{padding-bottom:170px}
 h1{font-size:22px;font-weight:700;margin:0 0 14px}
 h2{font-size:20px;font-weight:700;margin:0 0 4px}
 h3{font-size:15px;font-weight:600;color:var(--mute);margin:24px 0 8px}
-:root{--t-calc:#3a2f2a;--t-pat:#2b3044;--t-fees:#29392f;--tc:var(--t-calc)}
-body[data-tab=pat]{--tc:var(--t-pat)}body[data-tab=fees]{--tc:var(--t-fees)}
+:root{--t-calc:#3a2f2a;--t-pat:#2b3044;--t-fees:#29392f;--t-off:#3a2c3f;--tc:var(--t-calc)}
+body[data-tab=pat]{--tc:var(--t-pat)}body[data-tab=fees]{--tc:var(--t-fees)}body[data-tab=off]{--tc:var(--t-off)}.tabs a[href="#off"]{background:var(--t-off)}.offFrame{display:block;width:calc(100% + 2 * var(--px));margin:-8px calc(-1 * var(--px)) -12px;border:0;min-height:80vh;background:transparent}.tabs a{white-space:nowrap;font-size:clamp(12px,3.6vw,15px)}
 .tabs{display:flex;gap:6px;margin:0;padding:0}
 .tabs a{flex:1 1 0;display:flex;align-items:center;justify-content:center;min-height:48px;padding:10px 8px;border-radius:14px 14px 0 0;
   color:var(--mute);text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap;opacity:.6}
@@ -353,7 +353,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v1.93 · 2026.12.02</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v1.95 · 2026.12.03</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -362,7 +362,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
     <div class="pk" data-n="4"><img src="img/peek-d.webp" width="195" height="340" alt="" data-who="d"></div>
   </div></div>
 <nav class="tabs" aria-label="메뉴">
-  <a href="#fees">서비스 비용</a><a href="#calc">매출계산</a><a href="#pat">제품 PAT</a>
+  <a href="#fees">서비스 비용</a><a href="#calc">매출계산</a><a href="#pat">제품 PAT</a><a href="#off">휴무 신청</a>
 </nav>
 
 <div class="panel">
@@ -476,6 +476,9 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <ul class="plain" id="cancel"></ul>
   <div class="contract"><button type="button" class="btn" id="ctOpen">📄 계약서 원본 보기</button>
     <small>서명·이름·주민번호·연락처·주소·도장은 가려서 보여줘요</small></div>
+</section>
+<section id="v-off" hidden aria-label="휴무 신청서 작성">
+  <iframe class="offFrame" id="offFrame" title="휴무 신청서 작성" loading="lazy"></iframe>
 </section>
 </div>
 <p class="foot"><button type="button" class="btn ghost" id="replayIntro">▶ 인트로 다시 보기</button></p>
@@ -611,10 +614,12 @@ const st=Object.assign({crew:'one',orders:[]},store.get('kk_day')||{},{zone:'z7'
 const save=()=>store.set('kk_day',st);
 let uid=Date.now();
 
-const views=['fees','calc','pat']; // 첫 번째가 처음 열리는 탭
+const views=['fees','calc','pat','off']; // 첫 번째가 처음 열리는 탭
 function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:views[0];
   views.forEach(x=>{$('#v-'+x).hidden=x!==v});
   document.body.classList.toggle('calc',v==='calc');document.body.dataset.tab=v;
+  // 휴무 신청: 처음 열 때 dayoff/ 화면을 불러오고, 안쪽 내용 높이에 맞춰 늘림
+  if(v==='off'){const f=$('#offFrame');if(!f.src){f.src='dayoff/';f.onload=()=>{try{const d=f.contentDocument,fit=()=>{f.style.height=Math.max(innerHeight*.8,d.documentElement.scrollHeight)+'px'};fit();new ResizeObserver(fit).observe(d.body);d.documentElement.style.background=d.body.style.background='transparent'}catch(e){}}}}
   document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'))}
 /* ---- 꾸러기 3인방: 탭을 바꿀 때마다 쏙 나오고, 누르면 한마디 하고 숨었다 다시 나온다 ---- */
 const COMMON=['안전운전 하소!','조립 화이팅!','벽고정 해야되?','오늘도 무사고!!!','PAT 이거 맞아?','입구 어딘데!!','아이 깜빡이!! 안키나!!','화장실 어딘데?','퇴근 고고?','허리 조심!','감기 조심!'];
@@ -1020,6 +1025,8 @@ $('#orders').addEventListener('change',e=>{const el=e.target,card=el.closest('.o
   else if(f==='comp'){o.comp=el.checked}
   else if(f==='pat'){o.pat=Math.max(0,parseInt(el.value,10)||0);o.unsure=false}
   else if(f==='weight'){o.weight=el.value===''?null:Math.max(0,parseFloat(el.value)||0);o.unsure=false}
+  // 직접 추가한 오더: 무게를 넣으면 배송, PAT를 넣으면 조립 (둘 다면 배송+조립, PAT만 있으면 출장조립)
+  if(o.manual&&(f==='pat'||f==='weight')){const kg=Number(o.weight)||0,pt=Number(o.pat)||0;o.tags=kg>0?(pt>0?['배송','조립']:['배송']):(pt>0?['설치']:[])}
   else if(f==='svc'){const was=o.svc;o.svc=el.value;o.svcOk=true;o.adds=o.adds||{};
     // 서비스 = 알뜰배송이면 부가서비스 '자원순환'을 자동으로 붙임 (단독 규칙은 addAddon이 확인). 다른 서비스로 바꾸면 자동으로 붙였던 자원순환은 뺌
     if(o.svc==='saver'&&!(o.adds.recycle>0)){addAddon(o,'recycle').then(()=>{if(o.adds.recycle>0){o.recycleAuto=true;toast('알뜰배송 → 자원순환을 자동으로 붙였어요');save()}else{renderOrders();save()}});return}
@@ -1037,7 +1044,7 @@ $('#orders').addEventListener('click',e=>{const b=e.target.closest('button[data-
   if(b.dataset.act==='add1'){addAddon(o,b.dataset.id);return}
   if(b.dataset.act==='crew'){o.crew=b.dataset.v===st.crew?undefined:b.dataset.v}
   renderOrders()});
-$('#addOrder').addEventListener('click',()=>{const id=uid++;st.orders.push({id,manual:true,seq:null,name:'직접 추가',pat:0,weight:null,tags:['배송'],address:'',time:'',adds:{}});renderOrders();
+$('#addOrder').addEventListener('click',()=>{const id=uid++;st.orders.push({id,manual:true,seq:null,name:'직접 추가',pat:0,weight:null,tags:[],address:'',time:'',adds:{}});renderOrders();
   // 추가한 오더로 화면 이동하고 이름 칸에 바로 입력
   const card=document.querySelector(`#orders .o[data-id="${id}"]`);if(card){card.scrollIntoView({behavior:'smooth',block:'center'});const n=card.querySelector('[data-f="name"]');if(n)setTimeout(()=>{n.focus();n.select()},350)}
   (toast('오더를 추가했어요. 이름·PAT·중량을 넣어 주세요'),KACT('oadd'))});
