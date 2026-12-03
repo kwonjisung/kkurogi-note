@@ -46,7 +46,7 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid color-mix(in s
 .paper{position:relative}
 .paper canvas{width:100%;height:auto;display:block;background:#fff;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 32px rgba(20,30,60,.14)}
 .paper img{position:absolute;inset:0;width:100%;height:100%;opacity:0}
-.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.need{outline:2px solid #e74c3c!important;outline-offset:2px;background:rgba(231,76,60,.08)!important}
 .btn{flex:1 1 160px;font:500 16px "Noto Sans KR",sans-serif;min-height:50px;border-radius:12px;border:0;background:var(--acc);color:#fff;cursor:pointer}
 .btn.sec{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
 .btn:disabled{opacity:.5;cursor:default}
@@ -93,10 +93,10 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid color-mix(in s
 .btn.mini{flex:0 0 auto;min-height:44px;padding:0 16px;font-size:15px}
 .mbar .btn.sec{background:transparent}
 .x{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 15px "Noto Sans KR",sans-serif;cursor:pointer}
-.mbody{flex:1;overflow:auto;padding:20px;display:flex;justify-content:center;align-items:flex-start}
+.mbody{flex:1;overflow:auto;padding:12px 12px 16px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
 .mbody img{width:min(820px,100%);height:auto;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.4);cursor:zoom-in}
 .mbody.zoom img{width:1653px;max-width:none;cursor:zoom-out}
-.mmsg{color:#fff;text-align:center;font-size:14px;padding:0 12px 12px;min-height:20px}
+.mmsg{color:#cfd3da;text-align:center;font-size:13px;padding:8px 12px 0}.mmsg:empty{display:none}.mbody.zoom{align-items:flex-start}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.acts{margin-top:14px}}
 </style>
 </head>
@@ -127,18 +127,19 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid color-mix(in s
     <label class="chk"><input type="checkbox" id="remember" checked> 이 기기에서 성명·연락처 기억하기</label>
   </form>
   <section>
-    <div class="paper"><canvas id="cv" width="1653" height="2337" aria-label="휴무신청서 미리보기"></canvas><img id="img" alt="휴무신청서 이미지"></div>
+    <div class="paper" id="paper" role="button" tabindex="0" title="눌러서 크게 미리보기" style="cursor:zoom-in"><canvas id="cv" width="1653" height="2337" aria-label="휴무신청서 미리보기"></canvas><img id="img" alt="휴무신청서 이미지"></div>
     <div class="acts" id="acts">
-      <div class="guide" id="guide" role="status"><b><span class="tname">이인제 </span>팀장님, 요거 누르세요!</b> 아래 빨간 <b>이미지(PNG) 저장</b> 버튼을 누르면 저장돼요. 저장된 이미지를 출력하시면 됩니다</div>
+      <div class="guide" id="guide" role="status"><b><span class="tname">이인제 </span>요거 누르세요!</b> 아래 빨간 <b>이미지(PNG) 저장</b> 버튼을 누르면 저장돼요. 저장된 이미지를 출력하시면 됩니다</div>
       <button class="btn sec" id="bView" type="button">미리보기</button>
       <button class="btn" id="bPng" type="button"><span class="hint" aria-hidden="true"><i></i><i></i><i></i><em></em></span>이미지(PNG) 저장</button>
       <button class="btn sec" id="bPdf" type="button">PDF 저장</button>
+      <button class="btn sec" id="bShare" type="button" hidden>📤 카톡·문자로 보내기</button>
     </div>
     <div class="msg" id="msg"></div>
     <div class="tip" id="tip">저장 버튼이 안 되면 미리보기 이미지를 길게 누르거나(휴대폰) 오른쪽 클릭(PC)해서 저장하세요.</div>
   </section>
 </main>
-<button class="float" id="float" type="button"><span class="tname">이인제 </span>팀장님, 요거 누르세요 <span class="fd" aria-hidden="true"><i></i><i></i><i></i><em></em></span></button>
+<button class="float" id="float" type="button"><span class="tname">이인제 </span>요거 누르세요 <span class="fd" aria-hidden="true"><i></i><i></i><i></i><em></em></span></button>
 <div class="sheet" id="instSheet" role="dialog" aria-modal="true" aria-labelledby="instT" hidden>
   <div class="sbox">
     <h2 id="instT">바탕화면에 바로가기 추가</h2>
@@ -153,8 +154,7 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid color-mix(in s
     <button class="btn mini sec" id="mPdf" type="button">PDF 저장</button>
     <button class="x" id="mClose" type="button" aria-label="닫기">닫기 ✕</button>
   </div>
-  <div class="mbody" id="mbody"><img id="mImg" alt="출력될 휴무신청서"></div>
-  <div class="mmsg" id="mmsg"></div>
+  <div class="mbody" id="mbody"><img id="mImg" alt="출력될 휴무신청서"><div class="mmsg" id="mmsg"></div></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
@@ -226,7 +226,17 @@ if(document.fonts){document.fonts.load('500 30px "Noto Sans KR"').then(draw,draw
 const fname=ext=>{const n=$('name').value.trim()||'이름';const d=($('d1').value||iso(today)).replaceAll('-','');return `휴무신청서_${n}_${d}.${ext}`};
 const msg=t=>{$('msg').textContent=t;$('mmsg').textContent=t};
 let dl=null;
-function check(){if(!$('name').value.trim()||!$('d1').value){msg('성명과 휴무 날짜를 먼저 입력해 주세요.');return false}return true}
+// 필수 정보 검증: 성명·연락처·휴무 시작일(당일이 아니면 종료일, 종료일 ≥ 시작일). 빠진 칸으로 이동해서 빨갛게 표시
+function check(){const bad=[],mark=(id,t)=>{const e=$(id);e.classList.add('need');e.setAttribute('aria-invalid','true');bad.push([e,t])};
+  ['name','phone','d1','d2'].forEach(id=>{const e=$(id);if(e){e.classList.remove('need');e.removeAttribute('aria-invalid')}});
+  if(!$('name').value.trim())mark('name','성명');
+  const ph=$('phone').value.replace(/\D/g,'');if(ph.length<9)mark('phone',ph?'연락처(숫자 확인)':'긴급연락처');
+  if(!$('d1').value)mark('d1','휴무 시작일');
+  else if(!$('oneday').checked){if(!$('d2').value)mark('d2','휴무 종료일');else if($('d2').value<$('d1').value)mark('d2','종료일(시작일보다 빠름)')}
+  if(!bad.length){if(/확인해 주세요/.test($('msg').textContent))msg('');return true}
+  const w=bad.map(b=>b[1]).join(', '),lc=w.replace(/\)$/,'').slice(-1).charCodeAt(0)-0xAC00,t=`${w}${lc>=0&&lc<11172&&lc%28?'을':'를'} 확인해 주세요.`;msg(t);try{alertBox(t)}catch(e){}
+  bad[0][0].scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>bad[0][0].focus(),300);return false}
+function alertBox(t){let g=$('needToast');if(!g){g=document.createElement('div');g.id='needToast';g.setAttribute('role','alert');g.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#c0392b;color:#fff;padding:12px 16px;border-radius:12px;font-size:15px;font-weight:700;z-index:99;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.4)';document.body.appendChild(g)}g.textContent='⚠️ '+t;g.hidden=false;clearTimeout(g._t);g._t=setTimeout(()=>g.hidden=true,2600)}
 const blobOf=()=>new Promise(r=>cv.toBlob(r,'image/png'));
 async function save(kind){
   if(!check())return;draw();
@@ -235,16 +245,16 @@ async function save(kind){
     if(kind==='png')data=await blobOf();
     else{const{jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'a4'});doc.addImage(cv.toDataURL('image/jpeg',0.95),'JPEG',0,0,595.28,841.89);data=doc.output('blob')}
     if(dl)await dl.save({filename:fname(kind),data});
-    else{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=fname(kind);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}savedOnce=true;$('acts').classList.remove('on');msg('저장했어요. 저장된 이미지를 출력해서 팀장님께 제출하세요.');
+    else{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=fname(kind);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}savedOnce=true;$('acts').classList.remove('on');msg('저장했어요. 저장된 이미지를 출력해서 제출하세요.');
   }catch(e){const c=e&&e.code;msg(c==='declined'?'저장을 취소했어요.':c==='rate_limited'?'잠시 후 다시 눌러 주세요.':c==='host_unavailable'?'이 앱에서는 저장이 안 돼요. 브라우저에서 열거나 이미지를 길게 눌러 저장하세요.':'저장하지 못했어요. 미리보기 이미지를 길게 눌러 저장하세요.')}
 }
 $('bPng').addEventListener('click',()=>save('png'));
 $('mPng').addEventListener('click',()=>save('png'));
 $('mPdf').addEventListener('click',()=>save('pdf'));
-function openView(){draw();$('mImg').src=cv.toDataURL('image/png');$('mbody').classList.remove('zoom');$('mmsg').textContent=(!$('name').value.trim()||!$('d1').value)?'성명이나 날짜가 비어 있어요.':'이미지를 누르면 크게 볼 수 있어요.';$('modal').hidden=false;document.body.style.overflow='hidden';$('mClose').focus()}
+function openView(){if(!check())return;draw();$('mImg').src=cv.toDataURL('image/png');$('mbody').classList.remove('zoom');$('mmsg').textContent=(!$('name').value.trim()||!$('d1').value)?'성명이나 날짜가 비어 있어요.':'이미지를 누르면 크게 볼 수 있어요.';$('modal').hidden=false;document.body.style.overflow='hidden';$('mClose').focus()}
 function closeView(){$('modal').hidden=true;document.body.style.overflow='';$('bView').focus()}
 $('bView').addEventListener('click',openView);
-/* 안내 문구의 팀장님 이름은 2026-12-02 0시(한국 시간)부터 자동으로 빠짐 */
+/* 안내 문구의 이름은 2026-12-02 0시(한국 시간)부터 자동으로 빠짐 */
 if(Date.now()>=Date.parse('2026-12-02T00:00:00+09:00'))document.querySelectorAll('.tname').forEach(e=>e.remove());
 /* 바탕화면 바로가기 */
 let instEvt=null;
@@ -292,5 +302,13 @@ draw();
 (async()=>{try{if(window.claude&&window.claude.use){dl=await window.claude.use('downloads')}}catch(e){dl=null}$('tip').textContent='휴대폰에서는 미리보기 이미지를 길게 눌러 사진첩에 저장할 수도 있어요.'})();
 }
 </script>
+<script>/* 신청서 그림을 누르면 미리보기 버튼과 같이 크게 보기 */(()=>{const p=document.getElementById("paper"),b=document.getElementById("bView");if(!p||!b)return;p.addEventListener("click",()=>b.click());p.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();b.click()}})})();</script>
+<script>/* 카톡·문자로 바로 보내기: 휴대폰 공유창(카카오톡·메시지 등)에 신청서 이미지를 넘긴다. 공유창이 없는 브라우저(PC·일부 카톡 안 화면)에선 버튼 숨김 */
+(()=>{const b=document.getElementById("bShare");if(!b||!navigator.canShare)return;
+ try{if(!navigator.canShare({files:[new File([new Blob(["x"],{type:"image/png"})],"t.png",{type:"image/png"})]}))return}catch(e){return}
+ b.hidden=false;
+ b.addEventListener("click",async()=>{if(!check())return;draw();
+   try{const f=new File([await blobOf()],fname("png"),{type:"image/png"});await navigator.share({files:[f],title:"휴무신청서",text:"휴무신청서입니다."});msg("보냈어요.")}
+   catch(e){if(e&&e.name==="AbortError")return;msg("공유하지 못했어요. 이미지(PNG) 저장 후 보내 주세요.")}})})();</script>
 </body>
 </html>

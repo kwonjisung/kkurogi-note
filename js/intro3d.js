@@ -1,4 +1,4 @@
-// 꾸러기 수첩 인트로 (약 5.5초, 손에는 망치·드릴 번갈아, 캐릭터는 다리까지 나오는 전신 그림 img/full-*.webp) — 3D 방 안에서 세 명이 각자 박스를 들고 들어와
+// 꾸러기 수첩 인트로 (약 8초: 집 밖 트럭 도착 2.5초 + 방 안 조립 5.5초, 손에는 망치·드릴 번갈아, 캐릭터는 다리까지 나오는 전신 그림 img/full-*.webp) — 3D 방 안에서 세 명이 각자 박스를 들고 들어와
 // 가구마다 박스 3~4개를 쌓아 들고 와서 바닥에 펼쳐 놓고 조립한다.
 // 조립하며 나온 잔쓰레기·충진재는 정사각형 상자에 모으고, 완성한 가구를 휴대폰으로 찰칵찰칵 찍은 뒤
 // 다 깐 박스는 접어서 애착박스(정사각형 상자)에 넣고, 나갈 땐 애착박스만 들고 나간다.
@@ -248,6 +248,16 @@ function run(THREE) {
   }
 
   // ---------- 꾸러기 세 명: 각자 박스를 들고 들어와 자기 자리에서만 일함 ----------
+  // 산타 고깔모자 (12월): 빨간 원뿔 + 흰 테두리 + 흰 방울. 머리 위에 살짝 기울여 씌움
+  const hatRed = new THREE.MeshStandardMaterial({ color: 0xd62a2a, roughness: .7 }), hatWhite = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9 });
+  const makeHat = (c, onTop) => { const g = new THREE.Group(), r = c.h * c.ar * 0.3;
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(r, r * 2.4, 16), hatRed.clone()); cone.position.y = r * 1.2; g.add(cone);
+    const brim = new THREE.Mesh(new THREE.TorusGeometry(r * 1.02, r * 0.22, 8, 20), hatWhite.clone()); brim.rotation.x = Math.PI / 2; g.add(brim);
+    const pom = new THREE.Mesh(new THREE.SphereGeometry(r * 0.32, 10, 8), hatWhite.clone()); pom.position.set(r * 0.55, r * 2.25, 0); g.add(pom);
+    cone.rotation.z = -0.22; g.rotation.y = Math.PI / 4;
+    g.traverse(o => { if (o.isMesh) { o.material.transparent = true; if (onTop) { o.material.depthTest = false; o.renderOrder = 11; } } });
+    g.setOpacity = k => g.traverse(o => { if (o.isMesh) o.material.opacity = k; });
+    return g; };
   const crew = [
     { src: 'img/full-a.webp', h: 1.75, ar: 0.40, box: [-1.4, 1.45], slots: [[-2.55, 1.45], [-1.75, 1.45], [-0.95, 1.45], [-0.15, 1.45]], bin0: [-2.45, 2.45], work: [[-1.95, -0.8], [-1.95, 0.6]],
       in: [[3.6, 3.8, 0], [-1.85, -0.6, 0.95]], photo: { t: 3.72, at: [-1.3, 0.7], aim: [-3.2, 1.2, -0.6] }, exit: 'hammer', wallSpot: [-3.05, 1.65], out: [[-1.3, 0.7, 4.2], [-3.8, 1.65, 4.95]] },
@@ -265,6 +275,7 @@ function run(THREE) {
     c.carryMats = [boxM, tapeM, binM, fillM];
     const tx = loader.load(c.src); tx.colorSpace = THREE.SRGBColorSpace;
     c.s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthTest: false })); c.s.center.set(0.5, 0); c.s.renderOrder = 10; scene.add(c.s);
+    c.hat = makeHat(c, true); scene.add(c.hat);
     const img = new Image(); img.onload = () => { c.ar = img.width / img.height; }; img.src = c.src;
     c.sh = new THREE.Mesh(new THREE.CircleGeometry(0.28, 20), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false }));
     c.sh.rotation.x = -Math.PI / 2; c.sh.position.y = 0.012; scene.add(c.sh);
@@ -409,11 +420,99 @@ function run(THREE) {
     if (FREEZE == null) setTimeout(() => { f.remove(); t.remove(); }, 450);
   };
   if (FREEZE != null) window.__crew = crew; // 영상·점검용
-  const t0 = performance.now(); let popped = 0;
+
+  // ---------- 앞부분 2.5초: 집 밖. 1톤 트럭 2대가 와서 서고, 차마다 2명씩 내려 박스·잔짐박스를 들고 현관으로 → 문으로 확대되며 방 안 장면으로 ----------
+  const PRE = 2.5;
+  const EX = (() => {
+    const sc = new THREE.Scene(), ec = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
+    sc.add(new THREE.HemisphereLight(0xfff8ee, 0x9a8a78, 1.5));
+    const sn = new THREE.DirectionalLight(0xffffff, 1.6); sn.position.set(6, 10, 4); sn.castShadow = true; sn.shadow.mapSize.set(1024, 1024);
+    Object.assign(sn.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 1, far: 40 }); sn.shadow.bias = -0.0008; sc.add(sn);
+    const pt = (w, h, d, m, x, y, z, g = sc) => put(w, h, d, m, x, y, z, g);
+    pt(40, .1, 40, mat(0x9cbf7e, 1), 0, -.05, 0); pt(40, .12, 1.2, mat(0xd9d2c6, 1), 0, -.02, 5.6); pt(40, .1, 2.6, mat(0x55585e, .9), 0, -.03, 7.6);
+    for (let x = -18; x < 19; x += 2) pt(1, .02, .12, mat(0xf2d64b), x, .03, 7.6);
+    pt(1.2, .13, 1.6, mat(0xd9d2c6, 1), .6, -.02, 4.25);   // 현관 길 (집과 인도 사이 마당)
+    // 집 외관 (방과 같은 벽색·창문)
+    // 집 외관 = 방과 같은 자리·크기(7×7). 그래서 문으로 들어가면 같은 배율의 방 안 장면이 그대로 이어짐
+    const Hs = new THREE.Group(); Hs.position.set(-.05, 0, -.05); sc.add(Hs);
+    pt(7.1, 3.2, 7.1, wallM, 0, 1.6, 0, Hs);
+    const roof = new THREE.Mesh(new THREE.CylinderGeometry(.01, 5.4, 1.9, 4, 1), mat(0xb5654a, .8)); roof.rotation.y = Math.PI / 4; roof.position.set(0, 4.15, 0); roof.castShadow = true; Hs.add(roof);
+    const doorM = mat(0x7a5236, .7), door = pt(1.1, 2.0, .08, doorM, .65, 1.0, 3.58, Hs); pt(1.4, .1, .5, white, .65, 2.12, 3.75, Hs);
+    const glass = new THREE.MeshStandardMaterial({ color: 0xbfe0f2, roughness: .2, emissive: 0x8fc4e0, emissiveIntensity: .35 });
+    for (const x of [-2.2, 2.6]) { pt(1.2, 1.0, .06, white, x, 1.8, 3.59, Hs); pt(1.0, .8, .04, glass, x, 1.8, 3.62, Hs); pt(.04, .8, .05, white, x, 1.8, 3.64, Hs); }
+    for (const z of [-1.6, 1.6]) { pt(.06, 1.0, 1.2, white, 3.59, 1.8, z, Hs); pt(.04, .8, 1.0, glass, 3.62, 1.8, z, Hs); }
+    pt(.5, .6, .5, mat(0xd8cfc2), -.5, .3, 4.0, Hs); { const l = new THREE.Mesh(new THREE.SphereGeometry(.42, 10, 8), mat(0x6f9f62)); l.position.set(-.5, .95, 4.0); l.castShadow = true; Hs.add(l); }
+    // 1톤 트럭: 흰 운전석, 짐칸 앞 흰색·뒤 노란색, 파란 곡선 띠 (상표 대신 '꾸러기 배송')
+    const dk = mat(0x3a3d44, .6), wt = mat(0xf4f4f0, .55), yl = mat(0xf5c518, .6), gray = mat(0x9aa0a8, .5);
+    const liv = (() => { const c = document.createElement('canvas'); c.width = 768; c.height = 384; const g = c.getContext('2d');
+      g.fillStyle = '#f5c518'; g.fillRect(0, 0, 768, 384); g.fillStyle = '#f4f4f0'; g.fillRect(518, 0, 250, 384);
+      g.strokeStyle = '#1f4fa8'; g.lineWidth = 12; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 300); g.bezierCurveTo(120, 250, 160, 360, 230, 300); g.bezierCurveTo(320, 230, 420, 330, 520, 300); g.bezierCurveTo(600, 280, 640, 200, 560, 150); g.bezierCurveTo(500, 110, 450, 170, 520, 210); g.bezierCurveTo(600, 250, 700, 180, 740, 280); g.stroke();
+      g.fillStyle = '#1f4fa8'; g.font = 'bold 54px sans-serif'; g.textAlign = 'center'; g.fillText('꾸러기 배송', 260, 80);
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ map: t, roughness: .6 }); })();
+    const truck = () => { const T = new THREE.Group(); sc.add(T);
+      pt(2.9, 1.55, 1.5, [yl, wt, wt, wt, liv, liv], -.45, 1.32, 0, T); pt(.04, 1.5, 1.45, gray, -1.92, 1.32, 0, T);
+      pt(1.1, 1.15, 1.45, wt, 1.55, .95, 0, T); pt(.06, .55, 1.2, glass, 2.1, 1.2, 0, T); pt(.55, .45, .04, glass, 1.6, 1.22, .74, T);
+      pt(.25, .2, 1.5, dk, 2.12, .42, 0, T); pt(2.9, .12, 1.3, dk, -.45, .5, 0, T);
+      const wh = []; for (const [wx, wz] of [[-1.3, .7], [-1.3, -.7], [1.6, .7], [1.6, -.7]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .22, 12), dk); w.rotation.x = Math.PI / 2; w.position.set(wx, .3, wz); w.castShadow = true; T.add(w); wh.push(w); }
+      const back = new THREE.Group(); back.position.set(-1.95, 0, .72); T.add(back); pt(.05, 1.5, .72, yl, 0, 1.32, -.36, back);   // 뒷문(오른쪽 짝)
+      const cabD = new THREE.Group(); cabD.position.set(1.95, 0, .74); T.add(cabD); pt(.9, .6, .04, wt, -.45, .95, 0, cabD);          // 운전석 문 (앞쪽 경첩)
+      return { T, wh, back, cabD }; };
+    const A = truck(), B = truck();
+    const L = { a: { x0: -14, x1: 2.6, z: 7.6, t0: 0, t1: .85 }, b: { x0: -20, x1: -3.2, z: 7.6, t0: .15, t1: 1.15 } };  // 차 사이 약 1.6 띄움  // 둘 다 뒤(왼쪽)에서 앞으로 달려와 앞뒤로 섬
+    // 내리는 사람: 차 A → 1·2번, 차 B → 3·4번. 가구 박스(1~3개) 또는 잔짐박스(정사각형)를 들고 현관으로
+    const binM2 = mat(0xb88d55, .95), boxM2 = mat(0xc9a06a, .95), tapeM2 = mat(0xe8d3a8, .8);
+    const who = [
+      { src: 'img/full-a.webp', h: 1.75, ar: .40, car: 'a', off: 0, start: .95, boxes: 2 },
+      { src: 'img/full-b.webp', h: 1.42, ar: .37, car: 'a', off: .55, start: 1.05, bin: 1 },
+      { src: 'img/full-c.webp', h: 1.42, ar: .46, car: 'b', off: 0, start: 1.25, boxes: 1 },
+      { src: 'img/full-d.webp', h: 1.75, ar: .42, car: 'b', off: .55, start: 1.35, boxes: 1, bin: 1 }];
+    const ld = new THREE.TextureLoader();
+    who.forEach(w => { const tx = ld.load(w.src); tx.colorSpace = THREE.SRGBColorSpace;
+      w.s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, alphaTest: .5 })); w.s.center.set(.5, 0);   w.s.scale.set(w.h * w.ar, w.h, 1); w.s.visible = false; sc.add(w.s);
+      w.hat = makeHat(w, false); w.hat.visible = false; sc.add(w.hat);
+      w.g = new THREE.Group(); w.g.visible = false; sc.add(w.g); let y = w.h * .42;
+      for (let k = 0; k < (w.boxes || 0); k++, y += .34) { pt(.55, .32, .42, boxM2, .12, y + .16, .25, w.g); pt(.56, .04, .1, tapeM2, .12, y + .33, .25, w.g); }
+      if (w.bin) { pt(.46, .46, .46, binM2, .12, y + .23, .25, w.g); pt(.48, .04, .48, mat(0x9a7444, .9), .12, y + .47, .25, w.g); }
+      w.g.traverse(o => { if (o.isMesh) o.material = o.material.clone(); });   // 사람마다 따로 (앞/뒤 그리기 전환용)
+      });
+    const DOOR = new THREE.Vector3(.6, 0, 3.3); if (FREEZE != null) window.__who = who;
+    const fade = document.createElement('i'); fade.style.cssText = 'position:absolute;inset:0;background:#1b1d22;opacity:0;pointer-events:none;z-index:1'; el.appendChild(fade);
+    let said = 0;
+    return { draw(t) {
+      // 방 안 카메라와 같은 배율(같은 left/right/top/bottom). 처음엔 길 쪽으로 옮겨 보다가, 들어갈 때 방 안 시점으로 돌아옴
+      const e = smooth(clamp01((t - 1.7) / .7)), sh = new THREE.Vector3(1.2, 0, 4.2).multiplyScalar(1 - e);
+      ec.position.copy(cam.position).add(sh); ec.quaternion.copy(cam.quaternion);
+      Object.assign(ec, { left: cam.left, right: cam.right, top: cam.top, bottom: cam.bottom }); ec.updateProjectionMatrix();
+      for (const [k, Tk] of [['a', A], ['b', B]]) { const c = L[k], u = clamp01((t - c.t0) / (c.t1 - c.t0)), q = 1 - Math.pow(1 - u, 3);
+        Tk.T.position.set(c.x0 + (c.x1 - c.x0) * q, 0, c.z); Tk.wh.forEach(w => w.rotation.y = (c.x0 + (c.x1 - c.x0) * q) * 3);
+        const o = clamp01((t - c.t1 - .05) / .25); Tk.back.rotation.y = o * 1.9; Tk.cabD.rotation.y = smooth(clamp01((t - c.t1) / .15)) * 1.1 * (1 - clamp01((t - c.t1 - .5) / .2)); }
+      if (t > .85 && !said) { said = 1; if (sfx) sfx.thud(); }
+      // 걷는 길: 운전석 옆(길 쪽)에서 내려 → 짐칸 뒤로 가서 짐을 들고 → 차 뒤를 돌아 집 쪽으로 → 현관 길 → 문.
+      // 길 쪽에 있을 땐 차 앞에 그려지고, 차 뒤(집 쪽)로 돌아가면 차에 가려짐 (깊이 그대로)
+      who.forEach(w => { const c = L[w.car], tr = w.car === 'a' ? A.T : B.T, u = (t - w.start) / 1.25;
+        if (u < 0 || u > 1) { w.s.visible = w.g.visible = w.hat.visible = false; return; }
+        const x = tr.position.x, zf = c.z + 1.05, zb = c.z - 1.05, side = w.off ? .35 : -.15;
+        const P = [[x + 1.5, zf], [x - 2.45 + side, zf], [x - 2.45 + side, zb], [.6 + (w.off - .27) * 1.2, 5.4], [DOOR.x, DOOR.z]].map(([a, b]) => new THREE.Vector3(a, 0, b));
+        const seg = []; let tot = 0; for (let i = 1; i < P.length; i++) { const d = P[i].distanceTo(P[i - 1]); seg.push(d); tot += d; }
+        let k = u * tot, i = 0; while (i < seg.length - 1 && k > seg[i]) { k -= seg[i]; i++; }
+        const p = P[i].clone().lerp(P[i + 1], Math.min(1, k / seg[i]));
+        const bob = Math.abs(Math.sin(t * 15 + w.off * 3)) * .05; w.s.position.set(p.x, bob, p.z); w.g.position.set(p.x, bob, p.z);
+        // 세워 둔 그림은 발 위치 깊이로만 비교돼서, 차 앞(길 쪽)에 있어도 얼굴이 트럭 윗부분에 가려짐 → 차 앞에선 항상 위에, 차 뒤(집 쪽)에선 가려지게
+        const front = p.z > c.z; if (w.front !== front) { w.front = front; const set = o => { if (o.material) { o.material.depthTest = !front; o.material.needsUpdate = true; } o.renderOrder = front ? 10 : 0; };
+          set(w.s); w.hat.traverse(set); w.g.traverse(set); }
+        w.s.visible = w.hat.visible = true; w.hat.position.set(p.x, bob + w.h * 1.01, p.z); w.g.visible = i >= 1 && (i > 1 || k / seg[1] > .85); });   // 짐칸 뒤에 닿으면 짐을 듦
+      fade.style.opacity = clamp01((t - 2.3) / .2);
+      renderer.render(sc, ec);
+    }, end() { fade.style.transition = 'opacity .35s'; fade.style.opacity = 0; setTimeout(() => fade.remove(), 400); } };
+  })();
+  const t0 = performance.now(); let popped = 0; let exDone = false;
   el.classList.add('live');
   (function frame(now) {
     if (!el.isConnected) { renderer.dispose(); if (sfx) sfx.close(); return; }
-    const s = FREEZE != null ? (window.__introT ?? FREEZE) : (now - t0) / 1000;
+    const S = FREEZE != null ? (window.__introT ?? FREEZE) : (now - t0) / 1000;
+    if (S < PRE) { EX.draw(S); requestAnimationFrame(frame); return; }
+    if (!exDone) { exDone = true; EX.end(); }
+    const s = S - PRE;
     room.position.y = s < 0.3 ? -0.4 * (1 - s / 0.3) : 0;
 
     crew.forEach((c, i) => {
@@ -457,6 +556,7 @@ function run(THREE) {
       if (!(c.exit === 'hammer' && s >= c.out[0][2] + 0.47)) c.s.material.opacity = 1;
       const lift = c.exit === 'rocket' && s >= c.out[0][2] ? (c.lift || 0) : 0;
       c.s.position.set(x, (moving ? Math.abs(Math.sin(s * 15 + i)) * 0.12 : 0) + lift, z);
+      c.hat.position.set(x - c.h * c.ar * 0.02, c.s.position.y + c.h * 1.01, z); c.hat.visible = c.s.visible; c.hat.setOpacity(c.s.material.opacity);
       if (c.ballM) { // 들어올 때·나갈 때는 발 앞에서 톡톡 드리블, 조립하는 동안엔 옆에 놓아 둠
         const dribbling = (s < c.in[1][2] && s > c.in[0][2]) || (s >= c.out[0][2] && !gone);
         let bx, bz, by = 0.16;
