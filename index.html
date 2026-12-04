@@ -164,14 +164,15 @@ section[hidden]{display:none}
 .oh .fee{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tg{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 6px;color:var(--mute)}
 .tg.fix{color:#ff6b6b;border-color:#ff6b6b;font-weight:700}
-.addr{font-size:12px;color:var(--mute);margin:2px 0 4px 30px;overflow-wrap:anywhere}
+.addr{font-size:12px;color:var(--mute);margin:2px 0 4px 30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lines{margin-left:30px;font-size:14px}
 .ln{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
 .ln span:first-child{color:var(--mute)}
-.amt{margin:4px 0 0 30px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.amt b{font-size:16px;font-variant-numeric:tabular-nums}.amt .ds{font-size:12px;color:var(--mute);flex:1 1 100%}.amt .tg.fix{font-size:11px}
+.amt{margin:4px 0 0 30px;display:flex;align-items:baseline;gap:6px;flex-wrap:nowrap;min-width:0}.amt b{font-size:16px;font-variant-numeric:tabular-nums}.amt .ds{font-size:12px;color:var(--mute);flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.amt b{flex:0 0 auto}.amt .tg.fix{font-size:11px}
 .o .oh{flex-wrap:nowrap;align-items:center;gap:4px}.o .oh .seq{min-width:18px}.o .oh .tg{font-size:10.5px;padding:0 4px}.o .oh .nm{flex:1 1 40px;min-width:3.6em;margin-right:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.o .oh .tg{flex:0 0 auto}.oh .oc.sm{height:30px;margin-left:auto;flex:0 0 auto}.oh .oc.sm button{font-size:12px;padding:0 7px;min-width:32px}
 .o .nums{display:flex;gap:10px;align-items:center;flex:1 1 100%;flex-wrap:nowrap}.edit input.w3{width:4.2em}.edit input.w4{width:5em}
 .o .adds{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1 1 100%}.o .edit>.cxBtns{flex:1 1 100%;display:flex;justify-content:flex-end;gap:6px;margin:0}
+.o.hasfix{position:relative;margin-top:22px;padding-top:16px}.ftab{position:absolute;left:14px;top:-14px;height:25px;line-height:22px;padding:0 10px;border:1.5px solid #ff6b6b;border-radius:9px;z-index:1;background:var(--card);color:#ff6b6b;font-size:12px;font-weight:700;white-space:nowrap}
 .warn{color:var(--warn);font-size:13px;margin:6px 0 0 30px}
 .edit{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0 30px;align-items:center}
 .edit label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}
@@ -357,7 +358,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.04 · 2026.12.05</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.05 · 2026.12.05</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -1001,10 +1002,10 @@ function renderOrders(){if(tidy())toast('잘린 카드 조각을 합쳤어요');
       <div class="edit">${ok?`<label class="comp"><input type="checkbox" data-f="comp" ${o.comp?'checked':''}> 취소 보전 ${Math.round(F.cancel.rate*100)}% <small>(PAT ${F.cancel.minPat}분 초과 · CS 사전 접수 건)</small></label>`:''}
         <button type="button" class="btn" data-act="uncancel">↩︎ 취소 되돌리기</button><button type="button" class="x" data-act="del">삭제</button></div></article>`}
     // 한 칸 정리: ① 순번·이름·태그·[1인/2인] ② 금액(내역 이름만) ③ 주소(동·호수 뺌)·시간 ④ PAT·kg·CBM 한 줄 ⑤ 부가서비스 ⑥ 주문 후 취소/삭제
-    return`<article class="o${p.warns.length?' chk':''}" data-i="${i}" data-id="${esc(o.id)}">
+    return`<article class="o${p.warns.length?' chk':''}${o.fixed?' hasfix':''}" data-i="${i}" data-id="${esc(o.id)}">${o.fixed?`<span class="ftab">시간지정 ${esc(o.fixed)}</span>`:''}
       <div class="oh"><span class="seq">${esc(o.seq??'')}</span><span class="nm">${esc(o.name||'이름 없음')}</span>${(o.tags||[]).map(t=>`<span class="tg">${esc(t)}</span>`).join('')}
         ${delPriced(o)?`<span class="oc sm" role="group" aria-label="이 오더 인원 (배송비에만 적용)"><button type="button" data-act="crew" data-v="one" aria-pressed="${crewOf(o)==='one'}">1인</button><button type="button" data-act="crew" data-v="two" aria-pressed="${crewOf(o)==='two'}">2인</button></span>`:''}</div>
-      <div class="amt"><b>${won(p.sum)}</b>${o.fixed?`<span class="tg fix">시간지정 ${esc(o.fixed)}</span>`:''}${p.lines.length?`<span class="ds">(${esc(p.lines.map(l=>l[0]).join(' + '))})</span>`:''}</div>
+      <div class="amt"><b>${won(p.sum)}</b>${p.lines.length?`<span class="ds">(${esc(p.lines.map(l=>l[0]).join(' + '))})</span>`:''}</div>
       ${o.address?`<div class="addr">${esc(shortAddr(o.address))}</div>`:''}
       ${p.warns.map(w=>`<div class="warn">${esc(w)}</div>`).join('')}
       <div class="edit">
