@@ -164,10 +164,14 @@ section[hidden]{display:none}
 .oh .fee{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tg{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 6px;color:var(--mute)}
 .tg.fix{color:#ff6b6b;border-color:#ff6b6b;font-weight:700}
-.addr{font-size:12px;color:var(--mute);margin:2px 0 8px 30px;overflow-wrap:anywhere}
+.addr{font-size:12px;color:var(--mute);margin:2px 0 4px 30px;overflow-wrap:anywhere}
 .lines{margin-left:30px;font-size:14px}
 .ln{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
 .ln span:first-child{color:var(--mute)}
+.amt{margin:4px 0 0 30px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.amt b{font-size:16px;font-variant-numeric:tabular-nums}.amt .ds{font-size:12px;color:var(--mute);flex:1 1 100%}.amt .tg.fix{font-size:11px}
+.o .oh{flex-wrap:nowrap;align-items:center;gap:4px}.o .oh .seq{min-width:18px}.o .oh .tg{font-size:10.5px;padding:0 4px}.o .oh .nm{flex:1 1 40px;min-width:3.6em;margin-right:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.o .oh .tg{flex:0 0 auto}.oh .oc.sm{height:30px;margin-left:auto;flex:0 0 auto}.oh .oc.sm button{font-size:12px;padding:0 7px;min-width:32px}
+.o .nums{display:flex;gap:10px;align-items:center;flex:1 1 100%;flex-wrap:nowrap}.edit input.w3{width:4.2em}.edit input.w4{width:5em}
+.o .adds{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1 1 100%}.o .edit>.cxBtns{flex:1 1 100%;display:flex;justify-content:flex-end;gap:6px;margin:0}
 .warn{color:var(--warn);font-size:13px;margin:6px 0 0 30px}
 .edit{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0 30px;align-items:center}
 .edit label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}
@@ -353,7 +357,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.03 · 2026.12.05</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.04 · 2026.12.05</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -936,6 +940,8 @@ function delFee(kg,crew=st.crew){const d=F.delivery;const z=d.zones.find(z=>z.id
 function asmFee(p){const a=F.assembly;const t=a.tiers.find(t=>p>=t.from&&p<=t.to);
   if(t&&p<a.perPatFrom)return{fee:t.fee,label:`조립 ${p}분`};
   return{fee:Math.max(a.minimum,p*a.perPat),label:`조립 ${p}분 × ${a.perPat}`}}
+// 주소 줄이기: 'OO동'(아파트 동)·'OO호'·'OO층'·'101-1203' 같은 세부 호수는 빼고 도로명·건물명까지만
+const shortAddr=a=>String(a).replace(/\s*\(?\d+\s*동\)?(?=\s|,|$)/g,'').replace(/\s*\d+\s*(호|층)(?=\s|,|$|\))/g,'').replace(/\s+\d{2,4}-\d{3,4}(?=\s|$)/g,'').replace(/[\s,]+$/,'').replace(/\s{2,}/g,' ');
 const has=(o,w)=>(o.tags||[]).some(t=>t.includes(w));
 // 같은 고객(이름, 주소가 있으면 주소 앞부분까지)으로 배송 카드가 있는지
 const nm=x=>(x.name||'').replace(/\(.*?\)|\s/g,'');
@@ -994,23 +1000,25 @@ function renderOrders(){if(tidy())toast('잘린 카드 조각을 합쳤어요');
       <div class="lines">${p.lines.map(l=>`<div class="ln"><span>${esc(l[0])}</span><span class="n">${num(l[1])}</span></div>`).join('')}</div>
       <div class="edit">${ok?`<label class="comp"><input type="checkbox" data-f="comp" ${o.comp?'checked':''}> 취소 보전 ${Math.round(F.cancel.rate*100)}% <small>(PAT ${F.cancel.minPat}분 초과 · CS 사전 접수 건)</small></label>`:''}
         <button type="button" class="btn" data-act="uncancel">↩︎ 취소 되돌리기</button><button type="button" class="x" data-act="del">삭제</button></div></article>`}
+    // 한 칸 정리: ① 순번·이름·태그·[1인/2인] ② 금액(내역 이름만) ③ 주소(동·호수 뺌)·시간 ④ PAT·kg·CBM 한 줄 ⑤ 부가서비스 ⑥ 주문 후 취소/삭제
     return`<article class="o${p.warns.length?' chk':''}" data-i="${i}" data-id="${esc(o.id)}">
-      <div class="oh"><span class="seq">${esc(o.seq??'')}</span><span class="nm">${esc(o.name||'이름 없음')}</span>${o.fixed?`<span class="tg fix">시간지정 ${esc(o.fixed)}</span>`:''}${(o.tags||[]).map(t=>`<span class="tg">${esc(t)}</span>`).join('')}<span class="fee">${won(p.sum)}</span></div>
-      ${o.address?`<div class="addr">${esc(o.address)}${o.time?' · '+esc(o.time):''}</div>`:''}
-      <div class="lines">${p.lines.map(l=>`<div class="ln"><span>${esc(l[0])}</span><span class="n">${num(l[1])}</span></div>`).join('')}</div>
+      <div class="oh"><span class="seq">${esc(o.seq??'')}</span><span class="nm">${esc(o.name||'이름 없음')}</span>${(o.tags||[]).map(t=>`<span class="tg">${esc(t)}</span>`).join('')}
+        ${delPriced(o)?`<span class="oc sm" role="group" aria-label="이 오더 인원 (배송비에만 적용)"><button type="button" data-act="crew" data-v="one" aria-pressed="${crewOf(o)==='one'}">1인</button><button type="button" data-act="crew" data-v="two" aria-pressed="${crewOf(o)==='two'}">2인</button></span>`:''}</div>
+      <div class="amt"><b>${won(p.sum)}</b>${o.fixed?`<span class="tg fix">시간지정 ${esc(o.fixed)}</span>`:''}${p.lines.length?`<span class="ds">(${esc(p.lines.map(l=>l[0]).join(' + '))})</span>`:''}</div>
+      ${o.address?`<div class="addr">${esc(shortAddr(o.address))}</div>`:''}
       ${p.warns.map(w=>`<div class="warn">${esc(w)}</div>`).join('')}
       <div class="edit">
         ${o.manual?`<label class="nmEdit">이름<input type="text" data-f="name" value="${esc(o.name||'')}" placeholder="고객 이름" maxlength="40"></label>`:''}
-        <label>PAT<input type="number" inputmode="numeric" min="0" data-f="pat" value="${esc(o.pat||'')}" placeholder="0"></label>
-        <label>kg<input type="number" inputmode="decimal" min="0" data-f="weight" value="${esc(o.weight??'')}" placeholder="0"></label>
-        <span class="cbm" title="캡처에서 읽은 부피 (수정 안 됨)">CBM <b>${o.cbm!=null?Number(o.cbm).toFixed(2):'–'}</b></span>
-        ${delPriced(o)?`<span class="oc" role="group" aria-label="이 오더 인원 (배송비에만 적용)"><button type="button" data-act="crew" data-v="one" aria-pressed="${crewOf(o)==='one'}">1인</button><button type="button" data-act="crew" data-v="two" aria-pressed="${crewOf(o)==='two'}">2인</button></span>`:''}
+        <div class="nums"><label>PAT<input class="w3" type="number" inputmode="numeric" min="0" max="999" data-f="pat" value="${esc(o.pat||'')}" placeholder="0"></label>
+          <label>kg<input class="w4" type="number" inputmode="decimal" min="0" data-f="weight" value="${esc(o.weight??'')}" placeholder="0"></label>
+          ${has(o,'배송')||has(o,'반품')?`<span class="cbm" title="캡처에서 읽은 부피 (수정 안 됨)">CBM <b>${o.cbm!=null?Number(o.cbm).toFixed(2):'–'}</b></span>`:''}</div>
+        <div class="adds">
         ${isTripAssembly(o)?`<button type="button" class="btn" data-act="trip">${o.tripOff?'출장비 다시 넣기':'출장비 빼기'}</button>`:''}
         ${svc?`<select data-f="svc" aria-label="서비스 종류">${svcOpts.map(x=>`<option value="${esc(x.id)}"${(o.svc||def)===x.id?' selected':''}>${esc(x.name)} ${num(x.fee)}</option>`).join('')}</select>${o.svcOk?'':`<button type="button" class="btn" data-act="svcok">확인함</button>`}`:''}
         <select data-f="add" aria-label="부가서비스 추가"><option value="">+ 부가서비스</option>${addOpts.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} ${num(x.fee)}</option>`).join('')}</select>
         ${Object.entries(o.adds||{}).filter(([,n])=>n>0).map(([id,n])=>{const x=F.addons.find(a=>a.id===id);if(!x)return'';const mx=x.max||99;
-          return`<span class="chip"><span>${esc(x.name)}</span><button type="button" data-act="unadd" data-id="${esc(id)}" aria-label="${esc(x.name)} 하나 빼기">−</button>${mx>1?`<b class="cn" aria-live="polite">${n}</b><button type="button" data-act="add1" data-id="${esc(id)}" aria-label="${esc(x.name)} 하나 더" ${n>=mx?'disabled':''}>+</button>`:''}</span>`}).join('')}
-        <span class="cxBtns"><button type="button" class="btn cxb" data-act="cancel" title="고객이 주문 후 취소 — 기록은 남기고 0원(또는 보전)">주문 후 취소</button><button type="button" class="x" data-act="del" title="진행 전 취소 — 목록에서 지움">삭제</button></span>
+          return`<span class="chip"><span>${esc(x.name)}</span><button type="button" data-act="unadd" data-id="${esc(id)}" aria-label="${esc(x.name)} 하나 빼기">−</button>${mx>1?`<b class="cn" aria-live="polite">${n}</b><button type="button" data-act="add1" data-id="${esc(id)}" aria-label="${esc(x.name)} 하나 더" ${n>=mx?'disabled':''}>+</button>`:''}</span>`}).join('')}</div>
+        <div class="cxBtns"><button type="button" class="btn cxb" data-act="cancel" title="고객이 주문 후 취소 — 기록은 남기고 0원(또는 보전)">주문 후 취소</button><button type="button" class="x" data-act="del" title="진행 전 취소 — 목록에서 지움">삭제</button></div>
       </div></article>`}).join('');
   $('#cnt').textContent=`오더 ${st.orders.length}건`;
   $('#total').textContent=won(total);
@@ -1024,9 +1032,9 @@ function renderOrders(){if(tidy())toast('잘린 카드 조각을 합쳤어요');
    const pat=live.reduce((t,o)=>t+(Number(o.pat)||0),0),h=Math.floor(pat/60),m=pat%60;
    const chips=[d&&`배송 <b>${d}</b>`,da&&`배송+조립 <b>${da}</b>`,a&&`조립 <b>${a}</b>`,e&&`기타 <b>${e}</b>`,pat&&`조립 총 <b>${pat}</b>분${h?`<small> (${h}시간${m?` ${m}분`:''})</small>`:''}`,cxN&&`취소 <b>${cxN}</b>`].filter(Boolean);
    const K=$('#kinds');K.innerHTML=chips.join('<i>·</i>');K.title=`조립 총 ${pat}분`;K.hidden=!chips.length;
-   // 적재 합계: 무게는 배송 건만(반품·취소 제외), CBM(부피)은 취소 빼고 전체
-   const kgSum=live.filter(o=>has(o,'배송')&&!has(o,'반품')).reduce((t,o)=>t+(Number(o.weight)||0),0),cbm=live.reduce((t,o)=>t+(Number(o.cbm)||0),0),noCbm=live.some(o=>o.cbm==null&&!o.manual);
-   const Ld=$('#load');Ld.innerHTML=`배송 무게 <b>${kgSum.toLocaleString('ko-KR',{maximumFractionDigits:1})}</b>kg<i>·</i>전체 CBM <b>${cbm.toFixed(2)}</b>㎥${noCbm?'<small> (부피 못 읽은 건 있음)</small>':''}`;Ld.hidden=!live.length;
+   // 적재 합계: 무게·CBM 모두 배송 건만(반품·취소 제외). 조립 건엔 CBM이 없음. '부피 못 읽음'은 배송 건에서 CBM이 빠졌을 때만
+   const dl=live.filter(o=>has(o,'배송')&&!has(o,'반품')),kgSum=dl.reduce((t,o)=>t+(Number(o.weight)||0),0),cbm=dl.reduce((t,o)=>t+(Number(o.cbm)||0),0),noCbm=dl.some(o=>o.cbm==null&&!o.manual);
+   const Ld=$('#load');Ld.innerHTML=`배송 무게 <b>${kgSum.toLocaleString('ko-KR',{maximumFractionDigits:1})}</b>kg<i>·</i>배송 CBM <b>${cbm.toFixed(2)}</b>㎥${noCbm?'<small> (부피 못 읽은 건 있음)</small>':''}`;Ld.hidden=!live.length;
    // 한 줄을 넘으면 글씨를 조금씩 줄여서 맞춤 (최소 10px)
    K.style.fontSize='';if(!K.hidden){let f=12.5;while(K.scrollWidth>K.clientWidth+1&&f>10){f-=.5;K.style.fontSize=f+'px'}}}
   save()}
