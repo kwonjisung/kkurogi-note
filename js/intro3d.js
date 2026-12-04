@@ -250,7 +250,10 @@ function run(THREE) {
   // ---------- 꾸러기 세 명: 각자 박스를 들고 들어와 자기 자리에서만 일함 ----------
   // 산타 고깔모자 (12월): 빨간 원뿔 + 흰 테두리 + 흰 방울. 머리 위에 살짝 기울여 씌움
   const hatRed = new THREE.MeshStandardMaterial({ color: 0xd62a2a, roughness: .7 }), hatWhite = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9 });
-  const makeHat = (c, onTop) => { const g = new THREE.Group(), r = c.h * c.ar * 0.3;
+  // 2026-12-31(한국 시간)까지만 모자를 씀. 2027-01-01부터는 모자 없는 원래 모습 (테스트: ?santa=1 / ?santa=0)
+  const SANTA = (() => { const q = new URLSearchParams(location.search).get('santa'); if (q != null) return q === '1';
+    return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) <= '2026-12-31'; })();
+  const makeHat = (c, onTop) => { const g = new THREE.Group(), r = c.h * c.ar * 0.3; g.visible = SANTA;
     const cone = new THREE.Mesh(new THREE.ConeGeometry(r, r * 2.4, 16), hatRed.clone()); cone.position.y = r * 1.2; g.add(cone);
     const brim = new THREE.Mesh(new THREE.TorusGeometry(r * 1.02, r * 0.22, 8, 20), hatWhite.clone()); brim.rotation.x = Math.PI / 2; g.add(brim);
     const pom = new THREE.Mesh(new THREE.SphereGeometry(r * 0.32, 10, 8), hatWhite.clone()); pom.position.set(r * 0.55, r * 2.25, 0); g.add(pom);
@@ -500,7 +503,7 @@ function run(THREE) {
         // 세워 둔 그림은 발 위치 깊이로만 비교돼서, 차 앞(길 쪽)에 있어도 얼굴이 트럭 윗부분에 가려짐 → 차 앞에선 항상 위에, 차 뒤(집 쪽)에선 가려지게
         const front = p.z > c.z; if (w.front !== front) { w.front = front; const set = o => { if (o.material) { o.material.depthTest = !front; o.material.needsUpdate = true; } o.renderOrder = front ? 10 : 0; };
           set(w.s); w.hat.traverse(set); w.g.traverse(set); }
-        w.s.visible = w.hat.visible = true; w.hat.position.set(p.x, bob + w.h * 1.01, p.z); w.g.visible = i >= 1 && (i > 1 || k / seg[1] > .85); });   // 짐칸 뒤에 닿으면 짐을 듦
+        w.s.visible = true; w.hat.visible = SANTA; w.hat.position.set(p.x, bob + w.h * 1.01, p.z); w.g.visible = i >= 1 && (i > 1 || k / seg[1] > .85); });   // 짐칸 뒤에 닿으면 짐을 듦
       fade.style.opacity = clamp01((t - 2.3) / .2);
       renderer.render(sc, ec);
     }, end() { fade.style.transition = 'opacity .35s'; fade.style.opacity = 0; setTimeout(() => fade.remove(), 400); } };
@@ -556,7 +559,7 @@ function run(THREE) {
       if (!(c.exit === 'hammer' && s >= c.out[0][2] + 0.47)) c.s.material.opacity = 1;
       const lift = c.exit === 'rocket' && s >= c.out[0][2] ? (c.lift || 0) : 0;
       c.s.position.set(x, (moving ? Math.abs(Math.sin(s * 15 + i)) * 0.12 : 0) + lift, z);
-      c.hat.position.set(x - c.h * c.ar * 0.02, c.s.position.y + c.h * 1.01, z); c.hat.visible = c.s.visible; c.hat.setOpacity(c.s.material.opacity);
+      c.hat.position.set(x - c.h * c.ar * 0.02, c.s.position.y + c.h * 1.01, z); c.hat.visible = SANTA && c.s.visible; c.hat.setOpacity(c.s.material.opacity);
       if (c.ballM) { // 들어올 때·나갈 때는 발 앞에서 톡톡 드리블, 조립하는 동안엔 옆에 놓아 둠
         const dribbling = (s < c.in[1][2] && s > c.in[0][2]) || (s >= c.out[0][2] && !gone);
         let bx, bz, by = 0.16;

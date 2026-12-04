@@ -184,7 +184,7 @@ section[hidden]{display:none}
 body:not(.calc) .bar{display:none}
 .bar .line{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar .line em{color:var(--warn);font-style:normal}
-.bar .kinds{font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 4px}.bar .kinds[hidden]{display:none}.bar .kinds b{color:var(--acc);font-weight:700}.bar .kinds small{font-size:.88em;color:var(--mute)}.bar .kinds i{font-style:normal;color:var(--mute);margin:0 5px}
+.bar .kinds{font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 4px}.bar .kinds[hidden]{display:none}.bar .load{font-size:12px;color:var(--mute)}.bar .load small{font-size:10.5px}.bar .kinds b{color:var(--acc);font-weight:700}.bar .kinds small{font-size:.88em;color:var(--mute)}.bar .kinds i{font-style:normal;color:var(--mute);margin:0 5px}
 .bar .tot{align-items:center}.bar .tl{display:flex;align-items:baseline;gap:8px;min-width:0;white-space:nowrap}.bar .tl .line{font-size:13px;flex-shrink:0}.bar .tl>span:last-child{overflow:hidden;text-overflow:ellipsis}.bar .tl{overflow:hidden}
 .bar .tot{display:flex;justify-content:space-between;align-items:baseline}
 .bar .tot span{font-size:14px;color:var(--mute)}
@@ -353,7 +353,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v1.99 · 2026.12.03</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.02 · 2026.12.04</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -488,6 +488,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 
 <div class="bar" aria-live="polite"><div>
   <div class="kinds" id="kinds" hidden></div>
+  <div class="kinds load" id="load" hidden></div>
   <div class="tot"><span class="tl"><span class="line" id="sumLine">오더 0건</span><span>예상 매출</span></span><strong id="total">0원</strong></div>
 </div></div>
 <div class="modal" id="chgModal" hidden role="dialog" aria-modal="true" aria-labelledby="chgTitle">
@@ -524,8 +525,8 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 <div class="modal" id="askModal" hidden role="alertdialog" aria-modal="true" aria-labelledby="askTitle" aria-describedby="askMsg">
   <div class="mbox">
     <h2 id="askTitle">알림</h2>
-    <p class="sub" id="askMsg"></p>
-    <div class="mact"><button type="button" class="btn" id="askNo">취소</button><button type="button" class="btn pri" id="askOk">확인</button></div>
+    <p class="sub" id="askMsg" style="white-space:pre-line"></p>
+    <div class="mact"><button type="button" class="btn" id="askNo">취소</button><button type="button" class="btn" id="askAlt" hidden></button><button type="button" class="btn pri" id="askOk">확인</button></div>
   </div>
 </div>
 <div class="modal" id="devModal" hidden role="dialog" aria-modal="true" aria-labelledby="devTitle">
@@ -827,21 +828,46 @@ const EGGS={
       await ham.animate([{transform:'rotate(-40deg) scale(1.5)'},{transform:'rotate(25deg) scale(1)'}],{duration:i<2?380:300,easing:'ease-out',fill:'forwards'}).finished}
     await wait(300);await c.animate([{transform:'translate(-50%,14%)'},{transform:'translate(-50%,6%)',offset:.25},{transform:'translate(-50%,105%)'}],{duration:1000,easing:'ease-in',fill:'forwards'}).finished;c.remove();
     await wait(2000);await h.animate([{opacity:1},{opacity:0}],{duration:450,fill:'forwards'}).finished},
-  // 2번: 로켓 타고 머리부터 날아옴(가속) → 얼굴이 화면 80%, 발끝만 살짝 → 쿵!! 화면에 철퍼덕 + 금 → 쭈르르륵 미끄러짐
-  '2':async()=>{const sx=await getSfx(),k=Math.min(innerHeight*.8/195,innerWidth*1.15/152);
-    const feet=`<div style="position:absolute;left:50%;top:${180*k}px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;z-index:-1">${crop('img/full-b.webp',15,392,135,40,k*.28)}<div class="fl" style="font-size:${26*k}px;line-height:.8;transform:rotate(180deg);letter-spacing:${-6*k}px">🔥🔥</div></div>`;
-    const c=eggEl(`<div class="body" style="position:relative;transform-origin:50% 45%;isolation:isolate">${crop('img/full-b.webp',8,0,152,195,k)}${feet}</div>`);
-    c.style.bottom='auto';c.style.top='48%';c.style.transformOrigin='50% 45%';
-    const fl=c.querySelector('.fl');fl.animate([{transform:'rotate(180deg) scale(1,1)'},{transform:'rotate(180deg) scale(1.15,1.35)'}],{duration:120,iterations:40,direction:'alternate'});
-    if(sx){sx.whoosh();setTimeout(()=>sx.whoosh(),1300);setTimeout(()=>sx.whoosh(),2300)}
-    // 멀리서 빙글빙글 다가오다가 점점 빨라짐 (원근감: 처음엔 아주 작고 천천히, 마지막에 확)
-    await c.animate([{transform:'translate(-180%,-260%) scale(.015) rotate(-25deg)'},{transform:'translate(-20%,-200%) scale(.03) rotate(10deg)',offset:.3},{transform:'translate(-110%,-120%) scale(.07) rotate(-12deg)',offset:.55},{transform:'translate(-60%,-80%) scale(.16) rotate(8deg)',offset:.75},{transform:'translate(-45%,-60%) scale(.38) rotate(-4deg)',offset:.88},{transform:'translate(-50%,-50%) scale(1) rotate(0)'}],{duration:3000,easing:'cubic-bezier(.45,0,1,1)',fill:'forwards'}).finished;
-    shake();setTimeout(shake,330);if(sx){sx.bang();sx.thud()}word('쿵!!!','50%','22%',1000);fl.remove();
-    const cr=eggEl(holeSvg(9).replace('fill="#050505"','fill="none"').replace(/fill="url\(#hg\)"/,'fill="none"'),'hole');cr.style.cssText='left:50%;top:44%;width:140vw;height:140vw;opacity:.9';
-    const body=c.querySelector('.body');
-    await body.animate([{transform:'scale(1,1)'},{transform:'scale(1.18,.84)',offset:.4},{transform:'scale(1.1,.92)'}],{duration:260,fill:'forwards'}).finished;
-    await wait(700);word('쭈르르륵~','50%','74%',2000);
-    await c.animate([{transform:'translate(-50%,-50%)'},{transform:'translate(-50%,-47%) rotate(1deg)',offset:.3},{transform:'translate(-50%,-30%) rotate(-2deg)',offset:.6},{transform:'translate(-50%,70%) rotate(-5deg)'}],{duration:2000,easing:'cubic-bezier(.5,0,.8,.5)',fill:'forwards'}).finished;
+  // 2번: 전신으로 등장 → 고철 시제품 슈트가 팔·다리·몸통·헬멧 순서로 철컥 장착 → 팔에서 레이저 → 이륙해 화면으로 돌진 → 쾅! 헬멧이 부서지고 얼굴에 멍 → 툭 떨어짐
+  // (아이언맨 디자인이 아닌 꾸러기 수첩만의 투박한 회색·청록 철판 슈트)
+  '2':async()=>{const sx=await getSfx(),H0=Math.min(innerHeight*.62,innerWidth*1.5),k=H0/432;
+    const plate=(x,y,w,h,r='18%',extra='')=>`<div class="pt" style="position:absolute;left:${x*k}px;top:${y*k}px;width:${w*k}px;height:${h*k}px;border-radius:${r};background:linear-gradient(135deg,#9fb3b8,#5f7a80 55%,#3f5559);box-shadow:inset 0 0 0 ${2*k}px #2e4246,inset ${3*k}px ${3*k}px 0 rgba(255,255,255,.25);opacity:0;${extra}"><i style="position:absolute;left:12%;top:10%;width:${4*k}px;height:${4*k}px;border-radius:50%;background:#2e4246"></i><i style="position:absolute;right:12%;top:10%;width:${4*k}px;height:${4*k}px;border-radius:50%;background:#2e4246"></i><i style="position:absolute;left:12%;bottom:10%;width:${4*k}px;height:${4*k}px;border-radius:50%;background:#2e4246"></i><i style="position:absolute;right:12%;bottom:10%;width:${4*k}px;height:${4*k}px;border-radius:50%;background:#2e4246"></i></div>`;
+    const parts=[['팔',plate(-4,196,38,128,'30%'),-1.6],['팔',plate(127,196,38,128,'30%'),1.6],['다리',plate(38,318,40,104,'22%'),-1],['다리',plate(84,318,40,104,'22%'),1],['몸통',plate(32,192,98,132,'24%'),0],
+      ['헬멧',`<div class="pt hm" style="position:absolute;left:${12*k}px;top:${-6*k}px;width:${138*k}px;height:${196*k}px;border-radius:46% 46% 40% 40%;background:linear-gradient(160deg,#a9bcc0,#647f85 50%,#41575b);box-shadow:inset 0 0 0 ${3*k}px #2e4246,inset ${4*k}px ${5*k}px 0 rgba(255,255,255,.28);opacity:0"><i style="position:absolute;left:18%;right:18%;top:48%;height:${12*k}px;border-radius:${6*k}px;background:#1b2b2e;box-shadow:0 0 ${8*k}px #3ff2e0 inset"></i><i style="position:absolute;left:46%;top:8%;width:8%;height:30%;background:#2e4246;border-radius:${3*k}px"></i></div>`,0]];
+    const c=eggEl(`<div class="bd" style="position:relative;width:${161*k}px;height:${432*k}px"><img src="img/full-b.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%">
+      <div class="bz" style="position:absolute;left:${34*k}px;top:${96*k}px;width:${40*k}px;height:${32*k}px;border-radius:50%;background:radial-gradient(#7b3fa0cc,#5a2a80aa 55%,transparent 72%);opacity:0"></div><div class="bz" style="position:absolute;left:${96*k}px;top:${130*k}px;width:${26*k}px;height:${22*k}px;border-radius:50%;background:radial-gradient(#7b3fa0bb,transparent 70%);opacity:0"></div>
+      ${parts.map(p=>p[1]).join('')}<div class="jet" style="position:absolute;left:${30*k}px;top:${410*k}px;width:${100*k}px;display:flex;justify-content:space-around;font-size:${34*k}px;line-height:1;transform:rotate(180deg);opacity:0">🔥🔥</div></div>`);
+    c.style.bottom='2%';
+    // 1) 전신 등장 (아래에서 쑥)
+    await c.animate([{transform:'translate(-50%,110%)'},{transform:'translate(-50%,0)'}],{duration:700,easing:'cubic-bezier(.2,.9,.3,1.15)',fill:'forwards'}).finished;
+    await wait(250);
+    // 2) 슈트 장착: 팔 → 다리 → 몸통 → 헬멧, 화면 밖에서 날아와 철컥
+    const els=[...c.querySelectorAll('.pt')];
+    for(let i=0;i<els.length;i++){const e=els[i],dir=parts[i][2]||(i===5?0:0),fromX=dir*innerWidth*.7,fromY=i===5?-innerHeight*.7:(i===4?innerHeight*.5:-80);
+      e.style.opacity=1;await e.animate([{transform:`translate(${fromX}px,${fromY}px) rotate(${dir*40||(i===5?-25:15)}deg) scale(1.4)`},{transform:'none',offset:.85},{transform:'scale(1.06)'},{transform:'none'}],{duration:i===5?460:330,easing:'cubic-bezier(.4,0,.9,.7)'}).finished;
+      if(sx){sx.tok(1.2);if(i===5)sx.bang()}if(i===5){shake();word('철컥!','50%','30%',600)}await wait(i===5?300:90)}
+    // 3) 팔에서 레이저 발사
+    const r=c.getBoundingClientRect(),hx=r.left+150*k,hy=r.top+300*k;
+    const bm=eggEl('','e');bm.style.cssText=`left:${hx}px;top:${hy-6}px;bottom:auto;width:${innerWidth}px;height:12px;border-radius:6px;background:linear-gradient(90deg,#fff,#7ff9ff 20%,#00d0ff);box-shadow:0 0 18px 6px #33e6ff;transform-origin:0 50%;transform:scaleX(0)`;
+    if(sx)sx.whoosh();word('피융~!','74%',`${(hy/innerHeight*100)-8}%`,700);
+    const fl=eggEl('','e');fl.style.cssText='inset:0;left:0;bottom:0;background:#bff7ff;opacity:0';fl.animate([{opacity:0},{opacity:.55},{opacity:0}],{duration:420});
+    await bm.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)',offset:.35},{transform:'scaleX(1)',opacity:1},{transform:'scaleX(1)',opacity:0}],{duration:900,fill:'forwards'}).finished;bm.remove();fl.remove();
+    // 4) 이륙 → 화면으로 돌진 (점점 커지며 가속)
+    const jet=c.querySelector('.jet');jet.style.opacity=1;jet.animate([{transform:'rotate(180deg) scaleY(1)'},{transform:'rotate(180deg) scaleY(1.4)'}],{duration:110,iterations:30,direction:'alternate'});
+    if(sx){sx.whoosh();setTimeout(()=>sx.whoosh(),700)}c.style.transformOrigin='50% 22%';   // 얼굴(헬멧) 기준으로 커지게
+    await c.animate([{transform:'translate(-50%,0) scale(1)'},{transform:'translate(-60%,-30%) scale(.7) rotate(-8deg)',offset:.35},{transform:'translate(-45%,-25%) scale(1.3) rotate(5deg)',offset:.7},{transform:'translate(-50%,-10%) scale(2.3)'}],{duration:1500,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}).finished;
+    // 5) 쾅! 헬멧 부서짐 + 금 + 멍
+    shake();setTimeout(shake,300);if(sx){sx.bang();sx.thud()}word('쾅!!!','50%','24%',900);jet.remove();
+    const cr=eggEl(holeSvg(10).replace('fill="#050505"','fill="none"').replace(/fill="url\(#hg\)"/,'fill="none"'),'hole');cr.style.cssText='left:50%;top:38%;width:130vw;height:130vw;opacity:.9';
+    const hm=c.querySelector('.hm'),hb=hm.getBoundingClientRect(),polys=['0 0,55% 0,40% 45%,0 35%','55% 0,100% 0,100% 40%,60% 50%,40% 45%','0 35%,40% 45%,30% 100%,0 100%','40% 45%,60% 50%,70% 100%,30% 100%','60% 50%,100% 40%,100% 100%,70% 100%'];
+    polys.forEach((pg,i)=>{const s=hm.cloneNode(true);s.style.cssText+=`;position:fixed;left:${hb.left}px;top:${hb.top}px;width:${hb.width}px;height:${hb.height}px;clip-path:polygon(${pg});opacity:1;z-index:2`;$('#egg').appendChild(s);
+      const dx=(i%2?1:-1)*(80+Math.random()*120),dy=-60-Math.random()*80;s.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) rotate(${dx/2}deg)`,offset:.3},{transform:`translate(${dx*1.5}px,${innerHeight}px) rotate(${dx*2}deg)`}],{duration:1400,easing:'cubic-bezier(.3,0,.8,.9)',fill:'forwards'}).onfinish=()=>s.remove()});
+    hm.style.opacity=0;c.querySelectorAll('.bz').forEach(b=>b.animate([{opacity:0},{opacity:1}],{duration:250,fill:'forwards'}));
+    const bd=c.querySelector('.bd');await bd.animate([{transform:'scale(1,1)'},{transform:'scale(1.12,.88)',offset:.4},{transform:'scale(1.05,.95)'}],{duration:280,fill:'forwards'}).finished;
+    word('💫','62%','20%',1400);await wait(900);
+    // 6) 툭 떨어짐
+    word('으아아~','50%','70%',1200);if(sx)setTimeout(()=>sx.thud(),900);
+    await c.animate([{transform:'translate(-50%,-10%) scale(2.3)'},{transform:'translate(-50%,-6%) scale(2.2) rotate(4deg)',offset:.2},{transform:'translate(-50%,130%) scale(1.8) rotate(-25deg)'}],{duration:1100,easing:'cubic-bezier(.5,0,1,.5)',fill:'forwards'}).finished;
     await cr.animate([{opacity:.9},{opacity:0}],{duration:400,fill:'forwards'}).finished},
   // 3번: 불이 껌뻑·껌뻑·껌벅 하다 꺼짐 → 깜깜한 데서 3번 얼굴이 크게, 눈과 이(웃는 입)만 보이며 눈 껌벅껌벅 → 다시 불 켜짐
   '3':async()=>{const sx=await getSfx(),k=Math.min(innerHeight*.8/185,innerWidth*1.1/164);
@@ -997,16 +1023,20 @@ function renderOrders(){if(tidy())toast('잘린 카드 조각을 합쳤어요');
    const pat=live.reduce((t,o)=>t+(Number(o.pat)||0),0),h=Math.floor(pat/60),m=pat%60;
    const chips=[d&&`배송 <b>${d}</b>`,da&&`배송+조립 <b>${da}</b>`,a&&`조립 <b>${a}</b>`,e&&`기타 <b>${e}</b>`,pat&&`조립 총 <b>${pat}</b>분${h?`<small> (${h}시간${m?` ${m}분`:''})</small>`:''}`,cxN&&`취소 <b>${cxN}</b>`].filter(Boolean);
    const K=$('#kinds');K.innerHTML=chips.join('<i>·</i>');K.title=`조립 총 ${pat}분`;K.hidden=!chips.length;
+   // 적재 합계: 무게는 배송 건만(반품·취소 제외), CBM(부피)은 취소 빼고 전체
+   const kgSum=live.filter(o=>has(o,'배송')&&!has(o,'반품')).reduce((t,o)=>t+(Number(o.weight)||0),0),cbm=live.reduce((t,o)=>t+(Number(o.cbm)||0),0),noCbm=live.some(o=>o.cbm==null&&!o.manual);
+   const Ld=$('#load');Ld.innerHTML=`배송 무게 <b>${kgSum.toLocaleString('ko-KR',{maximumFractionDigits:1})}</b>kg<i>·</i>전체 CBM <b>${cbm.toFixed(2)}</b>㎥${noCbm?'<small> (부피 못 읽은 건 있음)</small>':''}`;Ld.hidden=!live.length;
    // 한 줄을 넘으면 글씨를 조금씩 줄여서 맞춤 (최소 10px)
    K.style.fontSize='';if(!K.hidden){let f=12.5;while(K.scrollWidth>K.clientWidth+1&&f>10){f-=.5;K.style.fontSize=f+'px'}}}
   save()}
 
 // 알림·확인 창 (확인 true / 취소 false). onlyOk면 확인 버튼만
-function askBox(msg,{title='알림',ok='확인',no='취소',onlyOk=false}={}){return new Promise(res=>{const m=$('#askModal');
-  $('#askTitle').textContent=title;$('#askMsg').textContent=msg;$('#askOk').textContent=ok;$('#askNo').textContent=no;$('#askNo').hidden=onlyOk;
-  const done=v=>{m.hidden=true;$('#askOk').onclick=$('#askNo').onclick=null;document.removeEventListener('keydown',k);res(v)};
+// alt: 세 번째 선택지 글자 (누르면 'alt'를 돌려줌)
+function askBox(msg,{title='알림',ok='확인',no='취소',onlyOk=false,alt=''}={}){return new Promise(res=>{const m=$('#askModal');
+  $('#askTitle').textContent=title;$('#askMsg').textContent=msg;$('#askOk').textContent=ok;$('#askNo').textContent=no;$('#askNo').hidden=onlyOk;$('#askAlt').hidden=!alt;$('#askAlt').textContent=alt;
+  const done=v=>{m.hidden=true;$('#askOk').onclick=$('#askNo').onclick=$('#askAlt').onclick=null;document.removeEventListener('keydown',k);res(v)};
   const k=e=>{if(e.key==='Escape')done(false)};document.addEventListener('keydown',k);
-  $('#askOk').onclick=()=>done(true);$('#askNo').onclick=()=>done(false);m.hidden=false;$('#askOk').focus()})}
+  $('#askOk').onclick=()=>done(true);$('#askNo').onclick=()=>done(false);$('#askAlt').onclick=()=>done('alt');m.hidden=false;$('#askOk').focus()})}
 // 부가서비스 추가 규칙: 강동PUP(1개)·자원순환(여러 개 가능)은 배송비 대체라 단독 — 다른 서비스와 같이 못 붙임, 서로 바꿀 땐 기존 것 삭제 확인
 // 받침에 맞는 조사: 자원순환은/자원순환으로, 강동PUP는/강동PUP로
 const jong=w=>{const c=String(w).trim().slice(-1).charCodeAt(0)-0xAC00;return c>=0&&c<11172?c%28:0};
@@ -1360,12 +1390,13 @@ function dropZone(el,fn){let n=0;
   el.addEventListener('drop',e=>{e.preventDefault();n=0;el.classList.remove('over');
     const fs=[...(e.dataTransfer.files||[])].filter(f=>/^image\//.test(f.type));
     if(fs.length)fn(fs);else toast('이미지 파일만 올릴 수 있어요')});}
-// 이미 계산된 오더가 있으면 새 캡처를 읽기 전에 물어보고, 확인하면 기존 오더를 지우고 새로 불러옴 (섞이지 않게)
-const askReplace=()=>askBox(`지금 오더 ${st.orders.length}건이 있어요. 기존 오더를 삭제하고 새 캡처로 다시 불러올까요?`,{title:'기존 오더 삭제',ok:'삭제하고 새로 불러오기'});
-const freshRead=async fs=>{if(st.orders.length){if(!await askReplace())return;st.orders=[];renderOrders()}readFiles(fs)};
+// 이미 계산된 오더가 있으면 새 캡처를 읽기 전에 물어봄: ➕ 기존 목록에 추가(갑자기 생긴 조립 건 등) / 🗑️ 지우고 새로 불러오기 / 취소
+// 돌려주는 값: 'add' | 'new' | false
+const askReplace=()=>askBox(`지금 오더 ${st.orders.length}건이 있어요. 새 캡처를 어떻게 불러올까요?\n· 추가하기: 지금 오더(직접 추가·취소 표시·부가서비스 포함)는 그대로 두고 새 오더를 붙여요\n· 새로 하기: 지금 오더를 모두 지우고 새로 읽어요`,{title:'새 캡처 불러오기',ok:'➕ 추가하기',alt:'🗑️ 새로 하기'}).then(v=>v===true?'add':v==='alt'?'new':false);
+const freshRead=async fs=>{if(st.orders.length){const how=await askReplace();if(!how)return;if(how==='new'){st.orders=[];renderOrders()}}readFiles(fs)};
 {let pass=false;
  ['#file','#file2'].forEach(q=>{const inp=$(q);inp.addEventListener('click',e=>{if(pass||!st.orders.length)return;e.preventDefault();
-   askReplace().then(ok=>{if(!ok)return;st.orders=[];renderOrders();$('#status').textContent='';pass=true;inp.click();pass=false})})});}
+   askReplace().then(how=>{if(!how)return;if(how==='new'){st.orders=[];renderOrders();$('#status').textContent=''}pass=true;inp.click();pass=false})})});}
 dropZone($('#drop'),freshRead);dropZone($('#patDrop'),readPat);
 // 안드로이드: accept(사진만 받기)를 두면 시스템 사진 선택기(갤러리)가 뜨는데, 이게 기기에 따라 열자마자 버벅이고 취소 후 먹통이 됨
 // (v1.71에서 갤러리로 되돌려 봤다가 바로 버벅여서 다시 원복) → 안드로이드에선 형식 제한을 빼서 파일 선택 창으로 열고, 이미지가 아닌 파일은 imgs()가 걸러냄
