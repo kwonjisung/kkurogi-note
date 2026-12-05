@@ -275,7 +275,7 @@ tr.hl td{background:rgba(255,138,61,.14);color:var(--acc);font-weight:700}tr.hl 
 .svHow{margin-top:10px;font-size:12px;color:var(--mute)}.svHow summary{cursor:pointer;color:var(--ink);font-size:13px;padding:6px 0}.svHow dl{margin:4px 0 0}.svHow dt{color:var(--ink);font-weight:700;margin-top:8px}.svHow dd{margin:2px 0 0;line-height:1.55}
 .vkIn{width:100%;height:46px;border:0;border-radius:10px;background:var(--line);color:var(--ink);padding:0 12px;font-size:16px;margin:10px 0 0;box-sizing:border-box}.vkNew{margin:12px 0 0;font-size:13px;color:var(--warn)}.vkShow{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);margin:10px 0 0}.vkMsg{min-height:1.4em;margin:8px 0 0;font-size:13px;color:#ff9d9d}.vkMsg.ok{color:#9be3b8}.vkWarn{font-size:12px;margin:6px 0 0}
 .gsLinks{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.gsLinks[hidden]{display:none}
-.gsBadge{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;font-weight:600;color:#9be3b8;background:rgba(76,175,125,.12);border:1px solid rgba(76,175,125,.35);border-radius:999px;padding:4px 10px;min-height:30px;cursor:pointer;white-space:nowrap}
+.gsBadge.off i{background:#8a8f98!important;box-shadow:none!important}.gsBadge{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;font-weight:600;color:#9be3b8;background:rgba(76,175,125,.12);border:1px solid rgba(76,175,125,.35);border-radius:999px;padding:4px 10px;min-height:30px;cursor:pointer;white-space:nowrap}
 .gsBadge[hidden]{display:none}.gsBadge i{width:8px;height:8px;border-radius:50%;background:#4caf7d;box-shadow:0 0 0 3px rgba(76,175,125,.25)}
 .mbox.sales{max-height:86vh}.sHd{display:flex;justify-content:space-between;align-items:center;gap:8px}.sHd h2{margin:0}
 .sSrc{margin:10px 0 0}.sSrc[hidden]{display:none}.sTab{margin:10px 0}.sEd{border:0;background:var(--line);color:var(--ink);border-radius:8px;font-size:12px;padding:6px 8px;cursor:pointer;white-space:nowrap}.sCx{color:#ffb3b3;font-size:11px}.sMon{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}
@@ -358,7 +358,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.05 · 2026.12.05</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.06 · 2026.12.05</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -1496,7 +1496,8 @@ get('data/config.json').then(c=>{GSheet.init(c);GSheet.ui()}).catch(()=>{});
 {const badge=$('#gsBadge'),m=$('#salesModal'),body=$('#salesBody');let data=null,view='day',ym=null;
  let src='vault';const sheetOn=()=>GSheet.ready()&&GSheet.linked();
  // 상단 표시: 폰에 저장된 매출이 있거나 시트가 연결돼 있으면 '매출 보기'를 보여 줌
- const show=()=>{const vOn=Vault.has();badge.hidden=!(sheetOn()||vOn);$('#gsBadgeTx').textContent=sheetOn()&&!vOn?'시트 연결됨 · 매출 보기':'내 매출 보기';
+ // '내 매출 보기'는 항상 보임. 아무것도 연결 안 된 기기에서 누르면 비밀키로 볼지 / 구글시트로 볼지 고름
+ const show=()=>{const vOn=Vault.has();badge.hidden=false;badge.classList.toggle('off',!(vOn||sheetOn()));$('#gsBadgeTx').textContent=sheetOn()&&!vOn?'시트 연결됨 · 매출 보기':'📊 내 매출 보기';
    const sb=m.querySelector('.sSrc');sb.hidden=!(sheetOn()&&vOn);if(!sheetOn())src='vault';else if(!vOn)src='sheet';
    sb.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.src===src)));$('#salesOpen').hidden=src!=='sheet';$('#salesExport').hidden=src!=='vault'};
  window.salesBadge=()=>show();
@@ -1516,7 +1517,14 @@ get('data/config.json').then(c=>{GSheet.init(c);GSheet.ui()}).catch(()=>{});
  badge.addEventListener('pointerdown',()=>GSheet.preload());
  window.openSales=w=>{if(w)src=w;KACT(src==='sheet'?'ssheet':'svault');show();if(w)src=w;m.querySelectorAll('.sSrc button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.src===src)));$('#salesOpen').hidden=src!=='sheet';$('#salesExport').hidden=src!=='vault';
    m.hidden=false;m.querySelector('[data-close]').focus();data=null;load()};
- badge.addEventListener('click',()=>openSales());
+ badge.addEventListener('click',async()=>{if(Vault.has()||sheetOn()){openSales();return}
+   const how=await askBox('이 기기에는 아직 매출 기록이 연결돼 있지 않아요. 어디에 저장해 둔 매출을 볼까요?\n· 비밀키: 저장할 때 정한 비밀키를 넣으면 바로 열려요\n· 구글시트: 구글 로그인하면 내 드라이브의 \'꾸러기 매출\' 시트를 찾아 열어요',{title:'내 매출 보기',ok:'🔑 비밀키',alt:'📄 구글시트'});
+   if(how===true){if(await vaultAsk())openSales('vault');return}
+   if(how==='alt'){if(!GSheet.ready()){toast('구글시트는 아직 관리자 설정이 필요해요');return}
+     try{toast('구글 로그인 후 시트를 찾는 중…');const r=await GSheet.connect();
+       if(r.found){GSheet.ui&&GSheet.ui();openSales('sheet')}
+       else await askBox('이 구글 계정에는 꾸러기 수첩으로 저장한 매출 시트가 없어요. 다른 계정으로 저장했다면 그 계정으로 다시 시도해 주세요.',{title:'시트를 못 찾았어요',onlyOk:true})}
+     catch(e){toast(e.message||'구글 시트를 열지 못했어요')}}});
  m.querySelector('.sSrc').addEventListener('click',e=>{const b=e.target.closest('button[data-src]');if(!b)return;openSales(b.dataset.src)});
  $('#salesExport').addEventListener('click',()=>$('#lsExport').click());
  m.querySelector('.sTab').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;view=b.dataset.v;m.querySelectorAll('.sTab button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()});

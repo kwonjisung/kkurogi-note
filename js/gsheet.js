@@ -220,6 +220,16 @@
         return { daily, monthly, url: s.url };
       } catch (e) { if (e.code === 404 || e.code === 403) { ls.del(); dropTok(); throw new Error(e.message + '. 연결을 해제했어요 — 다시 저장하면 새로 연결돼요'); } throw e; }
     },
+    // 이 기기에 연결 정보가 없을 때(새 폰·다른 브라우저): 구글 로그인 후 내 드라이브에서 이 앱이 만든 '꾸러기 매출' 시트를 찾아 연결
+    async connect() {
+      if (ls.get()) return { found: true };
+      await getToken(true);
+      const f = await call("GET", "https://www.googleapis.com/drive/v3/files?" + new URLSearchParams({ q: "name='꾸러기 매출' and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false", orderBy: "modifiedTime desc", pageSize: "1", fields: "files(id)" }));
+      const id = f.files && f.files[0] && f.files[0].id; if (!id) return { found: false };
+      const j = await call("GET", `${API}/${id}?fields=spreadsheetId,spreadsheetUrl,sheets.properties`);
+      ls.set({ id: j.spreadsheetId, url: j.spreadsheetUrl, sheets: Object.fromEntries(j.sheets.map(s => [s.properties.title, s.properties.sheetId])) });
+      return { found: true };
+    },
     unlink() {
       const s = ls.get(); ls.del();
       if (token && window.google && google.accounts && google.accounts.oauth2) try { google.accounts.oauth2.revoke(token, () => {}); } catch (e) {}
