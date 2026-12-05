@@ -27,7 +27,9 @@ h1{font-size:22px;font-weight:700;margin:0 0 14px}
 h2{font-size:20px;font-weight:700;margin:0 0 4px}
 h3{font-size:15px;font-weight:600;color:var(--mute);margin:24px 0 8px}
 :root{--t-calc:#3a2f2a;--t-pat:#2b3044;--t-fees:#29392f;--t-off:#3a2c3f;--tc:var(--t-calc)}
-body[data-tab=pat]{--tc:var(--t-pat)}body[data-tab=fees]{--tc:var(--t-fees)}body[data-tab=off]{--tc:var(--t-off)}.tabs a[href="#off"]{background:var(--t-off)}.offFrame{display:block;width:calc(100% + 2 * var(--px));margin:-8px calc(-1 * var(--px)) -12px;border:0;min-height:80vh;background:transparent}.tabs a{white-space:nowrap;font-size:clamp(12px,3.6vw,15px)}
+body[data-tab=pat]{--tc:var(--t-pat)}body[data-tab=fees]{--tc:var(--t-fees)}body[data-tab=off]{--tc:var(--t-off)}.tabs a[href="#off"]{background:var(--t-off)}.offLoad{display:flex;flex-direction:column;align-items:center;gap:12px;padding:80px 0;color:var(--mute);font-size:14px}.offLoad[hidden]{display:none}.offLoad i{width:28px;height:28px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:var(--acc);animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.offFrame:not(.on){position:absolute;visibility:hidden;height:10px!important}.offFrame.on{animation:offIn .35s ease}@keyframes offIn{from{opacity:0}to{opacity:1}}
+.offFrame{display:block;width:calc(100% + 2 * var(--px));margin:-8px calc(-1 * var(--px)) -12px;border:0;min-height:80vh;background:transparent}.tabs a{white-space:nowrap;font-size:clamp(12px,3.6vw,15px)}
 .tabs{display:flex;gap:6px;margin:0;padding:0}
 .tabs a{flex:1 1 0;display:flex;align-items:center;justify-content:center;min-height:48px;padding:10px 8px;border-radius:14px 14px 0 0;
   color:var(--mute);text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap;opacity:.6}
@@ -358,7 +360,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.06 · 2026.12.05</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.07 · 2026.12.05</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -483,7 +485,8 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
     <small>서명·이름·주민번호·연락처·주소·도장은 가려서 보여줘요</small></div>
 </section>
 <section id="v-off" hidden aria-label="휴무 신청서 작성">
-  <iframe class="offFrame" id="offFrame" title="휴무 신청서 작성" loading="lazy"></iframe>
+  <div class="offLoad" id="offLoad" role="status"><i></i>불러오는 중…</div>
+  <iframe class="offFrame" id="offFrame" title="휴무 신청서 작성"></iframe>
 </section>
 </div>
 <p class="foot"><button type="button" class="btn ghost" id="replayIntro">▶ 인트로 다시 보기</button></p>
@@ -620,12 +623,21 @@ const st=Object.assign({crew:'one',orders:[]},store.get('kk_day')||{},{zone:'z7'
 const save=()=>store.set('kk_day',st);
 let uid=Date.now();
 
-const views=['fees','calc','pat','off']; // 첫 번째가 처음 열리는 탭
+const views=['fees','calc','pat','off'];
+// 휴무 신청 화면: 미리(한가할 때) 받아 두고, 양식 그림까지 그려지고 높이가 맞춰진 뒤에 한 번에 보여 줌. 그 전엔 '불러오는 중'
+let offStarted=false;
+function loadOff(){if(offStarted)return;offStarted=true;const f=$('#offFrame');
+  f.onload=()=>{try{const d=f.contentDocument,w=f.contentWindow,fit=()=>{f.style.height=Math.max(innerHeight*.8,d.documentElement.scrollHeight)+'px'};
+    d.documentElement.style.background=d.body.style.background='transparent';new ResizeObserver(fit).observe(d.body);
+    const t0=Date.now(),wait=()=>{if(w.__ready||Date.now()-t0>5000){fit();requestAnimationFrame(()=>requestAnimationFrame(()=>{fit();$('#offLoad').hidden=true;f.classList.add('on')}))}else setTimeout(wait,60)};wait()}
+   catch(e){$('#offLoad').hidden=true;f.classList.add('on')}};
+  f.src='dayoff/'}
+addEventListener('load',()=>{const go=()=>loadOff();'requestIdleCallback' in window?requestIdleCallback(()=>setTimeout(go,1500),{timeout:5000}):setTimeout(go,3000)}); // 첫 번째가 처음 열리는 탭
 function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:views[0];
   views.forEach(x=>{$('#v-'+x).hidden=x!==v});
   document.body.classList.toggle('calc',v==='calc');document.body.dataset.tab=v;
   // 휴무 신청: 처음 열 때 dayoff/ 화면을 불러오고, 안쪽 내용 높이에 맞춰 늘림
-  if(v==='off'){const f=$('#offFrame');if(!f.src){f.src='dayoff/';f.onload=()=>{try{const d=f.contentDocument,fit=()=>{f.style.height=Math.max(innerHeight*.8,d.documentElement.scrollHeight)+'px'};fit();new ResizeObserver(fit).observe(d.body);d.documentElement.style.background=d.body.style.background='transparent'}catch(e){}}}}
+  if(v==='off')loadOff();
   document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'))}
 /* ---- 꾸러기 3인방: 탭을 바꿀 때마다 쏙 나오고, 누르면 한마디 하고 숨었다 다시 나온다 ---- */
 const COMMON=['안전운전 하소!','조립 화이팅!','벽고정 해야되?','오늘도 무사고!!!','PAT 이거 맞아?','입구 어딘데!!','아이 깜빡이!! 안키나!!','화장실 어딘데?','퇴근 고고?','허리 조심!','감기 조심!'];

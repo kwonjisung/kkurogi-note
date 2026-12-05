@@ -215,7 +215,7 @@ function draw(){
 let actsSeen=false;
 function updFloat(){const f=document.getElementById('float');if(f)f.classList.toggle('show',$('acts').classList.contains('on')&&!actsSeen)}
 let savedOnce=false;
-bg.onload=()=>{ready=true;draw()};bg.src=BG;
+bg.onload=()=>{ready=true;draw();window.__ready=true};bg.src=BG;   // __ready: 꾸러기 수첩 탭이 '다 그려졌는지' 확인용
 function syncDates(){const one=$('oneday').checked;$('d2').disabled=one;if(one||!$('d2').value||$('d2').value<$('d1').value)$('d2').value=$('d1').value;$('d2').min=$('d1').value||''}
 $('frm').addEventListener('input',()=>{savedOnce=false;syncDates();draw()});
 $('frm').addEventListener('change',()=>{syncDates();draw()});
