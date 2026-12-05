@@ -308,7 +308,13 @@ draw();
  try{if(!navigator.canShare({files:[new File([new Blob(["x"],{type:"image/png"})],"t.png",{type:"image/png"})]}))return}catch(e){return}
  b.hidden=false;
  b.addEventListener("click",async()=>{if(!check())return;draw();
-   try{const f=new File([await blobOf()],fname("png"),{type:"image/png"});await navigator.share({files:[f],title:"휴무신청서",text:"휴무신청서입니다."});msg("보냈어요.")}
-   catch(e){if(e&&e.name==="AbortError")return;msg("공유하지 못했어요. 이미지(PNG) 저장 후 보내 주세요.")}})})();</script>
+   // 공유창은 '누른 직후'에만 열 수 있어서, 이미지를 먼저 만들어 둔 뒤 곧바로 연다
+   let f;try{f=new File([await blobOf()],fname("png"),{type:"image/png"})}catch(e){msg("이미지를 만들지 못했어요.");return}
+   try{await navigator.share({files:[f]});msg("보냈어요.")}
+   catch(e){if(e&&e.name==="AbortError")return;
+     try{parent.KLOG&&parent.KLOG.add("warn","휴무신청서 공유 실패: "+(e&&e.name)+" "+(e&&e.message||""))}catch(_){}
+     // 공유창이 막힌 경우: 이미지를 저장해 두고 카톡에서 사진으로 보내도록 안내
+     try{const u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(_){}
+     msg("이 화면에선 공유창을 열 수 없어서 이미지를 저장했어요. 카톡·문자에서 사진으로 보내 주세요.")}})})();</script>
 </body>
 </html>
