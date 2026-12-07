@@ -269,7 +269,7 @@ tr.hl td{background:rgba(255,138,61,.14);color:var(--acc);font-weight:700}tr.hl 
 .gs{padding:14px 16px;margin-top:0}.gsHd{display:flex;justify-content:space-between;align-items:center;gap:8px}.gsHd small{color:var(--mute);font-size:12px}
 .gsRow{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.gsRow .btn{flex:1 1 180px}
 .gsDate{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.gsDate input{height:44px;border:0;border-radius:10px;background:var(--line);color:var(--ink);padding:0 10px;font-size:15px;color-scheme:dark}
-.gsBtns{flex:1 1 220px;display:flex;gap:8px;flex-wrap:wrap}.gsBtns .btn{flex:1 1 130px}.gsHelp{margin:10px 0 0;padding-left:18px;font-size:12px;color:var(--mute);line-height:1.55}.gsHelp li{margin:3px 0}.mbox.cl{max-height:88vh;display:flex;flex-direction:column}.clNow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.clNow div{background:var(--line);border-radius:10px;padding:8px 10px}.clNow small{display:block;font-size:11px;color:var(--mute)}.clNow b{font-size:15px}.clList{overflow:auto;flex:1;min-height:0}.clDay{font-size:12px;color:var(--mute);margin:12px 0 4px;font-weight:700}.clIt{border-bottom:1px solid var(--line);font-size:13px}.clIt summary{display:flex;gap:8px;align-items:center;padding:9px 0;cursor:pointer;list-style:none}.clIt summary::-webkit-details-marker{display:none}.clIt summary::after{content:'▾';margin-left:auto;color:var(--mute);font-size:11px;transition:transform .15s}.clIt[open] summary::after{transform:rotate(180deg)}.clIt summary span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}.clIt em{font-style:normal;font-weight:700;color:#ffb067}.clIt b{flex:0 0 auto;color:var(--mute);font-size:12px;min-width:40px}.clIt.cur b{color:#9be3b8}.clIt p{margin:0 0 10px 48px;font-size:12px;line-height:1.6;color:var(--mute)}.clIt p small{display:block;margin-top:2px;opacity:.7}.clMore{width:100%;margin-top:10px}.ver{cursor:pointer;-webkit-user-select:none;user-select:none}.gsDate{max-width:220px}.svWays{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.gsBtns{flex:1 1 220px;display:flex;gap:8px;flex-wrap:wrap}.gsBtns .btn{flex:1 1 130px}.gsHelp{margin:10px 0 0;padding-left:18px;font-size:12px;color:var(--mute);line-height:1.55}.gsHelp li{margin:3px 0}#askModal .mact .btn{white-space:nowrap;padding:0 12px}.mbox.cl{max-height:88vh;display:flex;flex-direction:column}.clNow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.clNow div{background:var(--line);border-radius:10px;padding:8px 10px}.clNow small{display:block;font-size:11px;color:var(--mute)}.clNow b{font-size:15px}.clList{overflow:auto;flex:1;min-height:0}.clDay{font-size:12px;color:var(--mute);margin:12px 0 4px;font-weight:700}.clIt{border-bottom:1px solid var(--line);font-size:13px}.clIt summary{display:flex;gap:8px;align-items:center;padding:9px 0;cursor:pointer;list-style:none}.clIt summary::-webkit-details-marker{display:none}.clIt summary::after{content:'▾';margin-left:auto;color:var(--mute);font-size:11px;transition:transform .15s}.clIt[open] summary::after{transform:rotate(180deg)}.clIt summary span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}.clIt em{font-style:normal;font-weight:700;color:#ffb067}.clIt b{flex:0 0 auto;color:var(--mute);font-size:12px;min-width:40px}.clIt.cur b{color:#9be3b8}.clIt p{margin:0 0 10px 48px;font-size:12px;line-height:1.6;color:var(--mute)}.clIt p small{display:block;margin-top:2px;opacity:.7}.clMore{width:100%;margin-top:10px}.ver{cursor:pointer;-webkit-user-select:none;user-select:none}.gsDate{max-width:220px}.svWays{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .svWay{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .svWay h4{margin:0;font-size:14px}.svSt{font-size:11px;color:var(--mute);min-height:1.2em;margin-top:-4px}.svSt.on{color:#9be3b8}
 .svWay>.btn{width:100%;min-height:44px;padding:0 6px;font-size:14px}
@@ -360,7 +360,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.08 · 2026.12.05</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.09 · 2026.12.07</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -1168,6 +1168,9 @@ async function ask(image,mode){
   const j=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(j.error||(r.status===504?'AI 응답이 너무 늦어요. 다시 시도해 주세요 (504)':`서버 오류 (${r.status})`));
   return j}
+// AI 서버가 붐비거나 오류로 못 읽은 경우: 이유를 짧게 보여 주고 '다시 시도 / 다시 올리기 / 닫기' 중 고르게 함
+const busyErr=e=>/50[234]|429|붐|overload|unavailable|늦어요|시간|timeout|Failed to fetch|network/i.test(String(e&&e.message||e));
+const askRetry=(what,n,e)=>askBox(`${what} ${n}개를 읽지 못했어요.\n이유: ${busyErr(e)?'AI 서버가 붐비거나 응답이 늦어요. 잠시 후 다시 하면 대부분 돼요.':'서버 오류 — '+String(e&&e.message||e).slice(0,80)}\n· 다시: 못 읽은 부분만 다시 읽어요 (읽은 건 그대로)\n· 새로 올리기: 사진을 다시 골라 올려요`,{title:'다시 진행할까요?',ok:'🔄 다시',alt:'📷 새로 올리기',no:'닫기'}).then(v=>v===true?'retry':v==='alt'?'upload':false);
 async function pool(items,fn,n=3,tick=()=>{}){const out=new Array(items.length);let i=0,done=0;
   await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(i<items.length){const k=i++;out[k]=await fn(items[k]);tick(++done)}}));return out}
 function progress(el){const bar=el.querySelector('i');
@@ -1217,19 +1220,28 @@ function mergeOrders(list){let added=0,dup=0;
   return{added:Math.max(0,added),dup}}
 async function readFiles(files){
   const s=$('#status'),drop=$('#drop'),pg=progress($('#prog'));s.classList.remove('err');drop.classList.add('busy');pg.start();
-  let added=0,dup=0;
+  let added=0,dup=0,fails=[],lastErr=null;
+  const take=res=>{res.forEach((r,i)=>{if(r&&r.__err){fails.push(r.part);lastErr=r.__err}});const m=mergeOrders(res.filter(r=>r&&!r.__err).flatMap(r=>r.orders||[]));added+=m.added;dup+=m.dup};
+  const run=p=>ask(p,'routing').catch(e=>({__err:e,part:p}));   // 조각 하나가 실패해도 나머지는 계속 읽음
   try{for(let k=0;k<files.length;k++){
       const parts=await slices(files[k]);
       const show=d=>{const pct=Math.round((k+d/parts.length)/files.length*100);s.textContent=`캡처 읽는 중… ${pct}% (${k+1}/${files.length}장, 조각 ${d}/${parts.length})`;if(d)pg.set((k+d/parts.length)/files.length)};
-      show(0);
-      const res=await pool(parts,p=>ask(p,'routing'),3,show);
-      const m=mergeOrders(res.flatMap(r=>r.orders||[]));added+=m.added;dup+=m.dup}
+      show(0);take(await pool(parts,run,3,show))}
   }catch(err){s.classList.add('err');s.textContent=`캡처를 읽지 못했어요: ${err.message}`}
-  st.orders.sort((a,b)=>(a.seq??999)-(b.seq??999));
-  drop.classList.remove('busy');pg.end();
+  const fin=()=>{st.orders.sort((a,b)=>(a.seq??999)-(b.seq??999));renderOrders()};
+  fin();drop.classList.remove('busy');pg.end();
+  // 못 읽은 조각이 있으면 물어보고 그 부분만 다시 읽기 (여러 번 가능)
+  while(fails.length&&!s.classList.contains('err')){
+    s.classList.add('err');s.textContent=`오더 ${added}건을 읽었어요. 캡처 조각 ${fails.length}개는 못 읽었어요.`;KLOG.add('warn','캡처 조각 '+fails.length+'개 실패: '+(lastErr&&lastErr.message));
+    const how=await askRetry('캡처 조각',fails.length,lastErr);
+    if(how==='upload'){s.classList.remove('err');s.textContent=`오더 ${added}건까지 읽었어요. 사진을 다시 골라 주세요.`;$('#file').click();return}
+    if(how!=='retry')return;
+    s.classList.remove('err');drop.classList.add('busy');pg.start();const again=fails;fails=[];
+    take(await pool(again,run,2,d=>{s.textContent=`못 읽은 부분 다시 읽는 중… (${d}/${again.length})`;pg.set(d/again.length)}));
+    fin();drop.classList.remove('busy');pg.end()}
   KACT(s.classList.contains('err')?'cfail':'cread');
   if(!s.classList.contains('err'))s.textContent=`오더 ${added}건을 읽었어요${dup?` (겹친 ${dup}건은 합쳤어요)`:''}. 노란 테두리 건을 확인하세요.`;
-  renderOrders()}
+  else if(/읽지 못했어요/.test(s.textContent)&&busyErr(s.textContent)){const how=await askRetry('캡처',files.length,s.textContent);if(how==='retry')return readFiles(files);if(how==='upload')$('#file').click()}}
 // 파일 선택 창(accept 없음)으로 고른 경우 이미지가 아닌 파일은 거른다
 const imgs=list=>{const all=[...list],ok=all.filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(f.name||''));
   if(ok.length<all.length)toast('이미지가 아닌 파일은 뺐어요');return ok};
@@ -1401,7 +1413,8 @@ async function readPat(files){const s=$('#patStatus'),drop=$('#patDrop'),pg=prog
       const one=[];res.flatMap(r=>r.items||[]).forEach(it=>{const n={...it,cat:CATS.includes(it.category)?it.category:'기타',memo:''};if(!one.some(x=>pkey(x)===pkey(n)))one.push(n)});
       one.forEach(n=>{const o=review.find(x=>pkey(x)===pkey(n));if(o)o.qty=(+o.qty||1)+(+n.qty||1);else review.push(n)})}
   }catch(err){s.classList.add('err');s.textContent=`캡처를 읽지 못했어요: ${err.message}`}
-  drop.classList.remove('busy');pg.end();KACT(s.classList.contains('err')?'pfail':'pread');if(!s.classList.contains('err'))if(review.length){s.textContent='검증하고 등록하는 중…';await autoRegister()}else{s.textContent='제품을 찾지 못했어요.';renderReview()}}
+  drop.classList.remove('busy');pg.end();KACT(s.classList.contains('err')?'pfail':'pread');
+  if(s.classList.contains('err')){const how=await askRetry('상품정보 캡처',files.length,s.textContent.replace('캡처를 읽지 못했어요: ',''));if(how==='retry')return readPat(files);if(how==='upload'){$('#patFile').click();return}}if(!s.classList.contains('err'))if(review.length){s.textContent='검증하고 등록하는 중…';await autoRegister()}else{s.textContent='제품을 찾지 못했어요.';renderReview()}}
 $('#patFile').addEventListener('change',onPick(readPat));$('#patFile2').addEventListener('change',onPick(readPat));
 
 /* 끌어다 놓기 */
