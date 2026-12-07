@@ -39,6 +39,9 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid color-mix(in s
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chips button{font:14px "Noto Sans KR",sans-serif;padding:7px 12px;min-height:36px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 .chips button:hover{border-color:var(--acc);color:var(--acc)}
+.cal{border:1px solid var(--line);border-radius:12px;padding:8px}.calHd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.calHd b{font-size:15px}.calHd button{border:0;background:var(--accs);color:var(--ink);border-radius:8px;width:40px;height:34px;font-size:14px;cursor:pointer}
+.calGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.calGrid i{font-style:normal;font-size:12px;color:var(--mute);padding:2px 0}.calGrid .sun{color:#e5484d}.calGrid .sat{color:#3e7bfa}
+.calGrid button{height:40px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--ink);font-size:15px;cursor:pointer}.calGrid button.sun{color:#e5484d}.calGrid button.sat{color:#3e7bfa}.calGrid button.td{border-color:var(--line)}.calGrid button.on{background:var(--acc);color:#fff;font-weight:700}
 .sum{background:var(--accs);border-radius:10px;padding:10px 12px;font-size:15px;margin-top:8px}
 .sum b{color:var(--acc)}
 .chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-top:6px}
@@ -109,12 +112,9 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid color-mix(in s
   <form class="panel" id="frm" autocomplete="on">
     <div class="f"><label for="name">성명</label><input id="name" placeholder="홍길동" required></div>
     <div class="f">
-      <label>휴무 기간</label>
-      <label class="chk" style="margin:0 0 8px"><input type="checkbox" id="oneday" checked> 당일 (하루만 쉬어요)</label>
-      <div class="row">
-        <div><label for="d1"><small>시작일</small></label><input type="date" id="d1"></div>
-        <div><label for="d2"><small>종료일</small></label><input type="date" id="d2"></div>
-      </div>
+      <label>휴무 날짜 <small style="font-weight:400;color:var(--mute)">쉬는 날을 눌러서 고르세요 (여러 날 가능, 다시 누르면 취소)</small></label>
+      <div class="cal" id="cal" role="group" aria-label="휴무 날짜 달력"></div>
+      <input type="hidden" id="d1">
       <div class="sum" id="sum">날짜를 고르세요</div>
     </div>
     <div class="f">
@@ -178,17 +178,25 @@ const saved=k=>{try{return store?store.getItem('hm_'+k)||'':''}catch(e){return''
 $('name').value=saved('name');$('phone').value=saved('phone');
 const remember=()=>{try{if(!store)return;if($('remember').checked){store.setItem('hm_name',$('name').value);store.setItem('hm_phone',$('phone').value)}else{store.removeItem('hm_name');store.removeItem('hm_phone')}}catch(e){}};
 
+// 고른 날짜들 → 신청서 문구. 이어진 날은 '~'로 묶음. 예: 2026년 12월 10일 (목), 12월 12일 (토) ~ 13일 (일) / 3일
+let picked=new Set();
 function periodText(){
-  const a=parse($('d1').value);let b=parse($('d2').value);
-  if(!a)return{t:'',s:'날짜를 고르세요'};
-  if(!b||b<a)b=a;
-  const days=Math.round((b-a)/864e5)+1;
-  const f=d=>`${d.getMonth()+1}월 ${d.getDate()}일 (${WK[d.getDay()]})`;
-  const n=`${days}일`;
-  const t=days===1?`${a.getFullYear()}년 ${f(a)} / ${n}`:`${a.getFullYear()}년 ${f(a)} ~ ${b.getFullYear()!==a.getFullYear()?b.getFullYear()+'년 ':''}${f(b)} / ${n}`;
+  const ds=[...picked].sort().map(parse);
+  if(!ds.length)return{t:'',s:'날짜를 고르세요'};
+  const runs=[];ds.forEach(d=>{const r=runs[runs.length-1];if(r&&Math.round((d-r[1])/864e5)===1)r[1]=d;else runs.push([d,d])});
+  const md=d=>`${d.getMonth()+1}월 ${d.getDate()}일 (${WK[d.getDay()]})`,dd=(a,b)=>a.getMonth()===b.getMonth()&&a.getFullYear()===b.getFullYear()?`${b.getDate()}일 (${WK[b.getDay()]})`:md(b);
+  let lastY=null;const parts=runs.map(([a,b])=>{const y=a.getFullYear()!==lastY?`${a.getFullYear()}년 `:'';lastY=b.getFullYear();return y+md(a)+(+a===+b?'':` ~ ${dd(a,b)}`)});
+  const n=`${ds.length}일`,t=`${parts.join(', ')} / ${n}`;
   return{t,s:`<b>${n}</b> · ${t}`};
 }
-
+// 달력: 한 달씩, ◀ ▶로 넘김. 누르면 고르기/취소
+let calM=new Date(today.getFullYear(),today.getMonth(),1);
+function renderCal(){const y=calM.getFullYear(),m=calM.getMonth(),first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate(),t=iso(today);
+  let h=`<div class="calHd"><button type="button" data-mv="-1" aria-label="이전 달">◀</button><b>${y}년 ${m+1}월</b><button type="button" data-mv="1" aria-label="다음 달">▶</button></div><div class="calGrid">${WK.map((w,i)=>`<i class="${i===0?'sun':i===6?'sat':''}">${w}</i>`).join('')}`;
+  for(let i=0;i<first;i++)h+='<span></span>';
+  for(let d=1;d<=last;d++){const v=iso(new Date(y,m,d)),wd=(first+d-1)%7;h+=`<button type="button" data-d="${v}" class="${picked.has(v)?'on ':''}${v===t?'td ':''}${wd===0?'sun':wd===6?'sat':''}" aria-pressed="${picked.has(v)}">${d}</button>`}
+  $('cal').innerHTML=h+'</div>'}
+function syncDates(){const ds=[...picked].sort();$('d1').value=ds[0]||''}
 function fit(text,max,size){let s=size;ctx.font=`500 ${s*S}px "Noto Sans KR"`;while(ctx.measureText(text).width>max*S&&s>7){s-=.5;ctx.font=`500 ${s*S}px "Noto Sans KR"`}return s}
 function center(text,cx,base,size,max){if(!text)return;fit(text,max||330,size);ctx.fillText(text,cx*S,base*S)}
 function wrap(text,max,size){ctx.font=`500 ${size*S}px "Noto Sans KR"`;const out=[];for(const para of text.split('\n')){let line='';for(const ch of para){const t=line+ch;if(ctx.measureText(t).width>max*S&&line){out.push(line);line=ch}else line=t}out.push(line)}return out}
@@ -216,10 +224,12 @@ let actsSeen=false;
 function updFloat(){const f=document.getElementById('float');if(f)f.classList.toggle('show',$('acts').classList.contains('on')&&!actsSeen)}
 let savedOnce=false;
 bg.onload=()=>{ready=true;draw();window.__ready=true};bg.src=BG;   // __ready: 꾸러기 수첩 탭이 '다 그려졌는지' 확인용
-function syncDates(){const one=$('oneday').checked;$('d2').disabled=one;if(one||!$('d2').value||$('d2').value<$('d1').value)$('d2').value=$('d1').value;$('d2').min=$('d1').value||''}
 $('frm').addEventListener('input',()=>{savedOnce=false;syncDates();draw()});
 $('frm').addEventListener('change',()=>{syncDates();draw()});
-syncDates();
+$('cal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.mv){calM=new Date(calM.getFullYear(),calM.getMonth()+(+b.dataset.mv),1);renderCal();return}
+  const v=b.dataset.d;picked.has(v)?picked.delete(v):picked.add(v);renderCal();syncDates();savedOnce=false;$('cal').classList.remove('need');draw()});
+renderCal();syncDates();
 $('frm').addEventListener('submit',e=>e.preventDefault());
 if(document.fonts){document.fonts.load('500 30px "Noto Sans KR"').then(draw,draw);document.fonts.ready.then(draw)}
 
@@ -228,11 +238,10 @@ const msg=t=>{$('msg').textContent=t;$('mmsg').textContent=t};
 let dl=null;
 // 필수 정보 검증: 성명·연락처·휴무 시작일(당일이 아니면 종료일, 종료일 ≥ 시작일). 빠진 칸으로 이동해서 빨갛게 표시
 function check(){const bad=[],mark=(id,t)=>{const e=$(id);e.classList.add('need');e.setAttribute('aria-invalid','true');bad.push([e,t])};
-  ['name','phone','d1','d2'].forEach(id=>{const e=$(id);if(e){e.classList.remove('need');e.removeAttribute('aria-invalid')}});
+  ['name','phone','cal'].forEach(id=>{const e=$(id);if(e){e.classList.remove('need');e.removeAttribute('aria-invalid')}});
   if(!$('name').value.trim())mark('name','성명');
   const ph=$('phone').value.replace(/\D/g,'');if(ph.length<9)mark('phone',ph?'연락처(숫자 확인)':'긴급연락처');
-  if(!$('d1').value)mark('d1','휴무 시작일');
-  else if(!$('oneday').checked){if(!$('d2').value)mark('d2','휴무 종료일');else if($('d2').value<$('d1').value)mark('d2','종료일(시작일보다 빠름)')}
+  if(!picked.size)mark('cal','휴무 날짜');
   if(!bad.length){if(/확인해 주세요/.test($('msg').textContent))msg('');return true}
   const w=bad.map(b=>b[1]).join(', '),lc=w.replace(/\)$/,'').slice(-1).charCodeAt(0)-0xAC00,t=`${w}${lc>=0&&lc<11172&&lc%28?'을':'를'} 확인해 주세요.`;msg(t);try{alertBox(t)}catch(e){}
   bad[0][0].scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>bad[0][0].focus(),300);return false}
