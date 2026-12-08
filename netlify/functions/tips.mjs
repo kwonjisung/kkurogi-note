@@ -4,7 +4,9 @@
 // GET  /api/tips?img=<key>       → 사진(jpeg)
 // POST /api/tips { op:"add", title, body, pno, pname, author, vid, photos:[base64 jpeg ≤3] }
 // POST /api/tips { op:"like", id, vid }    (같은 기기는 한 번만, 다시 누르면 취소)
-// POST /api/tips { op:"del", id, vid }
+// POST /api/tips { op:"edit", id, vid, title, body, pno, pname, author(고친 사람), keep:[기존 사진 key], photos:[새 사진 base64] }
+//      → 위키처럼 누구나 고칠 수 있음. 고치기 전 내용은 history(최근 30개)에 남겨 되돌릴 수 있음
+// POST /api/tips { op:"del", id, vid }   (글 삭제는 처음 쓴 기기만)
 import { getStore } from "@netlify/blobs";
 
 const KEY = "index", MAX = 2000;
@@ -20,7 +22,10 @@ async function update(store, fn) {
   }
   throw new Error("다른 사람이 동시에 저장 중이에요. 다시 시도해 주세요");
 }
-const view = (t, me) => ({ id: t.id, title: t.title, body: t.body, pno: t.pno, pname: t.pname, author: t.author, ts: t.ts, photos: t.photos || [], likes: (t.likedBy || []).length, liked: !!me && (t.likedBy || []).includes(me), mine: !!me && t.owner === me });
+const view = (t, me) => ({ id: t.id, title: t.title, body: t.body, pno: t.pno, pname: t.pname, author: t.author, ts: t.ts, photos: t.photos || [], likes: (t.likedBy || []).length, liked: !!me && (t.likedBy || []).includes(me), mine: !!me && t.owner === me,
+  edits: (t.history || []).length, editedAt: t.editedAt || null, lastBy: t.lastBy || null, history: (t.history || []).slice(-30) });
+const MAXP = 5;
+async function putPhotos(store, id, list, start) { const keys = []; for (let i = 0; i < list.length; i++) { const bin = Uint8Array.from(atob(list[i].replace(/^data:image\/\w+;base64,/, '')), c => c.charCodeAt(0)); const k = `img/${id}-${start + i}`; await store.set(k, bin); keys.push(k); } return keys; }
 
 export default async (req) => {
   const store = getStore("kkurogi-tips"), u = new URL(req.url);
@@ -28,7 +33,7 @@ export default async (req) => {
     if (req.method === "GET") {
       const img = u.searchParams.get("img");
       if (img) {
-        if (!/^img\/[a-z0-9]+-\d$/.test(img)) return new Response("bad", { status: 400 });
+        if (!/^img\/[a-z0-9]+-\d+$/.test(img)) return new Response("bad", { status: 400 });
         const b = await store.get(img, { type: "arrayBuffer" }); if (!b) return new Response("없음", { status: 404 });
         return new Response(b, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable" } });
       }
@@ -50,6 +55,21 @@ export default async (req) => {
       await update(store, items => ({ items: [t, ...items] }));
       return Response.json({ item: view(t, me) });
     }
+    if (b.op === "edit") {
+      const title = txt(b.title, 80), body = txt(b.body, 3000);
+      if (!title || !body) return Response.json({ error: "제목과 내용을 적어 주세요" }, { status: 400 });
+      const { items: cur } = await load(store); const t0 = cur.find(x => x.id === b.id); if (!t0) return Response.json({ error: "글이 없어요" }, { status: 404 });
+      const keep = (Array.isArray(b.keep) ? b.keep : []).filter(k => typeof k === "string" && k.startsWith(`img/${b.id}-`));
+      const fresh = (Array.isArray(b.photos) ? b.photos : []).filter(p => typeof p === "string" && p.length < 2_000_000).slice(0, Math.max(0, MAXP - keep.length));
+      const next = (t0.photoSeq || (t0.photos || []).length) ; const added = await putPhotos(store, b.id, fresh, next + 1);
+      let out = null;
+      await update(store, items => { const t = items.find(x => x.id === b.id); if (t) {
+          (t.history || (t.history = [])).push({ title: t.title, body: t.body, pno: t.pno, pname: t.pname, photos: t.photos || [], by: t.lastBy || t.author, ts: t.editedAt || t.ts });
+          if (t.history.length > 30) t.history.splice(0, t.history.length - 30);
+          Object.assign(t, { title, body, pno: digits(b.pno).slice(0, 12), pname: txt(b.pname, 100), photos: [...keep, ...added].slice(0, MAXP), photoSeq: next + 1 + added.length, editedAt: new Date().toISOString(), lastBy: txt(b.author, 20) || "익명" });
+          out = view(t, me); } return { items }; });
+      return Response.json({ item: out });
+    }
     if (b.op === "like") {
       let out = null;
       await update(store, items => { const t = items.find(x => x.id === b.id); if (t) { const l = t.likedBy || (t.likedBy = []); const i = l.indexOf(me); i < 0 ? l.push(me) : l.splice(i, 1); out = view(t, me); } return { items }; });
@@ -59,7 +79,8 @@ export default async (req) => {
       let gone = null;
       await update(store, items => { const i = items.findIndex(x => x.id === b.id); if (i >= 0 && items[i].owner === me) gone = items.splice(i, 1)[0]; return { items }; });
       if (!gone) return Response.json({ error: "내가 쓴 글만 지울 수 있어요" }, { status: 403 });
-      for (const k of gone.photos || []) await store.delete(k).catch(() => {});
+      const all = new Set([...(gone.photos || []), ...(gone.history || []).flatMap(h => h.photos || [])]);
+      for (const k of all) await store.delete(k).catch(() => {});
       return Response.json({ ok: true });
     }
     return Response.json({ error: "알 수 없는 요청" }, { status: 400 });

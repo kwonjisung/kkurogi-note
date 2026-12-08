@@ -274,6 +274,7 @@ tr.hl td{background:rgba(255,138,61,.14);color:var(--acc);font-weight:700}tr.hl 
 .tip{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;overflow:hidden}.tipH{display:flex;gap:10px;padding:10px;cursor:pointer;align-items:center}.tipH img,.tipH .noimg{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:0 0 64px;background:var(--line);display:flex;align-items:center;justify-content:center;font-size:26px}
 .tipT{min-width:0;display:flex;flex-direction:column;gap:2px}.tipT b{font-size:15px}.tipT small{font-size:12px;color:var(--mute)}.tipT .tp{color:var(--acc)}.tipB{padding:0 12px 12px}.tipB p{margin:0 0 10px;line-height:1.6;font-size:14px;white-space:normal}
 .tipImgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin-bottom:10px}.tipImgs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}.tipA{display:flex;justify-content:space-between;align-items:center}
+.tEd{font-size:12px;color:var(--mute);margin:0 0 8px}.tipA{gap:6px}.tipA .x{margin-left:auto}.tHist{margin-top:10px;font-size:13px}.tHist summary{cursor:pointer;color:var(--mute)}.tH{border-top:1px solid var(--line);padding:8px 0;display:flex;flex-direction:column;gap:6px}.tH small{display:block;color:var(--mute);font-size:11px}.tH p{margin:4px 0 0;font-size:12.5px;color:var(--mute);line-height:1.5}.tH .btn{align-self:flex-start;min-height:32px;font-size:12px}
 .tipBadge{border:0;background:#3a3020;color:#ffc56b;border-radius:12px;font-size:11px;padding:4px 8px;cursor:pointer;white-space:nowrap}
 .tipForm .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tShots{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.tShots span{position:relative}.tShots img{width:78px;height:78px;object-fit:cover;border-radius:10px;display:block}.tShots button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:#000c;color:#fff;font-size:12px}.tAdd{width:78px;height:78px;border:1.5px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--mute);cursor:pointer}
 #askModal .mact .btn{white-space:nowrap;padding:0 12px}.mbox.cl{max-height:88vh;display:flex;flex-direction:column}.clNow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.clNow div{background:var(--line);border-radius:10px;padding:8px 10px}.clNow small{display:block;font-size:11px;color:var(--mute)}.clNow b{font-size:15px}.clList{overflow:auto;flex:1;min-height:0}.clDay{font-size:12px;color:var(--mute);margin:12px 0 4px;font-weight:700}.clIt{border-bottom:1px solid var(--line);font-size:13px}.clIt summary{display:flex;gap:8px;align-items:center;padding:9px 0;cursor:pointer;list-style:none}.clIt summary::-webkit-details-marker{display:none}.clIt summary::after{content:'▾';margin-left:auto;color:var(--mute);font-size:11px;transition:transform .15s}.clIt[open] summary::after{transform:rotate(180deg)}.clIt summary span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}.clIt em{font-style:normal;font-weight:700;color:#ffb067}.clIt b{flex:0 0 auto;color:var(--mute);font-size:12px;min-width:40px}.clIt.cur b{color:#9be3b8}.clIt p{margin:0 0 10px 48px;font-size:12px;line-height:1.6;color:var(--mute)}.clIt p small{display:block;margin-top:2px;opacity:.7}.clMore{width:100%;margin-top:10px}.ver{cursor:pointer;-webkit-user-select:none;user-select:none}.gsDate{max-width:220px}.svWays{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
@@ -367,7 +368,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.11 · 2026.12.09</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.12 · 2026.12.09</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk" data-n="1"><img src="img/peek-a.webp" width="172" height="340" alt="" data-who="a"></div>
@@ -473,7 +474,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   </div>
   <div id="psTip" hidden>
     <div class="tipTop"><h2 style="margin:0">조립 Tip</h2><button type="button" class="btn pri" id="tWrite">✏️ 팁 올리기</button></div>
-    <p class="sub" style="margin:4px 0 10px">조립하면서 알게 된 요령을 사진과 함께 올려 모두 같이 봐요. 제품번호를 적으면 PAT 조회에도 '팁' 표시가 붙어요.</p>
+    <p class="sub" style="margin:4px 0 10px">조립하면서 알게 된 요령을 사진과 함께 올려 모두 같이 봐요. 위키처럼 누구나 ✏️ 고칠 수 있고, 고친 기록이 남아 되돌릴 수 있어요. 제품번호를 적으면 PAT 조회에도 '팁' 표시가 붙어요.</p>
     <div class="tSearch"><input class="search" id="tq" type="search" placeholder="제품번호·제품명·내용 검색" aria-label="조립 Tip 검색"><span id="tCount"></span></div>
     <div id="tipList"><div class="empty">불러오는 중…</div></div>
   </div>
@@ -597,8 +598,8 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
       <label>제목<input name="title" required maxlength="80" placeholder="예: 팍스 문 경첩 높이 맞추기"></label>
       <div class="row2"><label>제품번호 <small>(선택)</small><input name="pno" inputmode="decimal" placeholder="402.145.68"></label><label>제품명 <small>(선택)</small><input name="pname" maxlength="100" placeholder="PAX 옷장"></label></div>
       <label>내용<textarea name="body" required maxlength="3000" rows="5" placeholder="어떻게 하면 쉬운지, 주의할 점 등"></textarea></label>
-      <div><small>사진 (최대 3장)</small><div class="tShots" id="tShots"></div></div>
-      <label>이름<input name="author" maxlength="20" placeholder="예: 권지성 / 2번"></label>
+      <div><small id="tPhotoLbl">사진 (최대 3장)</small><div class="tShots" id="tShots"></div></div>
+      <label>이름 <small>(올린/고친 사람으로 표시)</small><input name="author" maxlength="20" placeholder="예: 권지성 / 2번"></label>
       <p class="vkMsg" id="tMsg" role="status"></p>
       <div class="mact"><button type="button" class="btn" data-close>취소</button><button type="submit" class="btn pri">올리기</button></div>
     </form>
