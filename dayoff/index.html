@@ -42,6 +42,12 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid color-mix(in s
 .cal{border:1px solid var(--line);border-radius:12px;padding:8px}.calHd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.calHd b{font-size:15px}.calHd button{border:0;background:var(--accs);color:var(--ink);border-radius:8px;width:40px;height:34px;font-size:14px;cursor:pointer}
 .calGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.calGrid i{font-style:normal;font-size:12px;color:var(--mute);padding:2px 0}.calGrid .sun{color:#e5484d}.calGrid .sat{color:#3e7bfa}
 .calGrid button{height:40px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--ink);font-size:15px;cursor:pointer}.calGrid button.sun{color:#e5484d}.calGrid button.sat{color:#3e7bfa}.calGrid button.td{border-color:var(--line)}.calGrid button.on{background:var(--acc);color:#fff;font-weight:700}
+.calGrid button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:9px}.cal.has .calGrid button{height:54px}
+.ob{position:absolute;left:-3px;right:-3px;height:13px;font-size:9.5px;line-height:13px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;padding-left:4px;pointer-events:none;opacity:.9}
+.ob.s{left:1px;border-top-left-radius:6px;border-bottom-left-radius:6px}.ob.e{right:1px;border-top-right-radius:6px;border-bottom-right-radius:6px}
+.obMore{position:absolute;bottom:1px;right:4px;font-size:9px;color:var(--mute);pointer-events:none}
+.calGrid button.on .ob{color:#fff}
+.offL{margin-top:8px;font-size:13px;color:var(--mute)}.offL b{color:var(--ink);font-weight:500}.offL ul{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}.offL li{display:flex;align-items:center;gap:8px}.offL i{display:inline-block;width:12px;height:12px;border-radius:4px;flex:none}.offL button{margin-left:auto;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:8px;font:12px "Noto Sans KR",sans-serif;padding:3px 9px;cursor:pointer}
 .sum{background:var(--accs);border-radius:10px;padding:10px 12px;font-size:15px;margin-top:8px}
 .sum b{color:var(--acc)}
 .chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-top:6px}
@@ -114,6 +120,7 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid color-mix(in s
     <div class="f">
       <label>휴무 날짜 <small style="font-weight:400;color:var(--mute)">쉬는 날을 눌러서 고르세요 (여러 날 가능, 다시 누르면 취소)</small></label>
       <div class="cal" id="cal" role="group" aria-label="휴무 날짜 달력"></div>
+      <div class="offL" id="offL"></div>
       <input type="hidden" id="d1">
       <div class="sum" id="sum">날짜를 고르세요</div>
     </div>
@@ -194,8 +201,35 @@ let calM=new Date(today.getFullYear(),today.getMonth(),1);
 function renderCal(){const y=calM.getFullYear(),m=calM.getMonth(),first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate(),t=iso(today);
   let h=`<div class="calHd"><button type="button" data-mv="-1" aria-label="이전 달">◀</button><b>${y}년 ${m+1}월</b><button type="button" data-mv="1" aria-label="다음 달">▶</button></div><div class="calGrid">${WK.map((w,i)=>`<i class="${i===0?'sun':i===6?'sat':''}">${w}</i>`).join('')}`;
   for(let i=0;i<first;i++)h+='<span></span>';
-  for(let d=1;d<=last;d++){const v=iso(new Date(y,m,d)),wd=(first+d-1)%7;h+=`<button type="button" data-d="${v}" class="${picked.has(v)?'on ':''}${v===t?'td ':''}${wd===0?'sun':wd===6?'sat':''}" aria-pressed="${picked.has(v)}">${d}</button>`}
-  $('cal').innerHTML=h+'</div>'}
+  const L=lanes(y,m,last);
+  for(let d=1;d<=last;d++){const v=iso(new Date(y,m,d)),wd=(first+d-1)%7,segs=L.day[d]||[];
+    const bars=segs.filter(g=>g.lane<2).map(g=>{const s=g.start||wd===0||d===1,e=g.end||wd===6||d===last;return `<span class="ob${s?' s':''}${e?' e':''}" style="top:${27+g.lane*14}px;background:${col(g.name)}">${s?esc(g.name):''}</span>`}).join('')+(segs.length>2?`<span class="obMore">+${segs.length-2}</span>`:'');
+    const lab=segs.length?` · 휴무: ${segs.map(g=>g.name).join(', ')}`:'';
+    h+=`<button type="button" data-d="${v}" class="${picked.has(v)?'on ':''}${v===t?'td ':''}${wd===0?'sun':wd===6?'sat':''}" aria-pressed="${picked.has(v)}" aria-label="${m+1}월 ${d}일${lab}">${d}${bars}</button>`}
+  $('cal').innerHTML=h+'</div>';$('cal').classList.toggle('has',L.any);drawOffList(y,m)}
+// ── 확정 휴무 공용 달력: 신청서를 저장/공유하면 확정으로 보고 서버(/api/dayoff)에 올림. 모두 같은 달력을 봄 ──
+let offs=[];
+const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const col=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 70% 55% / .22)`};
+const VID=(()=>{try{let v=localStorage.getItem('kk_vid');if(!v){v=crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now();localStorage.setItem('kk_vid',v)}return v}catch(e){return ''}})();
+// 이어진 날짜 묶음(run)마다 줄(lane)을 정해서, 같은 사람 휴무가 한 줄로 이어지게
+function lanes(y,m,last){const pre=`${y}-${pad(m+1)}-`,runs=[];
+  for(const o of offs){const ds=o.dates.filter(d=>d.startsWith(pre)).map(d=>+d.slice(8));let r=null;for(const d of ds){if(r&&d===r.b+1)r.b=d;else{r={name:o.name,a:d,b:d};runs.push(r)}}}
+  runs.sort((p,q)=>p.a-q.a||(q.b-q.a)-(p.b-p.a));const day={},used={};
+  for(const r of runs){let l=0;while([...Array(r.b-r.a+1)].some((_,i)=>(used[r.a+i]||[]).includes(l)))l++;
+    for(let d=r.a;d<=r.b;d++){(used[d]=used[d]||[]).push(l);(day[d]=day[d]||[]).push({name:r.name,lane:l,start:d===r.a,end:d===r.b})}}
+  Object.values(day).forEach(a=>a.sort((p,q)=>p.lane-q.lane));return{day,any:runs.length>0}}
+function shortP(ds){const runs=[];ds.forEach(v=>{const d=parse(v),r=runs[runs.length-1];if(r&&Math.round((d-r[1])/864e5)===1)r[1]=d;else runs.push([d,d])});const f=d=>`${d.getMonth()+1}/${d.getDate()}`;return runs.map(([a,b])=>+a===+b?f(a):`${f(a)}~${f(b)}`).join(', ')}
+function drawOffList(y,m){const pre=`${y}-${pad(m+1)}-`,list=offs.filter(o=>o.dates.some(d=>d.startsWith(pre)));
+  $('offL').innerHTML=`<b>${m+1}월 확정 휴무</b> ${list.length?`${list.length}건`:'— 아직 없어요'} <small>(신청서를 저장하면 여기에 모두에게 표시돼요)</small>`+(list.length?'<ul>'+list.map(o=>`<li><i style="background:${col(o.name).replace('.22','.55')}"></i>${esc(o.name)} · ${shortP(o.dates)} (${o.dates.length}일)${o.mine?`<button type="button" data-cancel="${o.id}">취소</button>`:''}</li>`).join('')+'</ul>':'')}
+async function loadOffs(){try{const r=await fetch('/api/dayoff?me='+encodeURIComponent(VID),{cache:'no-store'});if(!r.ok)return;offs=(await r.json()).items||[];renderCal()}catch(e){}}
+async function confirmOff(){const name=$('name').value.trim(),dates=[...picked].sort();if(!name||!dates.length||!VID)return false;
+  try{const r=await fetch('/api/dayoff',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'add',vid:VID,name,dates})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);
+    offs=offs.filter(o=>o.id!==j.item.id);offs.push(j.item);renderCal();try{parent.KLOG&&parent.KLOG.add('info','휴무 확정: '+name+' '+dates.length+'일')}catch(_){}return true}
+  catch(e){try{parent.KLOG&&parent.KLOG.add('warn','휴무 확정 실패: '+(e.message||e))}catch(_){}return false}}
+window.confirmOff=confirmOff;
+$('offL').addEventListener('click',async e=>{const b=e.target.closest('[data-cancel]');if(!b)return;const o=offs.find(x=>x.id===b.dataset.cancel);if(!o||!confirm(`${o.name} · ${shortP(o.dates)} 확정 휴무를 달력에서 뺄까요?`))return;
+  try{const r=await fetch('/api/dayoff',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'del',vid:VID,id:o.id})});if(!r.ok)throw 0;offs=offs.filter(x=>x!==o);renderCal()}catch(_){alertBox('취소하지 못했어요. 잠시 뒤 다시 해 주세요.')}});
 function syncDates(){const ds=[...picked].sort();$('d1').value=ds[0]||''}
 function fit(text,max,size){let s=size;ctx.font=`500 ${s*S}px "Noto Sans KR"`;while(ctx.measureText(text).width>max*S&&s>7){s-=.5;ctx.font=`500 ${s*S}px "Noto Sans KR"`}return s}
 function center(text,cx,base,size,max){if(!text)return;fit(text,max||330,size);ctx.fillText(text,cx*S,base*S)}
@@ -229,7 +263,7 @@ $('frm').addEventListener('change',()=>{syncDates();draw()});
 $('cal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.mv){calM=new Date(calM.getFullYear(),calM.getMonth()+(+b.dataset.mv),1);renderCal();return}
   const v=b.dataset.d;picked.has(v)?picked.delete(v):picked.add(v);renderCal();syncDates();savedOnce=false;$('cal').classList.remove('need');draw()});
-renderCal();syncDates();
+renderCal();syncDates();loadOffs();
 $('frm').addEventListener('submit',e=>e.preventDefault());
 if(document.fonts){document.fonts.load('500 30px "Noto Sans KR"').then(draw,draw);document.fonts.ready.then(draw)}
 
@@ -254,7 +288,7 @@ async function save(kind){
     if(kind==='png')data=await blobOf();
     else{const{jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'a4'});doc.addImage(cv.toDataURL('image/jpeg',0.95),'JPEG',0,0,595.28,841.89);data=doc.output('blob')}
     if(dl)await dl.save({filename:fname(kind),data});
-    else{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=fname(kind);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}savedOnce=true;$('acts').classList.remove('on');msg('저장했어요. 저장된 이미지를 출력해서 제출하세요.');
+    else{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=fname(kind);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}savedOnce=true;$('acts').classList.remove('on');msg('저장했어요. 저장된 이미지를 출력해서 제출하세요.');if(await confirmOff())msg('저장했어요. 달력에 확정 휴무로 표시했어요 (모두에게 보여요).');
   }catch(e){const c=e&&e.code;msg(c==='declined'?'저장을 취소했어요.':c==='rate_limited'?'잠시 후 다시 눌러 주세요.':c==='host_unavailable'?'이 앱에서는 저장이 안 돼요. 브라우저에서 열거나 이미지를 길게 눌러 저장하세요.':'저장하지 못했어요. 미리보기 이미지를 길게 눌러 저장하세요.')}
 }
 $('bPng').addEventListener('click',()=>save('png'));
@@ -319,11 +353,11 @@ draw();
  b.addEventListener("click",async()=>{if(!check())return;draw();
    // 공유창은 '누른 직후'에만 열 수 있어서, 이미지를 먼저 만들어 둔 뒤 곧바로 연다
    let f;try{f=new File([await blobOf()],fname("png"),{type:"image/png"})}catch(e){msg("이미지를 만들지 못했어요.");return}
-   try{await navigator.share({files:[f]});msg("보냈어요.")}
+   try{await navigator.share({files:[f]});msg("보냈어요.");if(await window.confirmOff())msg("보냈어요. 달력에 확정 휴무로 표시했어요.")}
    catch(e){if(e&&e.name==="AbortError")return;
      try{parent.KLOG&&parent.KLOG.add("warn","휴무신청서 공유 실패: "+(e&&e.name)+" "+(e&&e.message||""))}catch(_){}
      // 공유창이 막힌 경우: 이미지를 저장해 두고 카톡에서 사진으로 보내도록 안내
      try{const u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(_){}
-     msg("이 화면에선 공유창을 열 수 없어서 이미지를 저장했어요. 카톡·문자에서 사진으로 보내 주세요.")}})})();</script>
+     msg("이 화면에선 공유창을 열 수 없어서 이미지를 저장했어요. 카톡·문자에서 사진으로 보내 주세요.");window.confirmOff()}})})();</script>
 </body>
 </html>
