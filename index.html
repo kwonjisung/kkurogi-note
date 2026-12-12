@@ -305,7 +305,7 @@ tr.hl td{background:rgba(255,138,61,.14);color:var(--acc);font-weight:700}tr.hl 
 .gsBadge.off i{background:#8a8f98!important;box-shadow:none!important}.gsBadge{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;font-weight:600;color:#9be3b8;background:rgba(76,175,125,.12);border:1px solid rgba(76,175,125,.35);border-radius:999px;padding:4px 10px;min-height:30px;cursor:pointer;white-space:nowrap}
 .gsBadge[hidden]{display:none}.gsBadge i{width:8px;height:8px;border-radius:50%;background:#4caf7d;box-shadow:0 0 0 3px rgba(76,175,125,.25)}
 .mbox.sales{max-height:86vh}.sHd{display:flex;justify-content:space-between;align-items:center;gap:8px}.sHd h2{margin:0}
-.sSrc{margin:10px 0 0}.sSrc[hidden]{display:none}.sTab{margin:10px 0}.sEd{border:0;background:var(--line);color:var(--ink);border-radius:8px;font-size:12px;padding:6px 8px;cursor:pointer;white-space:nowrap}.sDel{margin-left:4px;padding:6px 7px}.sDel:active{background:#5a2a2a}.sCx{color:#ffb3b3;font-size:11px}.sMon{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}
+.sSrc{margin:8px 0 0;display:flex;border-bottom:1px solid var(--line)}.sSrc button{flex:1;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:10px 4px 9px;color:var(--mute);font:600 14px 'Noto Sans KR',sans-serif;cursor:pointer}.sSrc button[aria-pressed="true"]{color:var(--acc);border-bottom-color:var(--acc)}.sSrc[hidden]{display:none}.sTab{margin:10px 0}.sEd{border:0;background:var(--line);color:var(--ink);border-radius:8px;font-size:12px;padding:6px 8px;cursor:pointer;white-space:nowrap}.sDel{margin-left:4px;padding:6px 7px}.sDel:active{background:#5a2a2a}.sCx{color:#ffb3b3;font-size:11px}.sMon{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}
 .sMon button{min-width:44px;min-height:40px;border:0;border-radius:10px;background:var(--line);color:var(--ink);font-size:16px;cursor:pointer}.sMon button:disabled{opacity:.3}
 .sMon b{font-size:16px}
 .sSum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.sBig>div{background:none!important;padding:0!important}.sBig{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.sBig small i{font-style:normal;color:var(--mute);opacity:.75}.sAvg{text-align:right}.sAvg b{font-size:17px!important;color:var(--ink)!important}.sSum em{display:block;font-style:normal;font-size:11px;color:var(--mute);margin-top:2px}.sDA{font-size:12.5px;line-height:1.35;white-space:nowrap}#salesBody .sTbl td:first-child{white-space:nowrap;font-size:13px}#salesBody .sTbl td,#salesBody .sTbl th{padding-left:3px;padding-right:3px}#salesBody .sEd{padding:6px 6px}.sDA b{font-weight:600}.sDA small,.sDA span{color:var(--mute)}.sSum div{background:var(--line);border-radius:10px;padding:8px 10px}.sSum small{display:block;font-size:11px;color:var(--mute)}.sSum b{font-size:15px}
@@ -385,7 +385,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.26 · 2026.12.13</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.27 · 2026.12.13</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk sneak" data-n="5"><img src="img/peek-e.webp" width="200" height="196" alt="" data-who="e"></div>
@@ -554,7 +554,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 <div class="modal" id="salesModal" hidden role="dialog" aria-modal="true" aria-labelledby="salesTitle">
   <div class="mbox sales">
     <div class="sHd"><h2 id="salesTitle">📊 내 매출</h2><button type="button" class="btn ghost" data-close aria-label="닫기">닫기</button></div>
-    <div class="seg sSrc" role="tablist"><button type="button" data-src="vault" aria-pressed="true">🔑 비밀키 기록</button><button type="button" data-src="sheet" aria-pressed="false">📄 구글시트</button></div>
+    <div class="sSrc" role="tablist"><button type="button" data-src="vault" aria-pressed="true">🔑 비밀키</button><button type="button" data-src="sheet" aria-pressed="false">📄 구글시트</button></div>
     <div class="seg sTab" role="tablist"><button type="button" role="tab" data-v="day" aria-pressed="true">일별</button><button type="button" role="tab" data-v="month" aria-pressed="false">월별</button></div>
     <div id="salesBody"><p class="sub">불러오는 중…</p></div>
     <div class="mact"><button type="button" class="btn" id="salesExport" hidden>⬇️ 엑셀 파일로 받기</button><button type="button" class="btn" id="salesOpen">시트 열기 ↗</button><button type="button" class="btn" id="salesReload">새로고침</button></div>
