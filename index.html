@@ -316,7 +316,7 @@ tr.hl td{background:rgba(255,138,61,.14);color:var(--acc);font-weight:700}tr.hl 
 .oc{display:inline-flex;border-radius:10px;overflow:hidden;background:var(--line);height:44px}.oc button{border:0;background:transparent;color:var(--mute);font-size:14px;padding:0 12px;min-width:48px;cursor:pointer}.oc button[aria-pressed="true"]{background:var(--acc);color:#121316;font-weight:700}
 .build #devTap{cursor:default;-webkit-tap-highlight-color:transparent;padding:6px 8px;margin:-6px -8px}
 .mbox.dev{max-height:92vh;display:flex;flex-direction:column}.devInfo{font-size:12px;color:var(--mute);display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:8px 0;word-break:break-all}.devInfo b{color:var(--ink);font-weight:600}
-.devMain{margin:6px 0 4px}.vkT{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}.vkT th,.vkT td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.vkT th{color:var(--mute);font-weight:500}.vkT td:first-child{font-family:ui-monospace,monospace}.vkT tr.me td{color:var(--acc)}.vkT em{font-style:normal;font-size:10.5px;border:1px solid currentColor;border-radius:6px;padding:0 4px;font-family:'Noto Sans KR',sans-serif}.devPane{display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto}.devPane[hidden]{display:none}
+.devMain{margin:6px 0 4px}.vkLost{background:none;border:0;color:var(--acc);font:13px 'Noto Sans KR',sans-serif;text-decoration:underline;padding:6px 0;cursor:pointer;align-self:flex-start;text-align:left}.rcCode{font:700 22px/1.2 ui-monospace,monospace;letter-spacing:1px;text-align:center;padding:14px 8px;margin:10px 0;border:1px dashed var(--acc);border-radius:12px;color:var(--acc);user-select:all;-webkit-user-select:all}.rcBtns{display:flex;flex-wrap:wrap;gap:6px}.rcBtns .btn{flex:1 1 auto;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.rcIn{text-transform:uppercase;letter-spacing:1px;font-family:ui-monospace,monospace}.vkT{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}.vkT th,.vkT td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.vkT th{color:var(--mute);font-weight:500}.vkT td:first-child{font-family:ui-monospace,monospace}.vkT tr.me td{color:var(--acc)}.vkT em{font-style:normal;font-size:10.5px;border:1px solid currentColor;border-radius:6px;padding:0 4px;font-family:'Noto Sans KR',sans-serif}.devPane{display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto}.devPane[hidden]{display:none}
 .vSum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.vSum div{background:var(--card,#1b1d22);border-radius:10px;padding:8px 6px;text-align:center}.vSum b{display:block;font-size:20px;color:var(--ink)}.vSum span{font-size:11px;color:var(--mute)}
 .vChart{display:flex;align-items:flex-end;gap:2px;height:110px;padding:14px 0 0;border-bottom:1px solid #2a2d33}.vChart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:9px;color:var(--mute)}.vChart i{display:block;width:100%;background:#f5a623;border-radius:3px 3px 0 0;min-height:1px}.vChart em{font-style:normal;color:var(--ink);font-size:9px}.vChart .td i{background:#ffd27a}
 .vLbl{display:flex;gap:2px;font-size:9px;color:var(--mute);margin-bottom:8px}.vLbl span{flex:1;text-align:center}
@@ -380,7 +380,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.18 · 2026.12.13</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.19 · 2026.12.13</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk sneak" data-n="5"><img src="img/peek-e.webp" width="200" height="196" alt="" data-who="e"></div>
@@ -425,7 +425,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
       <section class="svWay" aria-labelledby="vkHd">
         <h4 id="vkHd">🔑 비밀키 저장</h4><small class="svSt" id="vkState"></small>
         <button type="button" class="btn pri" id="lsSave">비밀키로 저장</button>
-        <div class="svSub"><button type="button" class="btn ghost" id="lsView">기록 보기</button><button type="button" class="btn ghost" id="lsExport">⬇️ 엑셀 파일로 받기</button><button type="button" class="btn ghost" id="lsImport">⬆️ 엑셀 불러오기</button><button type="button" class="btn ghost" id="vkForget" hidden>비밀키 잊기 (연결해제)</button></div>
+        <div class="svSub"><button type="button" class="btn ghost" id="lsView">기록 보기</button><button type="button" class="btn ghost" id="lsExport">⬇️ 엑셀 파일로 받기</button><button type="button" class="btn ghost" id="lsImport">⬆️ 엑셀 불러오기</button><button type="button" class="btn ghost" id="vkRc" hidden>🛟 복구 코드 만들기</button><button type="button" class="btn ghost" id="vkChange" hidden>🔁 비밀키 바꾸기</button><button type="button" class="btn ghost" id="vkForget" hidden>비밀키 잊기 (연결해제)</button></div>
         <input type="file" id="lsFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
       </section>
       <section class="svWay" aria-labelledby="shHd">
@@ -588,6 +588,9 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
     </div>
   </div>
 </div>
+<div class="modal" id="rcModal" hidden role="dialog" aria-modal="true" aria-labelledby="rcTitle">
+  <div class="mbox vk"><h2 id="rcTitle"></h2><div id="rcBody"></div><p class="vkMsg" id="rcMsg" role="status"></p><div class="mact" id="rcAct"></div></div>
+</div>
 <div class="modal" id="vkModal" hidden role="dialog" aria-modal="true" aria-labelledby="vkTitle">
   <div class="mbox vk">
     <h2 id="vkTitle">🔑 비밀키 입력</h2>
@@ -597,7 +600,8 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
       <input type="password" id="vkIn2" class="vkIn" autocomplete="new-password" placeholder="비밀키 한 번 더" maxlength="64"></div>
     <label class="vkShow"><input type="checkbox" id="vkShow"> 비밀키 보이기</label>
     <p class="vkMsg" id="vkMsg" role="status"></p>
-    <p class="sub vkWarn">⚠️ 비밀키를 잊으면 아무도(관리자 포함) 기록을 되살릴 수 없어요. 남이 맞히기 어려운 걸로 정하고 꼭 메모해 두세요. 이 기기는 비밀키를 기억해서 다음부터는 안 물어봐요.</p>
+    <button type="button" class="vkLost" id="vkLost">비밀키를 잊었어요 → 🛟 복구 코드로 열기</button>
+    <p class="sub vkWarn">⚠️ 비밀키를 잊으면 <b>복구 코드</b>로만 되살릴 수 있어요(관리자도 못 열어요). 처음 만들 때 주는 복구 코드를 메일·카톡으로 나에게 보내 두세요. 이 기기는 비밀키를 기억해서 다음부터는 안 물어봐요.</p>
     <div class="mact"><button type="button" class="btn" data-close>취소</button><button type="button" class="btn pri" id="vkOk">확인</button></div>
   </div>
 </div>
@@ -799,8 +803,8 @@ const VIS={days:14,load:null};
 async function loadVaultList(){const box=$('#vaultBody');box.innerHTML='<div class="vOpt">불러오는 중…</div>';
   let mine='';try{mine=(JSON.parse(localStorage.getItem('kk_vault'))||{}).id||''}catch(e){}
   try{const r=await fetch('/api/vault?list=1',{cache:'no-store'});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
-    const it=j.items||[],d=t=>{if(!t)return'—';const x=new Date(t);return `${String(x.getFullYear()).slice(2)}.${x.getMonth()+1}.${x.getDate()} ${String(x.getHours()).padStart(2,'0')}:${String(x.getMinutes()).padStart(2,'0')}`},kb=n=>n>1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';
-    box.innerHTML=`<div class="vOpt"><b>${it.length}개</b> 저장됨 · 합계 ${kb(it.reduce((a,x)=>a+x.size,0))}</div>`+(it.length?`<table class="vkT"><thead><tr><th>번호</th><th>크기</th><th>처음</th><th>마지막 저장</th></tr></thead><tbody>${it.map(x=>`<tr${mine.startsWith(x.tag)?' class="me"':''}><td>${esc(x.tag)}${mine.startsWith(x.tag)?'<br><em>이 기기</em>':''}</td><td>${kb(x.size)}</td><td>${d(x.created)}</td><td>${d(x.updated)}</td></tr>`).join('')}</tbody></table><p class="vOpt" style="font-size:11.5px">날짜는 오늘 업데이트 뒤 저장한 것부터 나와요(전에 저장한 기록은 다음에 저장할 때 채워져요).</p>`:'')}
+    const all=j.items||[],it=all.filter(x=>x.kind!=='rec'),nRec=all.length-it.length,d=t=>{if(!t)return'—';const x=new Date(t);return `${String(x.getFullYear()).slice(2)}.${x.getMonth()+1}.${x.getDate()} ${String(x.getHours()).padStart(2,'0')}:${String(x.getMinutes()).padStart(2,'0')}`},kb=n=>n>1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';
+    box.innerHTML=`<div class="vOpt"><b>${it.length}개</b> 저장됨 · 복구 코드 ${nRec}개 · 합계 ${kb(it.reduce((a,x)=>a+x.size,0))}</div>`+(it.length?`<table class="vkT"><thead><tr><th>번호</th><th>크기</th><th>처음</th><th>마지막 저장</th></tr></thead><tbody>${it.map(x=>`<tr${mine.startsWith(x.tag)?' class="me"':''}><td>${esc(x.tag)}${mine.startsWith(x.tag)?'<br><em>이 기기</em>':''}</td><td>${kb(x.size)}</td><td>${d(x.created)}</td><td>${d(x.updated)}</td></tr>`).join('')}</tbody></table><p class="vOpt" style="font-size:11.5px">날짜는 오늘 업데이트 뒤 저장한 것부터 나와요(전에 저장한 기록은 다음에 저장할 때 채워져요).</p>`:'')}
   catch(e){box.innerHTML=`<div class="vOpt">목록을 못 불러왔어요 (${esc(e.message||e)})</div>`}}
 {const DEV={Android:'안드로이드',iPhone:'아이폰',iPad:'아이패드',Windows:'윈도우',Mac:'맥',etc:'기타'},BR={chrome:'크롬',samsung:'삼성인터넷',safari:'사파리',kakao:'카톡',naver:'네이버',edge:'엣지',firefox:'파이어폭스',etc:'기타'};
  const nm=v=>v===VID?'나 (이 기기)':'방문자 #'+v.slice(0,4);
@@ -1590,12 +1594,14 @@ window.saveRows=()=>st.orders.map(o=>{const p=price(o);return{...o,items:p.lines
      try{const r=await Vault.unlock(a,{create:step===2});
        if(!r.exists&&!r.created){step=2;$('#vkNew').hidden=false;ok.textContent='새로 시작';msg.textContent='';ok.disabled=false;i2.focus();return}
        KLOG.add('info',r.created?'비밀키 기록 새로 만듦':'비밀키 기록 열림');
-       toast(r.created?'새 비밀키 기록을 만들었어요':`비밀키 확인 · 저장된 기록 ${r.days}일`+(r.moved?` · 폰 기록 ${r.moved}일 옮김`:''));vkUi();fin(true)}
+       toast(r.created?'새 비밀키 기록을 만들었어요':`비밀키 확인 · 저장된 기록 ${r.days}일`+(r.moved?` · 폰 기록 ${r.moved}일 옮김`:''));vkUi();fin(true);
+       if(r.created)rcMake(true);else Vault.hasRecovery().then(h=>{if(!h)toast('🛟 복구 코드를 아직 안 만들었어요. 저장 칸의 "복구 코드 만들기"로 만들어 두세요')}).catch(()=>{})}
      catch(err){msg.className='vkMsg';msg.textContent=err.message;ok.disabled=false}};
    ok.onclick=go;[i1,i2].forEach(x=>x.onkeydown=e=>{if(e.key==='Enter')go()});
+   $('#vkLost').onclick=async()=>{done=true;mo.disconnect();ok.onclick=null;m.hidden=true;res(await rcRecover())};
    i1.oninput=()=>{if(step===2){step=1;$('#vkNew').hidden=true;ok.textContent='확인'}}});
  $('#vkShow').addEventListener('change',e=>{['#vkIn','#vkIn2'].forEach(q=>$(q).type=e.target.checked?'text':'password')});
- const vkUi=()=>{const h=Vault.has();$('#vkForget').hidden=!h;$('#lsView').hidden=$('#lsExport').hidden=!h;window.gsStateUi&&gsStateUi();window.salesBadge&&salesBadge()};window.vkUi=vkUi;
+ const vkUi=()=>{const h=Vault.has();$('#vkForget').hidden=$('#vkRc').hidden=$('#vkChange').hidden=!h;$('#lsView').hidden=$('#lsExport').hidden=!h;window.gsStateUi&&gsStateUi();window.salesBadge&&salesBadge()};window.vkUi=vkUi;
  const needKey=async()=>Vault.has()||await vaultAsk();
  $('#lsSave').addEventListener('click',async e=>{const b=e.currentTarget,s=$('#gsStatus');
    if(!st.orders.length){toast('저장할 오더가 없어요');return}
@@ -1617,6 +1623,43 @@ window.saveRows=()=>st.orders.map(o=>{const p=price(o);return{...o,items:p.lines
    s.classList.remove('err');s.textContent='불러오는 중…';
    try{const r=await Vault.importXlsx(f);s.textContent=`⬆️ ${r.days}일치 · 오더 ${r.orders}건을 불러왔어요`;(toast('엑셀에서 불러왔어요'),KACT('xin'))}
    catch(err){s.classList.add('err');s.textContent=err.message}});
+ /* ---- 🛟 복구 코드 / 🔁 비밀키 바꾸기 (js/vault.js) ---- */
+ const rcOpen=(title,html,btns)=>new Promise(res=>{const m=$('#rcModal');$('#rcTitle').textContent=title;$('#rcBody').innerHTML=html;$('#rcMsg').textContent='';$('#rcMsg').className='vkMsg';
+   const act=$('#rcAct');act.innerHTML='';let done=false;const fin=v=>{if(done)return;done=true;mo.disconnect();m.hidden=true;res(v)};
+   const mo=new MutationObserver(()=>{if(m.hidden)fin(null)});
+   btns.forEach(b=>{const x=document.createElement('button');x.type='button';x.className='btn'+(b.pri?' pri':'');x.textContent=b.label;x.onclick=async()=>{if(!b.fn)return fin(b.v??null);x.disabled=true;try{const v=await b.fn();if(v!==undefined)fin(v)}catch(e){$('#rcMsg').className='vkMsg';$('#rcMsg').textContent=e.message}x.disabled=false};act.appendChild(x)});
+   m.hidden=false;mo.observe(m,{attributes:true,attributeFilter:['hidden']});setTimeout(()=>{const f=m.querySelector('input');f&&f.focus()},60)});
+ const rcBusy=t=>{$('#rcMsg').className='vkMsg ok';$('#rcMsg').textContent=t};
+ // 복구 코드 보여 주기: 복사 / 메일로 나에게 / 카톡 등 공유
+ async function rcShow(code){const txt=`[꾸러기 수첩] 매출 기록 복구 코드\n${code}\n\n비밀키를 잊었을 때 '비밀키를 잊었어요 → 복구 코드로 열기'에 넣으세요. 남에게 보여 주지 마세요.`;
+   const h=`<p class="sub">비밀키를 잊었을 때 이 코드로 기록을 되찾아요. <b>이 화면을 닫으면 다시 볼 수 없으니</b> 메일이나 카톡으로 나에게 보내 두세요. 다시 만들면 이 코드는 못 쓰게 돼요.</p>
+     <div class="rcCode" aria-label="복구 코드">${esc(code)}</div>
+     <div class="rcBtns"><button type="button" class="btn" data-rc="copy">📋 복사</button><a class="btn" data-rc="mail" href="mailto:?subject=${encodeURIComponent('[꾸러기 수첩] 복구 코드')}&body=${encodeURIComponent(txt)}">📧 메일로 나에게</a>${navigator.share?'<button type="button" class="btn" data-rc="share">💬 카톡 등으로 보내기</button>':''}</div>`;
+   const p=rcOpen('🛟 복구 코드',h,[{label:'보관했어요',pri:true,v:true}]);
+   $('#rcBody').onclick=async e=>{const b=e.target.closest('[data-rc]');if(!b)return;
+     if(b.dataset.rc==='copy'){try{await navigator.clipboard.writeText(code);toast('복구 코드를 복사했어요')}catch(_){toast('복사가 막혔어요. 길게 눌러 복사해 주세요')}}
+     if(b.dataset.rc==='share'){try{await navigator.share({title:'꾸러기 수첩 복구 코드',text:txt})}catch(_){}}
+     KLOG.add('info','복구 코드 보관: '+b.dataset.rc)};
+   return p}
+ async function rcMake(first){
+   if(!first&&!await askBox('복구 코드를 새로 만들어요. 전에 만든 복구 코드가 있으면 그건 더 이상 쓸 수 없게 돼요.',{title:'🛟 복구 코드 만들기',ok:'새로 만들기'}))return;
+   try{toast('복구 코드 만드는 중…');const code=await Vault.makeRecovery();KLOG.add('info','복구 코드 만듦');await rcShow(code)}
+   catch(e){toast(e.message||'복구 코드를 만들지 못했어요')}}
+ // 새 비밀키 정하기 (복구 후 / 비밀키 바꾸기)
+ const rcNewKey=(title,lead,skip)=>rcOpen(title,`<p class="sub">${lead}</p><input type="password" class="vkIn" id="rcK1" autocomplete="new-password" placeholder="새 비밀키 (8자 이상)" maxlength="64"><input type="password" class="vkIn" id="rcK2" autocomplete="new-password" placeholder="새 비밀키 한 번 더" maxlength="64" style="margin-top:8px">`,
+   [{label:skip?'나중에':'취소',v:false},{label:'새 비밀키로 바꾸기',pri:true,fn:async()=>{const a=$('#rcK1').value,b=$('#rcK2').value;
+     if(a.trim().length<Vault.minLen)throw new Error(`비밀키는 ${Vault.minLen}자 이상으로 정해 주세요`);if(a!==b)throw new Error('두 번 입력한 비밀키가 달라요');
+     rcBusy('기록을 새 비밀키로 옮기는 중…');const r=await Vault.changeSecret(a);KLOG.add('info','비밀키 바꿈');return r}}]);
+ async function rcRecover(){
+   const ok=await rcOpen('🛟 복구 코드로 열기',`<p class="sub">비밀키를 만들 때 받은 <b>복구 코드 16자리</b>를 넣으세요. 확인되면 새 비밀키를 정해요.</p><input type="text" class="vkIn rcIn" id="rcCodeIn" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ABCD-EFGH-JKLM-NPQR" maxlength="24">`,
+     [{label:'취소',v:false},{label:'복구하기',pri:true,fn:async()=>{rcBusy('복구 코드 확인 중…');const r=await Vault.recover($('#rcCodeIn').value);KLOG.add('info','복구 코드로 기록 되찾음');vkUi();return r}}]);
+   if(!ok)return false;
+   toast(`기록을 되찾았어요 · ${ok.days}일`);
+   const c=await rcNewKey('🔑 새 비밀키 정하기',`기록 ${ok.days}일을 되찾았어요. 이제 새 비밀키를 정하세요. 복구 코드는 그대로 계속 쓸 수 있어요. (나중에 해도 이 폰에서는 열려요)`,true);
+   if(c)toast('새 비밀키로 바꿨어요');vkUi();return true}
+ $('#vkRc').addEventListener('click',()=>rcMake(false));
+ $('#vkChange').addEventListener('click',async()=>{const r=await rcNewKey('🔁 비밀키 바꾸기','새 비밀키를 정하면 기록이 그대로 새 비밀키로 옮겨져요. 예전 비밀키는 더 이상 안 열리고, 다른 폰에서는 새 비밀키를 다시 넣어야 해요.',false);
+   if(r){toast('비밀키를 바꿨어요');if(!r.hasRecovery&&await askBox('아직 복구 코드가 없어요. 비밀키를 잊을 때를 대비해 지금 만들어 둘까요?',{title:'🛟 복구 코드',ok:'만들기',no:'나중에'}))rcMake(true)}});
  $('#vkForget').addEventListener('click',async()=>{if(!await askBox('이 기기에서만 비밀키를 잊어요. 웹에 저장된 기록은 그대로 있고, 같은 비밀키를 다시 넣으면 열려요. 다른 비밀키로 바꾸고 싶을 때 쓰세요.',{title:'비밀키 잊기 (연결해제)',ok:'연결해제'}))return;
    Vault.forget();vkUi();$('#gsStatus').textContent='이 기기에서 비밀키 연결을 해제했어요. 웹 기록은 그대로 있어요.';toast('비밀키 연결을 해제했어요')});
  vkUi();
