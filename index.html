@@ -296,7 +296,9 @@ tr.hl td{background:rgba(255,138,61,.14);color:var(--acc);font-weight:700}tr.hl 
 .svWay{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .svWay h4{margin:0;font-size:14px}.svSt{font-size:11px;color:var(--mute);min-height:1.2em;margin-top:-4px}.svSt.on{color:#9be3b8}
 .svWay>.btn{width:100%;min-height:44px;padding:0 6px;font-size:14px}
-.svSub{display:flex;flex-direction:column;gap:2px}.svSub[hidden]{display:none}.svSub .btn{min-height:34px;font-size:12px;padding:0 4px;justify-content:center;width:100%}
+.svSub{display:flex;flex-direction:column;gap:2px}
+.svWay>.svView{min-height:40px;font-size:13.5px;background:var(--line);color:var(--ink);border:0}.svWay>.svView[hidden]{display:none}
+.svLinks{display:flex;flex-direction:column;align-items:flex-start;gap:0;margin-top:2px}.svLinks[hidden]{display:none}.svLinks button{background:none;border:0;padding:5px 2px;color:var(--mute);font:12px/1.3 'Noto Sans KR',sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}.svLinks button[hidden]{display:none}.svLinks button:active{color:var(--ink)}.svSub[hidden]{display:none}.svSub .btn{min-height:34px;font-size:12px;padding:0 4px;justify-content:center;width:100%}
 .svHow{margin-top:10px;font-size:12px;color:var(--mute)}.svHow summary{cursor:pointer;color:var(--ink);font-size:13px;padding:6px 0}.svHow dl{margin:4px 0 0}.svHow dt{color:var(--ink);font-weight:700;margin-top:8px}.svHow dd{margin:2px 0 0;line-height:1.55}
 .vkIn{width:100%;height:46px;border:0;border-radius:10px;background:var(--line);color:var(--ink);padding:0 12px;font-size:16px;margin:10px 0 0;box-sizing:border-box}.vkNew{margin:12px 0 0;font-size:13px;color:var(--warn)}.vkShow{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);margin:10px 0 0}.vkMsg{min-height:1.4em;margin:8px 0 0;font-size:13px;color:#ff9d9d}.vkMsg.ok{color:#9be3b8}.vkWarn{font-size:12px;margin:6px 0 0}
 .gsLinks{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.gsLinks[hidden]{display:none}
@@ -383,7 +385,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.25 · 2026.12.13</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.26 · 2026.12.13</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk sneak" data-n="5"><img src="img/peek-e.webp" width="200" height="196" alt="" data-who="e"></div>
@@ -428,13 +430,15 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
       <section class="svWay" aria-labelledby="vkHd">
         <h4 id="vkHd">🔑 비밀키 저장</h4><small class="svSt" id="vkState"></small>
         <button type="button" class="btn pri" id="lsSave">비밀키로 저장</button>
-        <div class="svSub"><button type="button" class="btn ghost" id="lsView">기록 보기</button><button type="button" class="btn ghost" id="lsExport">⬇️ 엑셀 파일로 받기</button><button type="button" class="btn ghost" id="lsImport">⬆️ 엑셀 불러오기</button><button type="button" class="btn ghost" id="vkRc" hidden>🛟 복구 코드 만들기</button><button type="button" class="btn ghost" id="vkChange" hidden>🔁 비밀키 바꾸기</button><button type="button" class="btn ghost" id="vkForget" hidden>비밀키 잊기 (연결해제)</button></div>
+        <button type="button" class="btn svView" id="lsView">📊 기록 보기</button>
+        <div class="svLinks"><button type="button" id="lsExport">⬇️ 엑셀 파일로 받기</button><button type="button" id="lsImport">⬆️ 엑셀 불러오기</button><button type="button" id="vkRc" hidden>🛟 복구 코드 만들기</button><button type="button" id="vkChange" hidden>🔁 비밀키 바꾸기</button><button type="button" id="vkForget" hidden>비밀키 잊기 (연결해제)</button></div>
         <input type="file" id="lsFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
       </section>
       <section class="svWay" aria-labelledby="shHd">
         <h4 id="shHd">📄 구글시트 저장</h4><small class="svSt" id="gsState"></small>
         <button type="button" class="btn pri" id="gsSave">구글시트에 저장</button>
-        <div class="svSub" id="gsLinks" hidden><button type="button" class="btn ghost" id="gsOpen">시트 열기 ↗</button><button type="button" class="btn ghost" id="gsUnlink">연결 해제</button></div>
+        <button type="button" class="btn svView" id="gsView" hidden>📊 기록 보기</button>
+        <div class="svLinks" id="gsLinks" hidden><button type="button" id="gsOpen">시트 열기 ↗</button><button type="button" id="gsUnlink">연결 해제</button></div>
       </section>
     </div>
     <div class="status" id="gsStatus" role="status"></div>
@@ -1616,7 +1620,7 @@ window.saveRows=()=>st.orders.map(o=>{const p=price(o);return{...o,items:p.lines
    $('#vkLost').onclick=async()=>{done=true;mo.disconnect();ok.onclick=null;m.hidden=true;res(await rcRecover())};
    i1.oninput=()=>{if(step===2){step=1;$('#vkNew').hidden=true;ok.textContent='확인'}}});
  $('#vkShow').addEventListener('change',e=>{['#vkIn','#vkIn2'].forEach(q=>$(q).type=e.target.checked?'text':'password')});
- const vkUi=()=>{const h=Vault.has();$('#vkForget').hidden=$('#vkRc').hidden=$('#vkChange').hidden=!h;$('#lsView').hidden=$('#lsExport').hidden=!h;window.gsStateUi&&gsStateUi();window.salesBadge&&salesBadge()};window.vkUi=vkUi;
+ const vkUi=()=>{const h=Vault.has();$('#vkForget').hidden=$('#vkRc').hidden=$('#vkChange').hidden=!h;$('#lsExport').hidden=!h;window.gsStateUi&&gsStateUi();window.salesBadge&&salesBadge()};window.vkUi=vkUi;
  const needKey=async()=>Vault.has()||await vaultAsk();
  $('#lsSave').addEventListener('click',async e=>{const b=e.currentTarget,s=$('#gsStatus');
    if(!st.orders.length){toast('저장할 오더가 없어요');return}
@@ -1628,6 +1632,7 @@ window.saveRows=()=>st.orders.map(o=>{const p=price(o);return{...o,items:p.lines
    catch(err){s.classList.add('err');s.textContent=err.message}
    b.disabled=false});
  $('#lsView').addEventListener('click',async()=>{if(await needKey())window.openSales&&openSales('vault')});
+ $('#gsView').addEventListener('click',()=>window.openSales&&openSales('sheet'));
  $('#lsExport').addEventListener('click',async e=>{if(!await needKey())return;const b=e.currentTarget,s=$('#gsStatus');b.disabled=true;s.classList.remove('err');s.textContent='엑셀 파일을 만드는 중…';
    try{const r=await Vault.exportXlsx(),u=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=u;a.download=r.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60e3);
      s.textContent=`⬇️ ${r.name} (${r.days}일치)를 받았어요. 휴대폰 '다운로드' 폴더에 있어요.`;KLOG.add('info','엑셀 내보내기 '+r.days+'일');KACT('xout')}
@@ -1680,7 +1685,7 @@ window.saveRows=()=>st.orders.map(o=>{const p=price(o);return{...o,items:p.lines
  vkUi();
  const ui=()=>{const ok=GSheet.ready(),ln=GSheet.linked();
    $('#gsSave').textContent=!ok?'준비 중':'구글시트에 저장';$('#gsSave').disabled=!ok;
-   gsStateUi();$('#gsLinks').hidden=!ln};
+   gsStateUi();$('#gsLinks').hidden=$('#gsView').hidden=!ln};
  window.gsStateUi=()=>{const ok=GSheet.ready(),ln=GSheet.linked(),v=Vault.has(),a=$('#vkState'),g=$('#gsState');a.textContent=v?'● 비밀키 연결됨':'처음엔 비밀키를 정해요';a.classList.toggle('on',v);g.textContent=!ok?'관리자 설정 필요':ln?'● 시트 연결됨':'처음엔 구글 로그인';g.classList.toggle('on',ok&&ln)};
  GSheet.ui=ui;
  $('#gsSave').addEventListener('click',async e=>{const b=e.currentTarget,s=$('#gsStatus');
