@@ -281,6 +281,7 @@ ul.plain{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}ul.pl
 tr.hl td{background:rgba(255,138,61,.14);color:var(--acc);font-weight:700}tr.hl td:first-child{border-radius:8px 0 0 8px}tr.hl td:last-child{border-radius:0 8px 8px 0}
 .gs{padding:14px 16px;margin-top:0}.gsHd{display:flex;justify-content:space-between;align-items:center;gap:8px}.gsHd small{color:var(--mute);font-size:12px}
 .gsRow{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.gsRow .btn{flex:1 1 180px}
+.gsRow{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}.gsRow input{flex:0 1 190px;min-width:0;width:190px}.gsDay{font-size:15px;color:var(--ink);white-space:nowrap}.gsDay .wd{font-weight:700}.gsDay .wd.sat{color:#7fb2ff}.gsDay .wd.sun{color:#ff7b7b}.gsDay .rel{margin-left:6px;font-size:13px;font-weight:700;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.06)}.rel.today{color:var(--acc)}.rel.tmr{color:#5fd38a}.rel.fut{color:#7fc8ff}.rel.ytd{color:#ffb36b}.rel.past{color:#ff8a8a}
 .gsDate{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.gsDate input{height:44px;border:0;border-radius:10px;background:var(--line);color:var(--ink);padding:0 10px;font-size:15px;color-scheme:dark}
 .gsBtns{flex:1 1 220px;display:flex;gap:8px;flex-wrap:wrap}.gsBtns .btn{flex:1 1 130px}.gsHelp{margin:10px 0 0;padding-left:18px;font-size:12px;color:var(--mute);line-height:1.55}.gsHelp li{margin:3px 0}
 .pSub{margin:0 0 14px}.tipTop{display:flex;align-items:center;justify-content:space-between;gap:10px}.tSearch{display:flex;align-items:center;gap:8px;margin-bottom:10px}.tSearch .search{flex:1;margin:0}#tCount{font-size:12px;color:var(--mute);white-space:nowrap}
@@ -290,7 +291,7 @@ tr.hl td{background:rgba(255,138,61,.14);color:var(--acc);font-weight:700}tr.hl 
 .tEd{font-size:12px;color:var(--mute);margin:0 0 8px}.tipA{gap:6px}.tipA .x{margin-left:auto}.tHist{margin-top:10px;font-size:13px}.tHist summary{cursor:pointer;color:var(--mute)}.tH{border-top:1px solid var(--line);padding:8px 0;display:flex;flex-direction:column;gap:6px}.tH small{display:block;color:var(--mute);font-size:11px}.tH p{margin:4px 0 0;font-size:12.5px;color:var(--mute);line-height:1.5}.tH .btn{align-self:flex-start;min-height:32px;font-size:12px}
 .tipBadge{border:0;background:#3a3020;color:#ffc56b;border-radius:12px;font-size:11px;padding:4px 8px;cursor:pointer;white-space:nowrap}
 .tipForm .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tShots{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.tShots span{position:relative}.tShots img{width:78px;height:78px;object-fit:cover;border-radius:10px;display:block}.tShots button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:#000c;color:#fff;font-size:12px}.tAdd{width:78px;height:78px;border:1.5px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--mute);cursor:pointer}
-#askModal .mact .btn{white-space:nowrap;padding:0 12px}.mbox.cl{max-height:88vh;display:flex;flex-direction:column}.clNow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.clNow div{background:var(--line);border-radius:10px;padding:8px 10px}.clNow small{display:block;font-size:11px;color:var(--mute)}.clNow b{font-size:15px}.clList{overflow:auto;flex:1;min-height:0}.clDay{font-size:12px;color:var(--mute);margin:12px 0 4px;font-weight:700}.clIt{border-bottom:1px solid var(--line);font-size:13px}.clIt summary{display:flex;gap:8px;align-items:center;padding:9px 0;cursor:pointer;list-style:none}.clIt summary::-webkit-details-marker{display:none}.clIt summary::after{content:'▾';margin-left:auto;color:var(--mute);font-size:11px;transition:transform .15s}.clIt[open] summary::after{transform:rotate(180deg)}.clIt summary span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}.clIt em{font-style:normal;font-weight:700;color:#ffb067}.clIt b{flex:0 0 auto;color:var(--mute);font-size:12px;min-width:40px}.clIt.cur b{color:#9be3b8}.clIt p{margin:0 0 10px 48px;font-size:12px;line-height:1.6;color:var(--mute)}.clIt p small{display:block;margin-top:2px;opacity:.7}.clMore{width:100%;margin-top:10px}.ver{cursor:pointer;-webkit-user-select:none;user-select:none}.gsDate{max-width:220px}.svWays{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#askModal .mact .btn{white-space:nowrap;padding:0 12px}.mbox.cl{max-height:88vh;display:flex;flex-direction:column}.clNow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.clNow div{background:var(--line);border-radius:10px;padding:8px 10px}.clNow small{display:block;font-size:11px;color:var(--mute)}.clNow b{font-size:15px}.clList{overflow:auto;flex:1;min-height:0}.clDay{font-size:12px;color:var(--mute);margin:12px 0 4px;font-weight:700}.clIt{border-bottom:1px solid var(--line);font-size:13px}.clIt summary{display:flex;gap:8px;align-items:center;padding:9px 0;cursor:pointer;list-style:none}.clIt summary::-webkit-details-marker{display:none}.clIt summary::after{content:'▾';margin-left:auto;color:var(--mute);font-size:11px;transition:transform .15s}.clIt[open] summary::after{transform:rotate(180deg)}.clIt summary span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}.clIt em{font-style:normal;font-weight:700;color:#ffb067}.clIt b{flex:0 0 auto;color:var(--mute);font-size:12px;min-width:40px}.clIt.cur b{color:#9be3b8}.clIt p{margin:0 0 10px 48px;font-size:12px;line-height:1.6;color:var(--mute)}.clIt p small{display:block;margin-top:2px;opacity:.7}.clMore{width:100%;margin-top:10px}.ver{cursor:pointer;-webkit-user-select:none;user-select:none}.gsDate{max-width:360px}.svWays{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .svWay{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .svWay h4{margin:0;font-size:14px}.svSt{font-size:11px;color:var(--mute);min-height:1.2em;margin-top:-4px}.svSt.on{color:#9be3b8}
 .svWay>.btn{width:100%;min-height:44px;padding:0 6px;font-size:14px}
@@ -381,7 +382,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.22 · 2026.12.13</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.23 · 2026.12.13</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk sneak" data-n="5"><img src="img/peek-e.webp" width="200" height="196" alt="" data-who="e"></div>
@@ -421,7 +422,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <div class="card gs" id="gsBox">
     <div class="gsHd"><b>💾 매출 저장</b></div>
     <p class="sub" style="margin:4px 0 10px">날짜를 고르고 저장방식을 선택해주세요.</p>
-    <label class="gsDate">날짜<input type="date" id="gsDate"></label>
+    <label class="gsDate">날짜<span class="gsRow"><input type="date" id="gsDate"><span class="gsDay" id="gsDay" aria-live="polite"></span></span></label>
     <div class="svWays">
       <section class="svWay" aria-labelledby="vkHd">
         <h4 id="vkHd">🔑 비밀키 저장</h4><small class="svSt" id="vkState"></small>
@@ -1572,6 +1573,12 @@ const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);re
 {// 기본 날짜는 내일 (일정을 미리 기록하는 용도)
  const tomorrow=()=>new Date(Date.now()+864e5).toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
  const d=$('#gsDate');d.value=tomorrow();
+ // 날짜 옆: 요일 + 오늘 기준(오늘·내일·모레·어제·그저께·N일 후·N일 전) 색으로
+ const dayTag=()=>{const v=d.value,o=$('#gsDay');if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){o.innerHTML='';return}
+   const t=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}),n=Math.round((Date.parse(v)-Date.parse(t))/864e5),w=new Date(v+'T00:00').getDay();
+   const [tx,c]=n===0?['오늘','today']:n===1?['내일','tmr']:n===2?['모레','fut']:n>2?[`${n}일 후`,'fut']:n===-1?['어제','ytd']:n===-2?['그저께','past']:[`${-n}일 전`,'past'];
+   o.innerHTML=`<span class="wd${w===6?' sat':w===0?' sun':''}">(${'일월화수목금토'[w]})</span><span class="rel ${c}">${tx}</span>`};
+ window.gsDayTag=dayTag;['input','change'].forEach(e=>d.addEventListener(e,dayTag));dayTag();setInterval(dayTag,60000);
  // 저장된 내역 글자("자원순환 ×2 (배송비 대신) 82,800 / 서비스 · 알뜰배송 0 …")에서 부가서비스·서비스 종류·인원을 되살림 (원본 칸이 없는 예전 기록·엑셀)
 function fromItems(x,o){const rx=v=>v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');let trip=false,del=null;
   String(o.items||'').split(' / ').map(l=>l.replace(/\s-?[\d,]+$/,'').trim()).filter(Boolean).forEach(l=>{let m;
@@ -1732,7 +1739,7 @@ get('data/config.json').then(c=>{GSheet.init(c);GSheet.ui()}).catch(()=>{});
        pend.push([x,fromItems(x,o)]);return x});
      // 원본이 없는 예전 기록: 내역 글자에서 되살린 뒤, 금액이 저장 때와 같은지 확인
      pend.forEach(([x,r])=>{if(isTripAssembly(x)&&!r.trip)x.tripOff=true;if(r.sum!=null&&price(x).sum!==r.sum)lost++});
-     renderOrders();$('#gsDate').value=date;m.hidden=true;location.hash='#calc';setTimeout(()=>$('#orders').scrollIntoView({behavior:'smooth',block:'start'}),100);
+     renderOrders();$('#gsDate').value=date;window.gsDayTag&&gsDayTag();m.hidden=true;location.hash='#calc';setTimeout(()=>$('#orders').scrollIntoView({behavior:'smooth',block:'start'}),100);
      KLOG.add('info','기록 불러와서 수정 '+date);KACT('redit');
      if(lost)await askBox(`${lost}건은 예전 버전에서 저장한 기록이라 내역 글자로 부가서비스를 되살렸는데, 금액이 저장 때와 달라요. 노란 테두리 건을 확인해 주세요.`,{title:'불러왔어요',onlyOk:true});
      else toast(`${+date.slice(5,7)}/${+date.slice(8)} 기록을 불러왔어요. 고친 뒤 ${from==='vault'?'비밀키로':'구글시트에'} 저장하세요`)}
