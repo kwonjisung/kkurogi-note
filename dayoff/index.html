@@ -342,22 +342,42 @@ $('modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.id===
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closeView()});
 $('bPdf').addEventListener('click',()=>save('pdf'));
 draw();
+window.__off={fname,msg,cv,draw,check};   // 아래 '카톡·문자로 보내기' 스크립트에서 씀 (이 블록 밖에서는 안 보여서)
 (async()=>{try{if(window.claude&&window.claude.use){dl=await window.claude.use('downloads')}}catch(e){dl=null}$('tip').textContent='휴대폰에서는 미리보기 이미지를 길게 눌러 사진첩에 저장할 수도 있어요.'})();
 }
 </script>
 <script>/* 신청서 그림을 누르면 미리보기 버튼과 같이 크게 보기 */(()=>{const p=document.getElementById("paper"),b=document.getElementById("bView");if(!p||!b)return;p.addEventListener("click",()=>b.click());p.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();b.click()}})})();</script>
-<script>/* 카톡·문자로 바로 보내기: 휴대폰 공유창(카카오톡·메시지 등)에 신청서 이미지를 넘긴다. 공유창이 없는 브라우저(PC·일부 카톡 안 화면)에선 버튼 숨김 */
-(()=>{const b=document.getElementById("bShare");if(!b||!navigator.canShare)return;
- try{if(!navigator.canShare({files:[new File([new Blob(["x"],{type:"image/png"})],"t.png",{type:"image/png"})]}))return}catch(e){return}
+<script>/* 카톡·문자로 바로 보내기: 휴대폰 공유창(카카오톡·메시지 등)에 신청서 이미지를 넘긴다.
+   ① 공유창은 '누른 직후'에만 열려서, 이미지를 누르기 전에 미리 만들어 둠(입력이 멈추면 0.6초 뒤) → 누르면 바로 공유창
+   ② 이 화면은 꾸러기 수첩 안(iframe)에 있어서 폰에 따라 안쪽 공유가 막힘 → 막히면 바깥 화면(꾸러기 수첩)의 공유창으로 다시 시도
+   ③ 카톡 안 화면 등 공유창이 아예 없으면: 이미지를 저장하고 크롬으로 여는 버튼 안내 */
+(()=>{const b=document.getElementById("bShare");if(!b)return;
+ const {fname,msg,cv,draw,check}=window.__off||{};if(!fname)return;
+ const ua=navigator.userAgent||"",kakao=/KAKAOTALK/i.test(ua),inapp=kakao||/NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
+ const top=(()=>{try{return window.parent!==window&&parent.navigator&&parent.navigator.share?parent:null}catch(e){return null}})();
+ const probe=nav=>{try{return !!(nav&&nav.canShare&&nav.canShare({files:[new File([new Blob(["x"],{type:"image/jpeg"})],"t.jpg",{type:"image/jpeg"})]}))}catch(e){return false}};
+ const can=probe(navigator)||probe(top&&top.navigator);
+ if(!can&&!inapp)return;          // PC 등: 버튼 숨김 (저장 버튼 사용)
  b.hidden=false;
- b.addEventListener("click",async()=>{if(!check())return;draw();
-   // 공유창은 '누른 직후'에만 열 수 있어서, 이미지를 먼저 만들어 둔 뒤 곧바로 연다
-   let f;try{f=new File([await blobOf()],fname("png"),{type:"image/png"})}catch(e){msg("이미지를 만들지 못했어요.");return}
-   try{await navigator.share({files:[f]});msg("보냈어요.");if(await window.confirmOff())msg("보냈어요. 달력에 확정 휴무로 표시했어요.")}
-   catch(e){if(e&&e.name==="AbortError")return;
-     try{parent.KLOG&&parent.KLOG.add("warn","휴무신청서 공유 실패: "+(e&&e.name)+" "+(e&&e.message||""))}catch(_){}
-     // 공유창이 막힌 경우: 이미지를 저장해 두고 카톡에서 사진으로 보내도록 안내
-     try{const u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(_){}
-     msg("이 화면에선 공유창을 열 수 없어서 이미지를 저장했어요. 카톡·문자에서 사진으로 보내 주세요.");window.confirmOff()}})})();</script>
+ const log=(lv,t)=>{try{parent.KLOG&&parent.KLOG.add(lv,t)}catch(_){}};
+ const key=()=>JSON.stringify([...document.querySelectorAll("input,select,textarea")].map(e=>e.type==="checkbox"||e.type==="radio"?e.checked:e.value).concat(typeof picked!=="undefined"?[...picked].sort():[]));
+ let ready=null,readyKey="",tm=0,making=null;
+ const make=()=>{const k=key();draw();return making=new Promise(r=>cv.toBlob(bl=>{making=null;if(bl){ready=new File([bl],fname("jpg"),{type:"image/jpeg"});readyKey=k}r(ready)},"image/jpeg",.92))};
+ const soon=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(key()!==readyKey&&!making)make()},600)};
+ ["input","change","click"].forEach(ev=>document.addEventListener(ev,soon,true));setTimeout(make,1200);
+ const fallback=f=>{try{const u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(_){}
+   if(kakao){msg("카카오톡 안에서는 공유창이 막혀 있어서 이미지를 저장했어요. 카톡에서 사진으로 보내거나, 크롬으로 열어서 다시 눌러 주세요.");
+     try{if(confirm("카카오톡 안에서는 바로 보내기가 막혀 있어요.\n크롬(기본 브라우저)으로 열까요? 열린 화면에서 다시 '카톡·문자로 보내기'를 누르면 돼요.")){const u=(top||window).location.href.split("#")[0]+"#off";(top||window).location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(u)}}catch(_){}}
+   else msg("이 화면에선 공유창을 열 수 없어서 이미지를 저장했어요. 카톡·문자에서 사진으로 보내 주세요.");
+   window.confirmOff()};
+ const done=async()=>{msg("보냈어요.");if(await window.confirmOff())msg("보냈어요. 달력에 확정 휴무로 표시했어요.")};
+ b.addEventListener("click",async()=>{if(!check())return;
+   let f=key()===readyKey?ready:null;
+   if(!f){msg("이미지 만드는 중…");try{f=await(making||make())}catch(e){}if(!f){msg("이미지를 만들지 못했어요.");return}}
+   const tries=[];if(probe(navigator))tries.push(["안쪽",navigator]);if(top&&probe(top.navigator))tries.push(["바깥",top.navigator]);
+   if(!tries.length){log("warn","휴무신청서 공유: 공유창 없음 ("+(kakao?"카톡 안":"앱 안")+")");fallback(f);return}
+   for(const [w,nav] of tries){try{await nav.share({files:[f],title:"휴무신청서"});log("info","휴무신청서 공유 ("+w+")");done();return}
+     catch(e){if(e&&e.name==="AbortError")return;log("warn","휴무신청서 공유 실패("+w+"): "+(e&&e.name)+" "+(e&&e.message||""))}}
+   fallback(f)})})();</script>
 </body>
 </html>
