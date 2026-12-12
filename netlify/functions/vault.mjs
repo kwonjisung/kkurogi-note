@@ -2,6 +2,8 @@
 // 서버는 비밀키도, 매출 내용(고객 이름·주소 등)도 모른다. id는 비밀키에서 만든 64자리 값이고 목록 조회는 없다.
 // GET  /api/vault?id=<64hex>            → { blob, etag } | 404
 // PUT  /api/vault { id, blob, etag }     → { etag }  (etag가 다르면 409 — 다른 기기가 먼저 저장함)
+// GET  /api/vault?list=1                → { items:[{ tag(앞 8자리), size, created, updated }] }  개발자 모드용 목록.
+//      전체 id·암호문은 주지 않음 → 목록으로는 기록을 열거나 받을 수 없음. 비밀키 자체는 어디에도 없음
 import { getStore } from "@netlify/blobs";
 
 const okId = id => /^[0-9a-f]{64}$/.test(id || "");
@@ -11,6 +13,16 @@ export default async (req) => {
   const store = getStore("kkurogi-vault");
   const nc = { "Cache-Control": "no-store" };
   try {
+    if (req.method === "GET" && new URL(req.url).searchParams.get("list")) {
+      const { blobs } = await store.list(); const items = [];
+      for (const b of blobs.slice(0, 300)) {
+        const r = await store.getWithMetadata(b.key, { type: "text" }).catch(() => null); if (!r) continue;
+        const md = r.metadata || {};
+        items.push({ tag: b.key.slice(0, 8), size: r.data.length, created: md.created || null, updated: md.updated || null });
+      }
+      items.sort((a, b) => String(b.updated || "").localeCompare(String(a.updated || "")));
+      return Response.json({ items }, { headers: nc });
+    }
     if (req.method === "GET") {
       const id = new URL(req.url).searchParams.get("id");
       if (!okId(id)) return Response.json({ error: "잘못된 요청" }, { status: 400 });
@@ -22,7 +34,9 @@ export default async (req) => {
       const b = await req.json().catch(() => ({}));
       if (!okId(b.id) || typeof b.blob !== "string" || !b.blob) return Response.json({ error: "잘못된 요청" }, { status: 400 });
       if (b.blob.length > MAXB) return Response.json({ error: "기록이 너무 커요" }, { status: 413 });
-      const opt = b.etag ? { onlyIfMatch: b.etag } : { onlyIfNew: true };
+      const now = new Date().toISOString();
+      let created = now; if (b.etag) { const old = await store.getMetadata(b.id).catch(() => null); created = (old && old.metadata && old.metadata.created) || null; }
+      const opt = { ...(b.etag ? { onlyIfMatch: b.etag } : { onlyIfNew: true }), metadata: { created, updated: now } };
       const res = await store.set(b.id, b.blob, opt);
       if (res && res.modified === false) return Response.json({ error: "다른 기기에서 먼저 저장했어요" }, { status: 409 });
       return Response.json({ etag: res && res.etag });

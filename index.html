@@ -316,7 +316,7 @@ tr.hl td{background:rgba(255,138,61,.14);color:var(--acc);font-weight:700}tr.hl 
 .oc{display:inline-flex;border-radius:10px;overflow:hidden;background:var(--line);height:44px}.oc button{border:0;background:transparent;color:var(--mute);font-size:14px;padding:0 12px;min-width:48px;cursor:pointer}.oc button[aria-pressed="true"]{background:var(--acc);color:#121316;font-weight:700}
 .build #devTap{cursor:default;-webkit-tap-highlight-color:transparent;padding:6px 8px;margin:-6px -8px}
 .mbox.dev{max-height:92vh;display:flex;flex-direction:column}.devInfo{font-size:12px;color:var(--mute);display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:8px 0;word-break:break-all}.devInfo b{color:var(--ink);font-weight:600}
-.devMain{margin:6px 0 4px}.devPane{display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto}.devPane[hidden]{display:none}
+.devMain{margin:6px 0 4px}.vkT{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}.vkT th,.vkT td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.vkT th{color:var(--mute);font-weight:500}.vkT td:first-child{font-family:ui-monospace,monospace}.vkT tr.me td{color:var(--acc)}.vkT em{font-style:normal;font-size:10.5px;border:1px solid currentColor;border-radius:6px;padding:0 4px;font-family:'Noto Sans KR',sans-serif}.devPane{display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto}.devPane[hidden]{display:none}
 .vSum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.vSum div{background:var(--card,#1b1d22);border-radius:10px;padding:8px 6px;text-align:center}.vSum b{display:block;font-size:20px;color:var(--ink)}.vSum span{font-size:11px;color:var(--mute)}
 .vChart{display:flex;align-items:flex-end;gap:2px;height:110px;padding:14px 0 0;border-bottom:1px solid #2a2d33}.vChart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:9px;color:var(--mute)}.vChart i{display:block;width:100%;background:#f5a623;border-radius:3px 3px 0 0;min-height:1px}.vChart em{font-style:normal;color:var(--ink);font-size:9px}.vChart .td i{background:#ffd27a}
 .vLbl{display:flex;gap:2px;font-size:9px;color:var(--mute);margin-bottom:8px}.vLbl span{flex:1;text-align:center}
@@ -380,7 +380,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.16 · 2026.12.12</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.17 · 2026.12.12</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk sneak" data-n="5"><img src="img/peek-e.webp" width="200" height="196" alt="" data-who="e"></div>
@@ -570,11 +570,15 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 <div class="modal" id="devModal" hidden role="dialog" aria-modal="true" aria-labelledby="devTitle">
   <div class="mbox dev">
     <div class="sHd"><h2 id="devTitle">🛠 개발자 모드</h2><button type="button" class="btn ghost" data-close aria-label="닫기">닫기</button></div>
-    <div class="seg devMain" role="tablist"><button type="button" data-pane="vis" aria-pressed="true">📊 전체 접속 통계</button><button type="button" data-pane="log" aria-pressed="false">🧾 이 기기 로그</button></div>
+    <div class="seg devMain" role="tablist"><button type="button" data-pane="vis" aria-pressed="true">📊 접속 통계</button><button type="button" data-pane="log" aria-pressed="false">🧾 기기 로그</button><button type="button" data-pane="vault" aria-pressed="false">🔐 비밀키</button></div>
     <div class="devPane" id="devVis">
       <div class="seg vRange"><button type="button" data-d="7" aria-pressed="false">7일</button><button type="button" data-d="14" aria-pressed="true">14일</button><button type="button" data-d="30" aria-pressed="false">30일</button></div>
       <div id="visBody"><div class="vOpt">불러오는 중…</div></div>
       <label class="vOpt"><input type="checkbox" id="visSkip"> 이 기기 접속은 통계에서 빼기 (관리자 폰)</label>
+    </div>
+    <div class="devPane" id="devVault" hidden>
+      <p class="vOpt">서버에 저장된 비밀키 기록 목록이에요. 비밀키 자체는 폰에서만 쓰고 서버·관리자 어디에도 남지 않아서 글자로 보여 줄 수는 없어요. 기록마다 비밀키에서 만든 번호 앞 8자리로 구분해요.</p>
+      <div id="vaultBody"><div class="vOpt">불러오는 중…</div></div>
     </div>
     <div class="devPane" id="devLogPane" hidden>
       <div class="devInfo" id="devInfo"></div>
@@ -791,6 +795,13 @@ const VID=(()=>{try{let v=localStorage.getItem('kk_vid');if(!v){v=Math.random().
   const sid=Math.random().toString(36).slice(2,8);sessionStorage.setItem('kk_vs',Date.now());sessionStorage.setItem('kk_sid',sid);
   fetch('/api/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({vid:VID,sid,v:document.querySelector('.ver').textContent.split(' ')[0]}),keepalive:true}).catch(()=>{})}catch(e){}})();
 const VIS={days:14,load:null};
+// 개발자 모드 → 🔐 비밀키 기록: 서버(/api/vault?list=1)에 있는 비밀키 기록 목록 (번호 앞 8자리·크기·처음/마지막 저장)
+async function loadVaultList(){const box=$('#vaultBody');box.innerHTML='<div class="vOpt">불러오는 중…</div>';
+  let mine='';try{mine=(JSON.parse(localStorage.getItem('kk_vault'))||{}).id||''}catch(e){}
+  try{const r=await fetch('/api/vault?list=1',{cache:'no-store'});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
+    const it=j.items||[],d=t=>{if(!t)return'—';const x=new Date(t);return `${String(x.getFullYear()).slice(2)}.${x.getMonth()+1}.${x.getDate()} ${String(x.getHours()).padStart(2,'0')}:${String(x.getMinutes()).padStart(2,'0')}`},kb=n=>n>1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';
+    box.innerHTML=`<div class="vOpt"><b>${it.length}개</b> 저장됨 · 합계 ${kb(it.reduce((a,x)=>a+x.size,0))}</div>`+(it.length?`<table class="vkT"><thead><tr><th>번호</th><th>크기</th><th>처음</th><th>마지막 저장</th></tr></thead><tbody>${it.map(x=>`<tr${mine.startsWith(x.tag)?' class="me"':''}><td>${esc(x.tag)}${mine.startsWith(x.tag)?'<br><em>이 기기</em>':''}</td><td>${kb(x.size)}</td><td>${d(x.created)}</td><td>${d(x.updated)}</td></tr>`).join('')}</tbody></table><p class="vOpt" style="font-size:11.5px">날짜는 오늘 업데이트 뒤 저장한 것부터 나와요(전에 저장한 기록은 다음에 저장할 때 채워져요).</p>`:'')}
+  catch(e){box.innerHTML=`<div class="vOpt">목록을 못 불러왔어요 (${esc(e.message||e)})</div>`}}
 {const DEV={Android:'안드로이드',iPhone:'아이폰',iPad:'아이패드',Windows:'윈도우',Mac:'맥',etc:'기타'},BR={chrome:'크롬',samsung:'삼성인터넷',safari:'사파리',kakao:'카톡',naver:'네이버',edge:'엣지',firefox:'파이어폭스',etc:'기타'};
  const nm=v=>v===VID?'나 (이 기기)':'방문자 #'+v.slice(0,4);
  const ACT={vfees:'📋 서비스 비용 보기',vcalc:'🧮 매출계산 열기',vpat:'📦 제품 PAT 열기',psearch:'🔍 PAT 검색',pread:'📷 PAT 캡처 읽기',pfail:'⚠️ PAT 캡처 읽기 실패',psave:'💾 PAT 저장',
@@ -818,7 +829,7 @@ const VIS={days:14,load:null};
    try{const r=await fetch('/api/visit?days='+VIS.days,{cache:'no-store'});if(!r.ok)throw new Error(r.status);draw(await r.json())}
    catch(e){$('#visBody').innerHTML=`<div class="vOpt">접속 통계를 불러오지 못했어요 (${esc(String(e.message||e))}). 배포된 사이트(netlify.app)에서만 볼 수 있어요.</div>`}};
  document.querySelector('#devModal .vRange').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;VIS.days=+b.dataset.d;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));VIS.load()});
- document.querySelector('#devModal .devMain').addEventListener('click',e=>{const b=e.target.closest('button[data-pane]');if(!b)return;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('#devVis').hidden=b.dataset.pane!=='vis';$('#devLogPane').hidden=b.dataset.pane!=='log'});
+ document.querySelector('#devModal .devMain').addEventListener('click',e=>{const b=e.target.closest('button[data-pane]');if(!b)return;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('#devVis').hidden=b.dataset.pane!=='vis';$('#devLogPane').hidden=b.dataset.pane!=='log';$('#devVault').hidden=b.dataset.pane!=='vault';if(b.dataset.pane==='vault')loadVaultList()});
  const sk=$('#visSkip');try{sk.checked=!!localStorage.getItem('kk_novisit')}catch(e){}
  sk.addEventListener('change',()=>{try{sk.checked?localStorage.setItem('kk_novisit','1'):localStorage.removeItem('kk_novisit')}catch(e){}toast(sk.checked?'이 기기 접속은 이제 통계에 안 남아요':'이 기기 접속도 통계에 남겨요')});}
 {let n=0,tm=0,lv='all';const m=$('#devModal');
