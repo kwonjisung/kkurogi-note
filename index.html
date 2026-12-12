@@ -300,7 +300,7 @@ tr.hl td{background:rgba(255,138,61,.14);color:var(--acc);font-weight:700}tr.hl 
 .gsBadge.off i{background:#8a8f98!important;box-shadow:none!important}.gsBadge{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;font-weight:600;color:#9be3b8;background:rgba(76,175,125,.12);border:1px solid rgba(76,175,125,.35);border-radius:999px;padding:4px 10px;min-height:30px;cursor:pointer;white-space:nowrap}
 .gsBadge[hidden]{display:none}.gsBadge i{width:8px;height:8px;border-radius:50%;background:#4caf7d;box-shadow:0 0 0 3px rgba(76,175,125,.25)}
 .mbox.sales{max-height:86vh}.sHd{display:flex;justify-content:space-between;align-items:center;gap:8px}.sHd h2{margin:0}
-.sSrc{margin:10px 0 0}.sSrc[hidden]{display:none}.sTab{margin:10px 0}.sEd{border:0;background:var(--line);color:var(--ink);border-radius:8px;font-size:12px;padding:6px 8px;cursor:pointer;white-space:nowrap}.sCx{color:#ffb3b3;font-size:11px}.sMon{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}
+.sSrc{margin:10px 0 0}.sSrc[hidden]{display:none}.sTab{margin:10px 0}.sEd{border:0;background:var(--line);color:var(--ink);border-radius:8px;font-size:12px;padding:6px 8px;cursor:pointer;white-space:nowrap}.sDel{margin-left:4px;padding:6px 7px}.sDel:active{background:#5a2a2a}.sCx{color:#ffb3b3;font-size:11px}.sMon{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}
 .sMon button{min-width:44px;min-height:40px;border:0;border-radius:10px;background:var(--line);color:var(--ink);font-size:16px;cursor:pointer}.sMon button:disabled{opacity:.3}
 .sMon b{font-size:16px}
 .sSum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.sSum div{background:var(--line);border-radius:10px;padding:8px 10px}.sSum small{display:block;font-size:11px;color:var(--mute)}.sSum b{font-size:15px}
@@ -380,7 +380,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.17 · 2026.12.12</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.18 · 2026.12.13</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk sneak" data-n="5"><img src="img/peek-e.webp" width="200" height="196" alt="" data-who="e"></div>
@@ -1654,7 +1654,7 @@ get('data/config.json').then(c=>{GSheet.init(c);GSheet.ui()}).catch(()=>{});
      const i=months.indexOf(ym),mo=data.monthly[i],rows=data.daily.filter(r=>r.date.startsWith(ym));
      body.innerHTML=`<div class="sMon"><button type="button" data-mv="-1" ${i?'':'disabled'} aria-label="이전 달">‹</button><b>${ym.slice(0,4)}년 ${+ym.slice(5)}월</b><button type="button" data-mv="1" ${i<months.length-1?'':'disabled'} aria-label="다음 달">›</button></div>
       <div class="sSum"><div class="big"><small>이달 매출</small><b>${won(mo.sum)}</b></div><div><small>근무일</small><b>${mo.days}일</b></div><div><small>오더</small><b>${mo.n}건</b></div><div><small>하루 평균</small><b>${won(mo.avg)}</b></div></div>
-      <table class="sTbl"><thead><tr><th>날짜</th><th class="n">오더</th><th class="n">매출</th><th></th></tr></thead><tbody>${rows.slice().reverse().map(r=>`<tr class="${r.w?'w ':''}${wd(r.date)===0?'sun':wd(r.date)===6?'sat':''}"><td>${+r.date.slice(5,7)}/${+r.date.slice(8)} (${dn(r.date)})</td><td class="n">${r.n}건${r.c?`<small class="sCx"> 취소${r.c}</small>`:''}</td><td class="n">${won(r.sum)}</td><td class="n"><button type="button" class="sEd" data-edit="${r.date}" aria-label="${r.date} 불러와서 수정">✏️ 수정</button></td></tr>`).join('')}</tbody></table><p class="sub" style="font-size:12px;margin-top:8px">✏️ 수정: 그날 오더를 매출계산에 불러와요. 취소 표시 등을 고친 뒤 <b>${src==='vault'?'비밀키로 저장':'구글시트에 저장'}</b>하면 그날 기록이 바뀌어요.</p>`}
+      <table class="sTbl"><thead><tr><th>날짜</th><th class="n">오더</th><th class="n">매출</th><th></th></tr></thead><tbody>${rows.slice().reverse().map(r=>`<tr class="${r.w?'w ':''}${wd(r.date)===0?'sun':wd(r.date)===6?'sat':''}"><td>${+r.date.slice(5,7)}/${+r.date.slice(8)} (${dn(r.date)})</td><td class="n">${r.n}건${r.c?`<small class="sCx"> 취소${r.c}</small>`:''}</td><td class="n">${won(r.sum)}</td><td class="n"><button type="button" class="sEd" data-edit="${r.date}" aria-label="${r.date} 불러와서 수정">✏️ 수정</button><button type="button" class="sEd sDel" data-del="${r.date}" aria-label="${+r.date.slice(5,7)}월 ${+r.date.slice(8)}일 기록 삭제" title="삭제">🗑️</button></td></tr>`).join('')}</tbody></table><p class="sub" style="font-size:12px;margin-top:8px">✏️ 수정: 그날 오더를 매출계산에 불러와요. 취소 표시 등을 고친 뒤 <b>${src==='vault'?'비밀키로 저장':'구글시트에 저장'}</b>하면 그날 기록이 바뀌어요. 🗑️ 삭제: 그날 기록을 완전히 지워요.</p>`}
    else{const tot=data.monthly.reduce((t,x)=>t+x.sum,0);
      body.innerHTML=`<div class="sSum"><div class="big"><small>전체 누적 매출</small><b>${won(tot)}</b></div></div>
       <table class="sTbl"><thead><tr><th>월</th><th class="n">근무일</th><th class="n">매출</th><th class="n">하루 평균</th></tr></thead><tbody>${data.monthly.slice().reverse().map(x=>`<tr><td>${x.ym.slice(0,4)}.${x.ym.slice(5)}</td><td class="n">${x.days}일</td><td class="n">${won(x.sum)}</td><td class="n">${won(x.avg)}</td></tr>`).join('')}</tbody></table>`}};
@@ -1689,6 +1689,13 @@ get('data/config.json').then(c=>{GSheet.init(c);GSheet.ui()}).catch(()=>{});
      if(lost)await askBox(`${lost}건은 예전 버전에서 저장한 기록이라 내역 글자로 부가서비스를 되살렸는데, 금액이 저장 때와 달라요. 노란 테두리 건을 확인해 주세요.`,{title:'불러왔어요',onlyOk:true});
      else toast(`${+date.slice(5,7)}/${+date.slice(8)} 기록을 불러왔어요. 고친 뒤 ${from==='vault'?'비밀키로':'구글시트에'} 저장하세요`)}
    catch(err){ed.disabled=false;toast(err.message)}});
+ // 🗑️ 하루 기록 완전 삭제 (확인 창 → 비밀키 기록 / 구글시트에서 지움)
+ body.addEventListener('click',async e=>{const b=e.target.closest('button[data-del]');if(!b)return;const date=b.dataset.del,r=(data&&data.daily||[]).find(x=>x.date===date);
+   const lab=`${+date.slice(5,7)}월 ${+date.slice(8)}일 (${dn(date)})`;
+   if(!await askBox(`${lab} 기록${r?`(오더 ${r.n}건 · ${won(r.sum)})`:''}을 정말 지울까요?\n${src==='vault'?'비밀키 기록':'구글시트'}에서 완전히 지워지고 되돌릴 수 없어요.`,{title:'🗑️ 기록 삭제',ok:'완전히 지우기',no:'취소'}))return;
+   b.disabled=true;
+   try{if(src==='vault')await Vault.removeDay(date);else await GSheet.removeDay(date);KLOG.add('info','매출 기록 삭제 '+date+' ('+src+')');toast(`${lab} 기록을 지웠어요`);await load()}
+   catch(err){b.disabled=false;toast(err.message||'지우지 못했어요')}});
  body.addEventListener('click',e=>{const b=e.target.closest('button[data-mv]');if(!b||!data)return;const ms=data.monthly.map(x=>x.ym),i=ms.indexOf(ym)+ +b.dataset.mv;if(ms[i]){ym=ms[i];render()}});
  $('#salesOpen').addEventListener('click',()=>GSheet.open());$('#salesReload').addEventListener('click',load);
  const ui0=GSheet.ui;GSheet.ui=()=>{ui0&&ui0();show()};salesBadge();}

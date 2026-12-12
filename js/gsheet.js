@@ -205,6 +205,11 @@
         return { raw, seq: r[1] ?? "", name: r[2] || "", tags: r[3] || "", address: r[4] || "", time: r[5] || "", pat: +r[6] || 0, weight: r[7] === "" || r[7] == null ? "" : +r[7], items: r[8] || "", sum: +r[9] || 0, cx: /취소/.test(chk) ? chk : "", warn: chk === "확인 필요" };
       });
     },
+    // 하루 기록 완전 삭제: 매출 상세·일별 합계에서 그 날짜 줄을 지우고 월별 합계를 다시 계산
+    async removeDay(date) {
+      const s = ls.get(); if (!s) throw new Error("구글시트가 연결돼 있지 않아요");
+      const n = await replaceDate(s, DETAIL, date, []); await replaceDate(s, DAILY, date, []); await tidyUp(s); return n;
+    },
     open() { const s = ls.get(); if (s) window.open(s.url, "_blank", "noopener"); },
     // 연결된 시트에서 일별 합계를 읽어 와서 일별·월별로 정리 (보기 화면용)
     async read() {

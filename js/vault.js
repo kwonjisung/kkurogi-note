@@ -100,6 +100,8 @@
         try { indexedDB.deleteDatabase("kkurogi-sales"); } catch (e) {} }
       return { exists: !!cur, created: !cur, days: cur ? Object.keys(cur.doc.days || {}).length : 0, moved };
     },
+    // 하루 기록 완전 삭제 (암호문 안에서 그 날짜를 빼고 다시 잠가 저장)
+    async removeDay(date) { let had = false; await update(doc => { had = !!(doc.days || {})[date]; delete doc.days[date]; }); return had; },
     forget() { K = null; try { localStorage.removeItem(LS); } catch (e) {} },
     async save(date, orders, total) {
       let replaced = false;
