@@ -282,7 +282,7 @@ tr.hl td{background:rgba(255,138,61,.14);color:var(--acc);font-weight:700}tr.hl 
 .gs{padding:14px 16px;margin-top:0}.gsHd{display:flex;justify-content:space-between;align-items:center;gap:8px}.gsHd small{color:var(--mute);font-size:12px}
 .plain li.hot{color:#ff6b6b;font-weight:700}.plain li.hot::marker{color:#ff6b6b}
 .gsRow{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.gsRow .btn{flex:1 1 180px}
-.gsRow{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}.gsRow input{flex:0 1 190px;min-width:0;width:190px}.gsDay{font-size:15px;color:var(--ink);white-space:nowrap}.gsDay .wd{font-weight:700}.gsDay .wd.sat{color:#7fb2ff}.gsDay .wd.sun{color:#ff7b7b}.gsDay .rel{margin-left:6px;font-size:13px;font-weight:700;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.06)}.rel.today{color:var(--acc)}.rel.tmr{color:#5fd38a}.rel.fut{color:#7fc8ff}.rel.ytd{color:#ffb36b}.rel.past{color:#ff8a8a}
+.gsRow{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}.gsBoxIn{position:relative;flex:0 1 206px;min-width:0}/* 칸 안 글자는 직접 그림(날짜 + 요일), 원래 글자는 투명하게 — 달력 아이콘·누르기는 그대로 */.gsBoxIn input{width:100%}.gsBoxIn input.drawn{color:transparent}.gsBoxIn input.drawn::-webkit-datetime-edit{color:transparent}.gsWd{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:15px;pointer-events:none;color:var(--ink);white-space:nowrap}.gsWd b{margin-left:4px}.gsWd b.sat{color:#7fb2ff}.gsWd b.sun{color:#ff7b7b}.gsDay{font-size:15px;color:var(--ink);white-space:nowrap}.gsDay .wd{font-weight:700}.gsDay .wd.sat{color:#7fb2ff}.gsDay .wd.sun{color:#ff7b7b}.gsDay .rel{font-size:13px;font-weight:700;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.06)}.rel.today{color:var(--acc)}.rel.tmr{color:#5fd38a}.rel.fut{color:#7fc8ff}.rel.ytd{color:#ffb36b}.rel.past{color:#ff8a8a}
 .gsDate{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.gsDate input{height:44px;border:0;border-radius:10px;background:var(--line);color:var(--ink);padding:0 10px;font-size:15px;color-scheme:dark}
 .gsBtns{flex:1 1 220px;display:flex;gap:8px;flex-wrap:wrap}.gsBtns .btn{flex:1 1 130px}.gsHelp{margin:10px 0 0;padding-left:18px;font-size:12px;color:var(--mute);line-height:1.55}.gsHelp li{margin:3px 0}
 .pSub{margin:0 0 14px}.tipTop{display:flex;align-items:center;justify-content:space-between;gap:10px}.tSearch{display:flex;align-items:center;gap:8px;margin-bottom:10px}.tSearch .search{flex:1;margin:0}#tCount{font-size:12px;color:var(--mute);white-space:nowrap}
@@ -383,7 +383,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.24 · 2026.12.13</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.25 · 2026.12.13</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk sneak" data-n="5"><img src="img/peek-e.webp" width="200" height="196" alt="" data-who="e"></div>
@@ -423,7 +423,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <div class="card gs" id="gsBox">
     <div class="gsHd"><b>💾 매출 저장</b></div>
     <p class="sub" style="margin:4px 0 10px">날짜를 고르고 저장방식을 선택해주세요.</p>
-    <label class="gsDate">날짜<span class="gsRow"><input type="date" id="gsDate"><span class="gsDay" id="gsDay" aria-live="polite"></span></span></label>
+    <label class="gsDate">날짜<span class="gsRow"><span class="gsBoxIn"><input type="date" id="gsDate"><span class="gsWd" id="gsWd" aria-hidden="true"></span></span><span class="gsDay" id="gsDay" aria-live="polite"></span></span></label>
     <div class="svWays">
       <section class="svWay" aria-labelledby="vkHd">
         <h4 id="vkHd">🔑 비밀키 저장</h4><small class="svSt" id="vkState"></small>
@@ -1577,10 +1577,11 @@ const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);re
  const tomorrow=()=>new Date(Date.now()+864e5).toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
  const d=$('#gsDate');d.value=tomorrow();
  // 날짜 옆: 요일 + 오늘 기준(오늘·내일·모레·어제·그저께·N일 후·N일 전) 색으로
- const dayTag=()=>{const v=d.value,o=$('#gsDay');if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){o.innerHTML='';return}
+ const dayTag=()=>{const v=d.value,o=$('#gsDay');if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){o.innerHTML='';$('#gsWd').textContent='';d.classList.remove('drawn');return}
    const t=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}),n=Math.round((Date.parse(v)-Date.parse(t))/864e5),w=new Date(v+'T00:00').getDay();
    const [tx,c]=n===0?['오늘','today']:n===1?['내일','tmr']:n===2?['모레','fut']:n>2?[`${n}일 후`,'fut']:n===-1?['어제','ytd']:n===-2?['그저께','past']:[`${-n}일 전`,'past'];
-   o.innerHTML=`<span class="wd${w===6?' sat':w===0?' sun':''}">(${'일월화수목금토'[w]})</span><span class="rel ${c}">${tx}</span>`};
+   const W=$('#gsWd');W.innerHTML=`${v.slice(0,4)}. ${+v.slice(5,7)}. ${+v.slice(8)}.<b class="${w===6?'sat':w===0?'sun':''}">(${'일월화수목금토'[w]})</b>`;d.classList.add('drawn');
+   o.innerHTML=`<span class="rel ${c}" aria-label="${'일월화수목금토'[w]}요일, ${tx}">${tx}</span>`};
  window.gsDayTag=dayTag;['input','change'].forEach(e=>d.addEventListener(e,dayTag));dayTag();setInterval(dayTag,60000);
  // 저장된 내역 글자("자원순환 ×2 (배송비 대신) 82,800 / 서비스 · 알뜰배송 0 …")에서 부가서비스·서비스 종류·인원을 되살림 (원본 칸이 없는 예전 기록·엑셀)
 function fromItems(x,o){const rx=v=>v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');let trip=false,del=null;
