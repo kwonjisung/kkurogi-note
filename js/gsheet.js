@@ -219,9 +219,12 @@
         const daily = (d.values || []).filter(r => /^\d{4}-\d{2}-\d{2}/.test(String(r[0] || "")))
           .map(([date, n, w, sum]) => ({ date: String(date).slice(0, 10), label: String(date), n: +n || 0, w: +w || 0, sum: +sum || 0 }))
           .sort((a, b) => a.date.localeCompare(b.date));
-        const by = new Map();
-        daily.forEach(r => { const m = r.date.slice(0, 7), o = by.get(m) || { ym: m, days: 0, n: 0, w: 0, sum: 0 }; o.days++; o.n += r.n; o.w += r.w; o.sum += r.sum; by.set(m, o); });
-        const monthly = [...by.values()].sort((a, b) => a.ym.localeCompare(b.ym)).map(o => ({ ...o, avg: Math.round(o.sum / Math.max(1, o.days)) }));
+        // 배송 건수·무게·조립 시간은 매출 상세(C:K 이름·구분·주소·…)에서 날짜별로 계산
+        try { const dt = await call("GET", `${API}/${s.id}/values/${encodeURIComponent(q(DETAIL) + "!A2:K")}?valueRenderOption=UNFORMATTED_VALUE`), per = new Map();
+          (dt.values || []).forEach(r => { const d = String(r[0] || "").slice(0, 10); if (!per.has(d)) per.set(d, []); per.get(d).push({ name: r[2], tags: r[3], address: r[4], pat: r[6], weight: r[7], cx: /취소/.test(String(r[10] || "")) ? "취소" : "" }); });
+          if (window.dayStat) daily.forEach(r => Object.assign(r, window.dayStat(per.get(r.date))));
+        } catch (e) {}
+        const monthly = window.monthOf ? window.monthOf(daily) : [];
         return { daily, monthly, url: s.url };
       } catch (e) { if (e.code === 404 || e.code === 403) { ls.del(); dropTok(); throw new Error(e.message + '. 연결을 해제했어요 — 다시 저장하면 새로 연결돼요'); } throw e; }
     },

@@ -83,11 +83,18 @@
   const dayName = d => "일월화수목금토"[new Date(d + "T00:00").getDay()];
   const label = d => `${d} (${dayName(d)})`;
   const list = doc => Object.values(doc.days || {}).sort((a, b) => a.date.localeCompare(b.date));
+  // 하루 오더 → 배송 건수(고객 단위, 배송+조립 포함)·배송 무게(반품 제외)·조립 시간 합. 취소 건 제외. 매출계산 '오늘 현황'과 같은 기준
+  const dayStat = window.dayStat = rows => { const live = (rows || []).filter(o => !o.cx), g = new Set(); let kg = 0, pat = 0;
+    live.forEach(o => { const t = String(o.tags || ""), del = /배송/.test(t) && !/반품/.test(t);
+      if (del) { g.add((o.name || "") + "|" + (o.address || "") || Math.random()); kg += Number(o.weight) || 0; } pat += Number(o.pat) || 0; });
+    return { del: g.size, kg: Math.round(kg * 10) / 10, pat }; };
+  const monthOf = daily => { const by = new Map();
+    daily.forEach(r => { const m = r.date.slice(0, 7), o = by.get(m) || { ym: m, days: 0, n: 0, w: 0, sum: 0, del: 0, kg: 0, pat: 0 }; o.days++; o.n += r.n; o.w += r.w; o.sum += r.sum; o.del += r.del || 0; o.kg += r.kg || 0; o.pat += r.pat || 0; by.set(m, o); });
+    return [...by.values()].sort((a, b) => a.ym.localeCompare(b.ym)).map(o => ({ ...o, avg: Math.round(o.sum / Math.max(1, o.days)) })); };
+  window.monthOf = monthOf;
   const summarize = days => {
-    const daily = days.map(d => ({ date: d.date, label: label(d.date), n: d.n, w: d.w, c: d.c || 0, sum: d.sum }));
-    const by = new Map();
-    daily.forEach(r => { const m = r.date.slice(0, 7), o = by.get(m) || { ym: m, days: 0, n: 0, w: 0, sum: 0 }; o.days++; o.n += r.n; o.w += r.w; o.sum += r.sum; by.set(m, o); });
-    const monthly = [...by.values()].sort((a, b) => a.ym.localeCompare(b.ym)).map(o => ({ ...o, avg: Math.round(o.sum / Math.max(1, o.days)) }));
+    const daily = days.map(d => ({ date: d.date, label: label(d.date), n: d.n, w: d.w, c: d.c || 0, sum: d.sum, ...dayStat(d.orders) }));
+    const monthly = monthOf(daily);
     return { daily, monthly };
   };
   const pickRow = o => ({ cx: o.cx || "", ...(o.raw ? { raw: o.raw } : {}), seq: o.seq ?? "", name: o.name || "", tags: Array.isArray(o.tags) ? o.tags.join(", ") : (o.tags || ""), address: o.address || "", time: o.time || "", pat: Number(o.pat) || 0, weight: Number(o.weight) || "", items: o.items || "", sum: Number(o.sum) || 0, warn: !!o.warn });
