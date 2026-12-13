@@ -448,10 +448,10 @@ function run(THREE) {
     for (const x of [-2.2, 2.6]) { pt(1.2, 1.0, .06, white, x, 1.8, 3.59, Hs); pt(1.0, .8, .04, glass, x, 1.8, 3.62, Hs); pt(.04, .8, .05, white, x, 1.8, 3.64, Hs); }
     for (const z of [-1.6, 1.6]) { pt(.06, 1.0, 1.2, white, 3.59, 1.8, z, Hs); pt(.04, .8, 1.0, glass, 3.62, 1.8, z, Hs); }
     pt(.5, .6, .5, mat(0xd8cfc2), -.5, .3, 4.0, Hs); { const l = new THREE.Mesh(new THREE.SphereGeometry(.42, 10, 8), mat(0x6f9f62)); l.position.set(-.5, .95, 4.0); l.castShadow = true; Hs.add(l); }
-    // 집 앞 간판: 인도 쪽 기둥에서 길 쪽으로 팔을 내밀고 매달린 파란 간판 '꾸러기 수첩'. 앞차가 후진하다 바깥쪽 절반을 들이받아 휘어짐
+    // 집 앞 간판: 인도 쪽 기둥에서 길 쪽으로 팔을 내밀고 매달린 파란 간판 '꾸러기네'. 앞차가 후진하다 바깥쪽 절반을 들이받아 휘어짐
     const SX = .4, signTex = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d');
       g.fillStyle = '#1f4fa8'; g.fillRect(0, 0, 512, 256); g.strokeStyle = '#f5c518'; g.lineWidth = 14; g.strokeRect(10, 10, 492, 236);
-      g.fillStyle = '#fff'; g.font = 'bold 92px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('꾸러기', 256, 98); g.font = 'bold 64px sans-serif'; g.fillStyle = '#f5c518'; g.fillText('수첩', 256, 186);
+      g.fillStyle = '#fff'; g.font = 'bold 92px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'bold 118px sans-serif'; g.fillText('꾸러기네', 256, 136);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
     const poleM = mat(0x55585e, .5), signBack = mat(0x1f4fa8, .6);
     pt(.09, 2.55, .09, poleM, SX, 1.27, 5.95); const arm = new THREE.Group(); arm.position.set(SX, 2.5, 5.95); sc.add(arm);
@@ -463,12 +463,12 @@ function run(THREE) {
     const sOut = new THREE.Group(); sOut.position.set(0, 0, .45); sIn.add(sOut);                 // 바깥 절반 (길 쪽) — 차에 받혀 꺾이는 부분
     const pOut = half(0, 0, .45); pOut.position.set(0, -.42, .225); sOut.add(pOut);
     for (const z of [.05, .85]) pt(.02, .14, .02, poleM, 0, -.06, z, sIn);
-    // 1톤 트럭: 흰 운전석, 짐칸 앞 흰색·뒤 노란색, 파란 곡선 띠 (상표 대신 '꾸러기 배송')
+    // 1톤 트럭: 흰 운전석, 짐칸 앞 흰색·뒤 노란색, 파란 곡선 띠, 옆면에 'IKEA'
     const dk = mat(0x3a3d44, .6), wt = mat(0xf4f4f0, .55), yl = mat(0xf5c518, .6), gray = mat(0x9aa0a8, .5);
     const liv = (() => { const c = document.createElement('canvas'); c.width = 768; c.height = 384; const g = c.getContext('2d');
       g.fillStyle = '#f5c518'; g.fillRect(0, 0, 768, 384); g.fillStyle = '#f4f4f0'; g.fillRect(518, 0, 250, 384);
       g.strokeStyle = '#1f4fa8'; g.lineWidth = 12; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 300); g.bezierCurveTo(120, 250, 160, 360, 230, 300); g.bezierCurveTo(320, 230, 420, 330, 520, 300); g.bezierCurveTo(600, 280, 640, 200, 560, 150); g.bezierCurveTo(500, 110, 450, 170, 520, 210); g.bezierCurveTo(600, 250, 700, 180, 740, 280); g.stroke();
-      g.fillStyle = '#1f4fa8'; g.font = 'bold 54px sans-serif'; g.textAlign = 'center'; g.fillText('꾸러기 배송', 260, 80);
+      g.fillStyle = '#1f4fa8'; g.font = 'bold 96px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('IKEA', 260, 110);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ map: t, roughness: .6 }); })();
     const truck = () => { const T = new THREE.Group(); sc.add(T);
       pt(2.9, 1.55, 1.5, [yl, wt, wt, wt, liv, liv], -.45, 1.32, 0, T); pt(.04, 1.5, 1.45, gray, -1.92, 1.32, 0, T);
