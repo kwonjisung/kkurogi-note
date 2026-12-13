@@ -21,8 +21,26 @@ const PRODUCTS = `이 이미지는 이케아 배송 앱의 '상품정보' 화면
 - 보이는 값만. 읽기 애매하면 unsure를 true로.
 형식: {"totalQty":17,"totalPat":188,"items":[{"no":"303.629.19","name":"KALLAX 칼락스 선반유닛 182×182 화이트스테인 참나무무늬","pat":39,"qty":1,"category":"선반·수납장","unsure":false}]}`;
 
-export default async (req) => {
+// ── 남용 막기 ── ① 우리 사이트 화면에서 온 요청만(Origin/Referer 주소가 이 사이트와 같아야)
+//              ② 하루 횟수 제한: 접속 주소(IP)마다 IP_DAY번, 사이트 전체 ALL_DAY번 (IP는 해시로만 셈, 저장 안 함)
+import { getStore } from "@netlify/blobs";
+const IP_DAY = 300, ALL_DAY = 3000;
+const sameSite = (req) => { const host = new URL(req.url).host, ok = s => { try { return new URL(s).host === host; } catch { return false; } };
+  const o = req.headers.get("origin"); return o ? ok(o) : ok(req.headers.get("referer") || ""); };
+async function overLimit(ip) {
+  try {
+    const st = getStore("kkurogi-ratelimit"), day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+    const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("kk-rl:" + day + ":" + (ip || "?"))))].slice(0, 8).map(x => x.toString(16).padStart(2, "0")).join("");
+    const bump = async k => { const n = Number(await st.get(k)) || 0; await st.set(k, String(n + 1)); return n + 1; };
+    const [mine, all] = await Promise.all([bump(`ai/${day}/${h}`), bump(`ai/${day}/_all`)]);
+    return mine > IP_DAY ? "이 기기(인터넷 주소)의 오늘 읽기 횟수를 다 썼어요. 내일 다시 해 주세요" : all > ALL_DAY ? "오늘 전체 읽기 횟수를 다 썼어요. 내일 다시 해 주세요" : "";
+  } catch { return ""; }   // 세는 저장소가 잠깐 안 되면 막지 않음
+}
+
+export default async (req, context) => {
   if (req.method !== "POST") return Response.json({ error: "POST only" }, { status: 405 });
+  if (!sameSite(req)) return Response.json({ error: "꾸러기 수첩 화면에서만 쓸 수 있어요" }, { status: 403 });
+  const lim = await overLimit(context?.ip); if (lim) return Response.json({ error: lim, limit: true }, { status: 429 });
   const key = Netlify.env.get("GEMINI_API_KEY");
   if (!key) return Response.json({ error: "GEMINI_API_KEY가 설정되지 않았어요" }, { status: 500 });
   let body;

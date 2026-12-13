@@ -65,9 +65,12 @@
     catch (e) { if (e.moved && K && K.id === k.id) { K = null; try { localStorage.removeItem(LS); } catch (_) {} } e.etag = j.etag; throw e; }
   }
   async function putDoc(k, doc, etag, kind) { return putRaw(k.id, await lock(k, doc), etag, kind); }
+  const TOO_BIG = "기록이 너무 커져서 저장할 수 없어요. 엑셀 파일로 받아 두고 오래된 날짜를 🗑️ 삭제해 주세요";
   async function putRaw(id, blob, etag, kind) {
+    if (blob.length > 5_500_000) throw new Error(TOO_BIG);   // 서버는 한 번에 6MB까지만 받음 → 보내기 전에 미리 확인
     const r = await fetch("/api/vault", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, blob, etag: etag || null, ...(kind ? { kind } : {}) }) });
     if (r.status === 409) { const e = new Error("conflict"); e.conflict = true; throw e; }
+    if (r.status === 413) throw new Error(TOO_BIG);
     if (!r.ok) throw new Error("저장하지 못했어요 (" + r.status + ")");
   }
   // 읽고 → 고치고 → 저장. 다른 기기가 그사이 저장했으면 다시 읽어서 다시 적용 (서로 덮어쓰지 않게)

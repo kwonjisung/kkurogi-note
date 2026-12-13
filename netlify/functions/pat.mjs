@@ -4,8 +4,11 @@
 // POST /api/pat { op:"upsert", items } → 제품번호(없으면 이름) 기준 추가·갱신, 메모는 새 값이 비면 유지,
 //                                       PAT가 바뀌면 이전 값은 history[{pat, until}]에 기록
 // POST /api/pat { op:"memo", key, memo }
-// POST /api/pat { op:"delete", key }
+// POST /api/pat { op:"delete", key }   관리자 코드 필요. 바로 지우지 않고 휴지통(30일)으로
+// POST /api/pat { op:"restore", key }  관리자 코드 필요. 휴지통에서 되살림
+// GET  /api/pat?trash=1               관리자 코드 필요. 휴지통 목록
 import { getStore } from "@netlify/blobs";
+import { isAdmin, denied } from "../shared/admin.mjs";
 
 const KEY = "pat";
 const MAX = 5000;
@@ -29,8 +32,11 @@ async function load(store) {
 async function update(store, fn) {
   for (let i = 0; i < 5; i++) {
     const { doc, etag } = await load(store);
-    const items = fn(doc.items.slice());
-    const next = { items: items.slice(0, MAX), updatedAt: new Date().toISOString() };
+    const cut = Date.now() - 30 * 864e5, tr0 = (doc.trash || []).filter(t => Date.parse(t.deletedAt) > cut).slice(-500);   // 휴지통은 30일 지나면 비움
+    let items, trash;
+    if (fn.trashFirst) { trash = fn.trash(tr0); items = fn(doc.items.slice()); }       // 되살리기: 휴지통에서 꺼낸 뒤 목록에
+    else { items = fn(doc.items.slice()); trash = fn.trash ? fn.trash(tr0) : tr0; }  // 지우기: 목록에서 뺀 뒤 휴지통에
+    const next = { items: items.slice(0, MAX), trash, updatedAt: new Date().toISOString() };
     const opt = etag ? { onlyIfMatch: etag } : { onlyIfNew: true };
     const res = await store.setJSON(KEY, next, opt);
     if (res?.modified !== false) return next;
@@ -41,6 +47,7 @@ async function update(store, fn) {
 export default async (req) => {
   const store = getStore("kkurogi-pat");
   try {
+    if (req.method === "GET" && new URL(req.url).searchParams.get("trash")) { if (!isAdmin(req)) return denied(); const { doc } = await load(store); return Response.json({ trash: doc.trash || [] }, { headers: { "Cache-Control": "no-store" } }); }
     if (req.method === "GET") {
       const { doc } = await load(store);
       return Response.json({ items: doc.items || [], updatedAt: doc.updatedAt || null }, { headers: { "Cache-Control": "no-store" } });
@@ -68,12 +75,20 @@ export default async (req) => {
     } else if (body.op === "memo") {
       const memo = String(body.memo || "").trim().slice(0, 300);
       out = await update(store, items => items.map(x => pkey(x) === body.key ? { ...x, memo } : x));
-    } else if (body.op === "delete") {
-      out = await update(store, items => items.filter(x => pkey(x) !== body.key));
+    } else if (body.op === "delete" || body.op === "restore") {
+      if (!isAdmin(req)) return denied();
+      let moved = null; const now = new Date().toISOString();
+      const fn = items => { if (body.op === "delete") { const i = items.findIndex(x => pkey(x) === body.key); if (i >= 0) moved = items.splice(i, 1)[0]; return items; }
+        if (moved) { const i = items.findIndex(x => pkey(x) === body.key); if (i >= 0) items[i] = moved; else items.push(moved); } return items; };
+      fn.trash = tr => { if (body.op === "delete") return moved ? [...tr, { ...moved, deletedAt: now }] : tr;
+        const i = tr.findIndex(t => pkey(t) === body.key); if (i < 0) return tr; const { deletedAt, ...it } = tr[i]; moved = it; return tr.filter((_, j) => j !== i); };
+      fn.trashFirst = body.op === "restore";
+      out = await update(store, fn);
+      if (!moved) return Response.json({ error: body.op === "delete" ? "없는 제품이에요" : "휴지통에 없어요" }, { status: 404 });
     } else {
       return Response.json({ error: "알 수 없는 요청" }, { status: 400 });
     }
-    return Response.json(out);
+    const { trash: _t, ...pub } = out; return Response.json(pub);
   } catch (e) {
     return Response.json({ error: e.message || "저장소 오류" }, { status: 500 });
   }

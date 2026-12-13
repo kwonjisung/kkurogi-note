@@ -245,7 +245,7 @@ ul.plain{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}ul.pl
 .ri .more{grid-column:2/4;display:flex;gap:8px;flex-wrap:wrap}
 .ri select,.ri .memo,.memoEdit input{height:38px;border:0;border-radius:8px;background:var(--line);color:var(--ink);padding:0 10px;font-size:15px}
 .ri .memo{flex:1 1 160px}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:16px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:16px}#askModal{z-index:30}
 .modal[hidden]{display:none}
 .mbox{background:var(--card);border:1px solid var(--warn);border-radius:16px;width:100%;max-width:520px;max-height:80vh;overflow:auto;padding:18px}
 .mbox h2{font-size:18px;color:var(--warn);margin:0 0 4px}
@@ -387,7 +387,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.32 · 2026.12.13</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.33 · 2026.12.13</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk sneak" data-n="5"><img src="img/peek-e.webp" width="200" height="196" alt="" data-who="e"></div>
@@ -808,10 +808,18 @@ const VID=(()=>{try{let v=localStorage.getItem('kk_vid');if(!v){v=Math.random().
   const sid=Math.random().toString(36).slice(2,8);sessionStorage.setItem('kk_vs',Date.now());sessionStorage.setItem('kk_sid',sid);
   fetch('/api/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({vid:VID,sid,v:document.querySelector('.ver').textContent.split(' ')[0]}),keepalive:true}).catch(()=>{})}catch(e){}})();
 const VIS={days:14,load:null};
+// 관리자 코드: 접속 통계·비밀키 목록은 서버가 관리자 코드(x-admin-code)를 확인해야 보여 줌. 한 번 맞히면 이 기기가 기억
+async function adminFetch(url,opt={}){let c='';try{c=localStorage.getItem('kk_admin')||''}catch(e){}
+  const go=v=>fetch(url,{...opt,cache:'no-store',headers:{...(opt.headers||{}),'x-admin-code':v||''}});
+  let r=await go(c);if(r.status!==401)return r;
+  const ok=await askBox('접속 통계·비밀키 목록은 관리자 코드가 있어야 볼 수 있어요.',{title:'🔒 관리자 코드',ok:'확인',extra:ex=>{ex.innerHTML='<input type="password" id="admIn" class="vkIn" autocomplete="off" placeholder="관리자 코드" maxlength="40" style="margin-top:8px">';setTimeout(()=>{const i=$('#admIn');i&&i.focus()},60)}});
+  const v=ok&&$('#admIn')?$('#admIn').value.trim():'';if(!v)throw new Error('관리자 코드가 필요해요');
+  r=await go(v);if(r.status===401){try{localStorage.removeItem('kk_admin')}catch(e){}throw new Error('관리자 코드가 맞지 않아요')}
+  try{localStorage.setItem('kk_admin',v)}catch(e){}KLOG.add('info','관리자 코드 확인');return r}
 // 개발자 모드 → 🔐 비밀키 기록: 서버(/api/vault?list=1)에 있는 비밀키 기록 목록 (번호 앞 8자리·크기·처음/마지막 저장)
 async function loadVaultList(){const box=$('#vaultBody');box.innerHTML='<div class="vOpt">불러오는 중…</div>';
   let mine='';try{mine=(JSON.parse(localStorage.getItem('kk_vault'))||{}).id||''}catch(e){}
-  try{const r=await fetch('/api/vault?list=1',{cache:'no-store'});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
+  try{const r=await adminFetch('/api/vault?list=1');const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
     const all=j.items||[],it=all.filter(x=>x.kind!=='rec'),nRec=all.length-it.length,d=t=>{if(!t)return'—';const x=new Date(t);return `${String(x.getFullYear()).slice(2)}.${x.getMonth()+1}.${x.getDate()} ${String(x.getHours()).padStart(2,'0')}:${String(x.getMinutes()).padStart(2,'0')}`},kb=n=>n>1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';
     box.innerHTML=`<div class="vOpt"><b>${it.length}개</b> 저장됨 · 복구 코드 ${nRec}개 · 합계 ${kb(it.reduce((a,x)=>a+x.size,0))}</div>`+(it.length?`<table class="vkT"><thead><tr><th>번호</th><th>크기</th><th>처음</th><th>마지막 저장</th></tr></thead><tbody>${it.map(x=>`<tr${mine.startsWith(x.tag)?' class="me"':''}><td>${esc(x.tag)}${mine.startsWith(x.tag)?'<br><em>이 기기</em>':''}</td><td>${kb(x.size)}</td><td>${d(x.created)}</td><td>${d(x.updated)}</td></tr>`).join('')}</tbody></table><p class="vOpt" style="font-size:11.5px">날짜는 오늘 업데이트 뒤 저장한 것부터 나와요(전에 저장한 기록은 다음에 저장할 때 채워져요).</p>`:'')}
   catch(e){box.innerHTML=`<div class="vOpt">목록을 못 불러왔어요 (${esc(e.message||e)})</div>`}}
@@ -839,7 +847,7 @@ async function loadVaultList(){const box=$('#vaultBody');box.innerHTML='<div cla
      <div class="vH">최근 접속 <small>최근 ${Math.min(30,r.recent.length)}건 · 누르면 작업 내역</small></div>
      <div class="vList">${r.recent.slice(0,30).map(actRow).join('')||'<div><span>기록 없음</span></div>'}</div>`};
  VIS.load=async()=>{$('#visBody').innerHTML='<div class="vOpt">불러오는 중…</div>';
-   try{const r=await fetch('/api/visit?days='+VIS.days,{cache:'no-store'});if(!r.ok)throw new Error(r.status);draw(await r.json())}
+   try{const r=await adminFetch('/api/visit?days='+VIS.days);if(!r.ok)throw new Error(r.status);draw(await r.json())}
    catch(e){$('#visBody').innerHTML=`<div class="vOpt">접속 통계를 불러오지 못했어요 (${esc(String(e.message||e))}). 배포된 사이트(netlify.app)에서만 볼 수 있어요.</div>`}};
  document.querySelector('#devModal .vRange').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;VIS.days=+b.dataset.d;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));VIS.load()});
  document.querySelector('#devModal .devMain').addEventListener('click',e=>{const b=e.target.closest('button[data-pane]');if(!b)return;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('#devVis').hidden=b.dataset.pane!=='vis';$('#devLogPane').hidden=b.dataset.pane!=='log';$('#devVault').hidden=b.dataset.pane!=='vault';if(b.dataset.pane==='vault')loadVaultList()});

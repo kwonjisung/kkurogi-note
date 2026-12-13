@@ -7,6 +7,7 @@
 //   작업 코드 예: vpat(PAT 탭) psearch(PAT 검색) psave(PAT 저장) cread(매출 캡처 읽기) gsave(구글시트 저장) … — 이름표는 화면(index.html ACT)에 있음
 // GET  /api/visit?days=30           → { days:[{date,visits,people}], recent:[{…, acts:[{t,a}]}], people, visits, actions:{코드:횟수} }
 import { getStore } from "@netlify/blobs";
+import { isAdmin, denied } from "../shared/admin.mjs";   // 통계 보기(GET)는 관리자 코드 필요
 
 const kst = (d = new Date()) => new Date(d.getTime() + 9 * 3600e3).toISOString(); // 한국 시간 문자열
 const safe = (s, n) => String(s || "").replace(/[^0-9A-Za-z.]/g, "").slice(0, n) || "x";
@@ -32,6 +33,7 @@ function browser(ua) {
 export default async (req) => {
   const store = getStore("kkurogi-visits");
   try {
+    if (req.method === "GET" && !isAdmin(req)) return denied();
     if (req.method === "POST") {
       const ua = req.headers.get("user-agent") || "";
       if (/bot|crawl|spider|headless|lighthouse/i.test(ua)) return Response.json({ ok: true, skip: true });

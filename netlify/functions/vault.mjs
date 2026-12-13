@@ -6,15 +6,17 @@
 // GET  /api/vault?list=1                → { items:[{ tag(앞 8자리), size, created, updated }] }  개발자 모드용 목록.
 //      전체 id·암호문은 주지 않음 → 목록으로는 기록을 열거나 받을 수 없음. 비밀키 자체는 어디에도 없음
 import { getStore } from "@netlify/blobs";
+import { isAdmin, denied } from "../shared/admin.mjs";   // 목록(?list=1)은 관리자 코드 필요
 
 const okId = id => /^[0-9a-f]{64}$/.test(id || "");
-const MAXB = 12_000_000; // 암호문 최대 약 12MB (압축하면 3년치가 1MB 안팎, 압축 못 하는 기기 대비 여유)
+const MAXB = 5_500_000; // 암호문 최대 약 5.5MB — Netlify 함수는 한 번에 6MB까지만 주고받음 (압축하면 3년치가 1MB 안팎)
 
 export default async (req) => {
   const store = getStore("kkurogi-vault");
   const nc = { "Cache-Control": "no-store" };
   try {
     if (req.method === "GET" && new URL(req.url).searchParams.get("list")) {
+      if (!isAdmin(req)) return denied();
       const { blobs } = await store.list(); const items = [];
       for (const b of blobs.slice(0, 300)) {
         const r = await store.getWithMetadata(b.key, { type: "text" }).catch(() => null); if (!r) continue;
@@ -35,7 +37,7 @@ export default async (req) => {
     if (req.method === "PUT") {
       const b = await req.json().catch(() => ({}));
       if (!okId(b.id) || typeof b.blob !== "string" || !b.blob) return Response.json({ error: "잘못된 요청" }, { status: 400 });
-      if (b.blob.length > MAXB) return Response.json({ error: "기록이 너무 커요" }, { status: 413 });
+      if (b.blob.length > MAXB) return Response.json({ error: "기록이 너무 커져서 저장할 수 없어요. 엑셀 파일로 받아 두고 오래된 날짜를 🗑️ 삭제해 주세요", tooBig: true }, { status: 413 });
       const now = new Date().toISOString();
       let created = now; if (b.etag) { const old = await store.getMetadata(b.id).catch(() => null); created = (old && old.metadata && old.metadata.created) || null; }
       const opt = { ...(b.etag ? { onlyIfMatch: b.etag } : { onlyIfNew: true }), metadata: { created, updated: now, ...(b.kind === "rec" || b.kind === "moved" ? { kind: b.kind } : {}) } };

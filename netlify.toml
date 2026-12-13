@@ -29,3 +29,19 @@
   [headers.values]
     Content-Type = "application/manifest+json"
     Cache-Control = "no-cache"
+
+# 보안 헤더 (모든 페이지)
+#  - nosniff: 파일 종류를 속여서 스크립트로 실행하는 것 막기
+#  - frame-ancestors / X-Frame-Options: 다른 사이트가 우리 화면을 몰래 끼워 넣지 못하게 (휴무 신청 화면은 같은 사이트라 괜찮음)
+#  - object-src·base-uri·form-action: 플래시 같은 옛 플러그인, 기준 주소 바꿔치기, 다른 곳으로 폼 보내기 막기
+#  - Referrer-Policy: 다른 사이트로 나갈 때 우리 주소 전체를 넘기지 않기
+#  - Permissions-Policy: 안 쓰는 기능(마이크·위치·결제 등) 끄기 (사진 고르기·공유는 그대로)
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Content-Security-Policy = "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=()"
+    Strict-Transport-Security = "max-age=31536000"
