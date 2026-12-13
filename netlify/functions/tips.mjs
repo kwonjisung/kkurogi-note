@@ -48,7 +48,7 @@ export default async (req) => {
     if (b.op === "add") {
       const title = txt(b.title, 80), body = txt(b.body, 3000);
       if (!title || !body) return Response.json({ error: "제목과 내용을 적어 주세요" }, { status: 400 });
-      const photos = (Array.isArray(b.photos) ? b.photos : []).slice(0, 3).filter(p => typeof p === "string" && p.length < 2_000_000);
+      const photos = (Array.isArray(b.photos) ? b.photos : []).slice(0, MAXP).filter(p => typeof p === "string" && p.length < 2_000_000);
       const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), keys = [];
       for (let i = 0; i < photos.length; i++) { const bin = Uint8Array.from(atob(photos[i].replace(/^data:image\/\w+;base64,/, "")), c => c.charCodeAt(0)); const k = `img/${id}-${i}`; await store.set(k, bin); keys.push(k); }
       const t = { id, title, body, pno: digits(b.pno).slice(0, 12), pname: txt(b.pname, 100), author: txt(b.author, 20) || "익명", ts: new Date().toISOString(), photos: keys, owner: me, likedBy: [] };

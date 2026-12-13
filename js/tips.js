@@ -36,7 +36,7 @@
     im.onerror = () => { URL.revokeObjectURL(u); no(new Error('사진을 열 수 없어요')); }; im.src = u; });
   let shots = [];
   // shots: 새 사진은 dataURL 문자열, 이미 올라간 사진은 {k:key}
-  const lim = () => editId ? MAXP : 3;
+  const lim = () => MAXP;   // 새 글·고치기 모두 최대 5장
   const drawShots = () => { $('#tShots').innerHTML = shots.map((s, i) => `<span><img src="${typeof s === 'string' ? s : img(s.k)}" alt=""><button type="button" data-rm="${i}" aria-label="사진 빼기">✕</button></span>`).join('') + (shots.length < lim() ? '<label class="tAdd">＋ 사진<input type="file" id="tFile" accept="image/*" multiple hidden></label>' : ''); };
   // src: 고칠 글(또는 되돌릴 예전 내용). 없으면 새 글
   function openForm(pno, pname, src, id) {
