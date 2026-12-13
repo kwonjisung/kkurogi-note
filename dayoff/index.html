@@ -107,12 +107,13 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid color-mix(in s
 .mbody.zoom img{width:1653px;max-width:none;cursor:zoom-out}
 .mmsg{color:#cfd3da;text-align:center;font-size:13px;padding:8px 12px 0}.mmsg:empty{display:none}.mbody.zoom{align-items:flex-start}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.acts{margin-top:14px}}
+.sum:empty{display:none}
 </style>
 </head>
 <body>
 <header>
   <div class="htop"><h1>휴무신청서 작성</h1><button class="inst" id="bInst" type="button">바탕화면에 바로가기 추가</button></div>
-  <p>칸을 채우면 신청서에 바로 들어갑니다. 이미지(PNG)나 PDF로 저장해서 출력하세요.</p>
+  <p>필수 정보 입력 후 신청서 출력 및 이미지 저장.</p>
 </header>
 <main>
   <form class="panel" id="frm" autocomplete="on">
@@ -122,7 +123,7 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid color-mix(in s
       <div class="cal" id="cal" role="group" aria-label="휴무 날짜 달력"></div>
       <div class="offL" id="offL"></div>
       <input type="hidden" id="d1">
-      <div class="sum" id="sum">날짜를 고르세요</div>
+      <div class="sum" id="sum"></div>
     </div>
     <div class="f">
       <label for="reason">사유</label>
@@ -189,7 +190,7 @@ const remember=()=>{try{if(!store)return;if($('remember').checked){store.setItem
 let picked=new Set();
 function periodText(){
   const ds=[...picked].sort().map(parse);
-  if(!ds.length)return{t:'',s:'날짜를 고르세요'};
+  if(!ds.length)return{t:'',s:''};
   const runs=[];ds.forEach(d=>{const r=runs[runs.length-1];if(r&&Math.round((d-r[1])/864e5)===1)r[1]=d;else runs.push([d,d])});
   const md=d=>`${d.getMonth()+1}월 ${d.getDate()}일 (${WK[d.getDay()]})`,dd=(a,b)=>a.getMonth()===b.getMonth()&&a.getFullYear()===b.getFullYear()?`${b.getDate()}일 (${WK[b.getDay()]})`:md(b);
   let lastY=null;const parts=runs.map(([a,b])=>{const y=a.getFullYear()!==lastY?`${a.getFullYear()}년 `:'';lastY=b.getFullYear();return y+md(a)+(+a===+b?'':` ~ ${dd(a,b)}`)});
