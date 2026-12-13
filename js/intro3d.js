@@ -1,4 +1,4 @@
-// 꾸러기 수첩 인트로 (약 8초: 집 밖 트럭 도착 2.5초 + 방 안 조립 5.5초, 손에는 망치·드릴 번갈아, 캐릭터는 다리까지 나오는 전신 그림 img/full-*.webp) — 3D 방 안에서 세 명이 각자 박스를 들고 들어와
+// 꾸러기 수첩 인트로 (약 12초: 집 밖 트럭 도착·간판 쾅·사진 6.4초 + 방 안 조립 5.5초, 손에는 망치·드릴 번갈아, 캐릭터는 다리까지 나오는 전신 그림 img/full-*.webp) — 3D 방 안에서 세 명이 각자 박스를 들고 들어와
 // 가구마다 박스 3~4개를 쌓아 들고 와서 바닥에 펼쳐 놓고 조립한다.
 // 조립하며 나온 잔쓰레기·충진재는 정사각형 상자에 모으고, 완성한 가구를 휴대폰으로 찰칵찰칵 찍은 뒤
 // 다 깐 박스는 접어서 애착박스(정사각형 상자)에 넣고, 나갈 땐 애착박스만 들고 나간다.
@@ -424,8 +424,11 @@ function run(THREE) {
   };
   if (FREEZE != null) window.__crew = crew; // 영상·점검용
 
-  // ---------- 앞부분 2.5초: 집 밖. 1톤 트럭 2대가 와서 서고, 차마다 2명씩 내려 박스·잔짐박스를 들고 현관으로 → 문으로 확대되며 방 안 장면으로 ----------
-  const PRE = 2.5;
+  // ---------- 앞부분 약 6.4초: 집 밖 ----------
+  // 앞차(A)가 자리보다 앞까지 갔다가 후진하며 집 앞 간판을 쾅! → 간판이 휘어짐 → 다시 앞으로 가서 제자리 주차. 뒤차(B)도 와서 섬.
+  // 셔츠 입은 1번이 간판 앞에서 '어?!' 하고 휴대폰으로 찰칵찰칵, 2·3·4번도 구경하러 모여듦
+  // → 사진 찍는 걸 보고 각자 자기 차 짐칸으로 가서 짐을 들고 다 같이 현관으로, 1번은 맨 뒤에서 헐레벌떡 → 문으로 확대되며 방 안 장면
+  const PRE = 7.0;
   const EX = (() => {
     const sc = new THREE.Scene(), ec = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
     sc.add(new THREE.HemisphereLight(0xfff8ee, 0x9a8a78, 1.5));
@@ -445,6 +448,21 @@ function run(THREE) {
     for (const x of [-2.2, 2.6]) { pt(1.2, 1.0, .06, white, x, 1.8, 3.59, Hs); pt(1.0, .8, .04, glass, x, 1.8, 3.62, Hs); pt(.04, .8, .05, white, x, 1.8, 3.64, Hs); }
     for (const z of [-1.6, 1.6]) { pt(.06, 1.0, 1.2, white, 3.59, 1.8, z, Hs); pt(.04, .8, 1.0, glass, 3.62, 1.8, z, Hs); }
     pt(.5, .6, .5, mat(0xd8cfc2), -.5, .3, 4.0, Hs); { const l = new THREE.Mesh(new THREE.SphereGeometry(.42, 10, 8), mat(0x6f9f62)); l.position.set(-.5, .95, 4.0); l.castShadow = true; Hs.add(l); }
+    // 집 앞 간판: 인도 쪽 기둥에서 길 쪽으로 팔을 내밀고 매달린 파란 간판 '꾸러기 수첩'. 앞차가 후진하다 바깥쪽 절반을 들이받아 휘어짐
+    const SX = .4, signTex = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d');
+      g.fillStyle = '#1f4fa8'; g.fillRect(0, 0, 512, 256); g.strokeStyle = '#f5c518'; g.lineWidth = 14; g.strokeRect(10, 10, 492, 236);
+      g.fillStyle = '#fff'; g.font = 'bold 92px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('꾸러기', 256, 98); g.font = 'bold 64px sans-serif'; g.fillStyle = '#f5c518'; g.fillText('수첩', 256, 186);
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+    const poleM = mat(0x55585e, .5), signBack = mat(0x1f4fa8, .6);
+    pt(.09, 2.55, .09, poleM, SX, 1.27, 5.95); const arm = new THREE.Group(); arm.position.set(SX, 2.5, 5.95); sc.add(arm);
+    pt(.06, .06, 1.2, poleM, 0, 0, .58, arm);
+    const half = (u0, z0, w) => { const tx = signTex.clone(); tx.needsUpdate = true; tx.repeat.set(.5, 1); tx.offset.set(u0, 0);
+      const fm = new THREE.MeshStandardMaterial({ map: tx, roughness: .55 }); return put(.05, .72, w, [fm, signBack, signBack, signBack, signBack, signBack], 0, 0, 0); };
+    const sIn = new THREE.Group(); sIn.position.set(0, -.12, .25); arm.add(sIn);                 // 안쪽 절반 (기둥 쪽), 윗변이 팔에 매달림
+    const pIn = half(.5, 0, .45); pIn.position.set(0, -.42, .225); sIn.add(pIn);
+    const sOut = new THREE.Group(); sOut.position.set(0, 0, .45); sIn.add(sOut);                 // 바깥 절반 (길 쪽) — 차에 받혀 꺾이는 부분
+    const pOut = half(0, 0, .45); pOut.position.set(0, -.42, .225); sOut.add(pOut);
+    for (const z of [.05, .85]) pt(.02, .14, .02, poleM, 0, -.06, z, sIn);
     // 1톤 트럭: 흰 운전석, 짐칸 앞 흰색·뒤 노란색, 파란 곡선 띠 (상표 대신 '꾸러기 배송')
     const dk = mat(0x3a3d44, .6), wt = mat(0xf4f4f0, .55), yl = mat(0xf5c518, .6), gray = mat(0x9aa0a8, .5);
     const liv = (() => { const c = document.createElement('canvas'); c.width = 768; c.height = 384; const g = c.getContext('2d');
@@ -461,14 +479,31 @@ function run(THREE) {
       const cabD = new THREE.Group(); cabD.position.set(1.95, 0, .74); T.add(cabD); pt(.9, .6, .04, wt, -.45, .95, 0, cabD);          // 운전석 문 (앞쪽 경첩)
       return { T, wh, back, cabD }; };
     const A = truck(), B = truck();
-    const L = { a: { x0: -14, x1: 2.6, z: 7.6, t0: 0, t1: .85 }, b: { x0: -20, x1: -3.2, z: 7.6, t0: .15, t1: 1.15 } };  // 차 사이 약 1.6 띄움  // 둘 다 뒤(왼쪽)에서 앞으로 달려와 앞뒤로 섬
+    // 트럭 자리: A(앞차) 3.95에 주차(짐칸 뒤 끝 2.0), B(뒤차) -3.7(앞 끝 -1.6). 둘 사이를 넓게 띄워 간판(x=0.4)과 모인 사람들이 보이게
+    const AX = [[0, -14], [.9, 6.2, 'out'], [1.05, 6.2], [1.45, 2.4, 'in'], [1.6, 2.62, 'out'], [1.85, 2.62], [2.3, 3.95, 'io']];   // [시각, x, 움직임]
+    const HIT = 1.45, L = { a: { z: 7.6, park: 2.3 }, b: { x0: -20, x1: -3.7, z: 7.6, t0: .35, t1: 1.5 } };
+    const ease = { out: q => 1 - Math.pow(1 - q, 3), in: q => q * q, io: q => q * q * (3 - 2 * q) };
+    const aX = t => { for (let k = 1; k < AX.length; k++) if (t <= AX[k][0]) { const [t0, x0] = AX[k - 1], [t1, x1, e] = AX[k], q = clamp01((t - t0) / (t1 - t0)); return x0 + (x1 - x0) * (e ? ease[e](q) : q); } return AX[AX.length - 1][1]; };
     // 내리는 사람: 차 A → 1·2번, 차 B → 3·4번. 가구 박스(1~3개) 또는 잔짐박스(정사각형)를 들고 현관으로
     const binM2 = mat(0xb88d55, .95), boxM2 = mat(0xc9a06a, .95), tapeM2 = mat(0xe8d3a8, .8);
+    // 걷는 길: [x, z, {v:속도, until:이 시각까지 그 자리, hold:초, carry:여기서 짐 듦, say, photo}]
+    const W5 = 5.5, RUN = 10;
     const who = [
-      { src: 'img/full-a.webp', h: 1.75, ar: .40, car: 'a', off: 0, start: .95, boxes: 2 },
-      { src: 'img/full-b.webp', h: 1.42, ar: .37, car: 'a', off: .55, start: 1.05, bin: 1 },
-      { src: 'img/full-c.webp', h: 1.42, ar: .46, car: 'b', off: 0, start: 1.25, boxes: 1 },
-      { src: 'img/full-d.webp', h: 1.75, ar: .42, car: 'b', off: .55, start: 1.35, boxes: 1, bin: 1 }];
+      { src: 'img/full-a.webp', h: 1.75, ar: .40, car: 'a', boxes: 2, t0: 2.38, path: [[5.45, 8.65], [.9, 8.75, { v: 6.5 }], [.75, 7.5, { v: 6.5, until: 4.55, say: [3.35, '어?!'] }],
+        [1.7, 7.8, { v: 6, carry: 1, until: 5.78 }], [1.2, 6.2, { v: RUN }], [1.0, 5.2, { v: RUN }], [.6, 3.3, { v: RUN }]] },
+      { src: 'img/full-b.webp', h: 1.42, ar: .37, car: 'a', bin: 1, t0: 2.5, path: [[5.75, 8.65], [1.45, 9.1, { v: W5 }], [1.35, 8.85, { v: W5, until: 4.1, say: [3.75, '오~'] }],
+        [1.75, 7.25, { v: 8, carry: 1, hold: .12 }], [1.3, 5.2, { v: 8, until: 5.55 }], [.62, 3.3, { v: 8 }]] },
+      { src: 'img/full-c.webp', h: 1.42, ar: .46, car: 'b', boxes: 1, t0: 2.75, path: [[-2.2, 8.65], [-.85, 8.7, { v: W5 }], [-.95, 7.25, { v: W5, until: 4.0, say: [3.62, '뭐야~'] }],
+        [-.6, 8.8, { v: RUN }], [-6.05, 8.8, { v: RUN }], [-6.05, 7.35, { v: RUN, carry: 1, hold: .1 }], [-6.05, 6.45, { v: RUN }], [-.4, 6.4, { v: RUN }], [.1, 5.05, { v: RUN }], [.55, 3.3, { v: 8 }]] },
+      { src: 'img/full-d.webp', h: 1.75, ar: .42, car: 'b', boxes: 1, bin: 1, t0: 2.85, path: [[-1.95, 8.65], [-.55, 9.0, { v: W5 }], [-.45, 8.7, { v: W5, until: 4.05 }],
+        [-.5, 9.05, { v: RUN }], [-6.1, 9.05, { v: RUN }], [-6.1, 7.95, { v: RUN, carry: 1, hold: .1 }], [-6.4, 6.45, { v: RUN }], [-.55, 6.35, { v: RUN }], [-.1, 4.9, { v: RUN }], [.5, 3.3, { v: 8 }]] }];
+    // 길 → 시각표 [{t,x,z,carry}]
+    who.forEach(w => { let t = w.t0, carry = false; const ks = []; w.path.forEach((p, i) => { const o = p[2] || {};
+        if (i) { const q = w.path[i - 1]; t += Math.hypot(p[0] - q[0], p[1] - q[1]) / (o.v || W5); }
+        ks.push({ t, x: p[0], z: p[1], carry }); if (o.carry) carry = true;
+        const t2 = o.until ? Math.max(t, o.until) : t + (o.hold || 0); if (t2 > t) { t = t2; ks.push({ t, x: p[0], z: p[1], carry }); }
+        if (o.say) (w.says || (w.says = [])).push(o.say); });
+      w.ks = ks; w.tEnd = t; });
     const ld = new THREE.TextureLoader();
     who.forEach(w => { const tx = ld.load(w.src); tx.colorSpace = THREE.SRGBColorSpace;
       w.s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, alphaTest: .5 })); w.s.center.set(.5, 0);   w.s.scale.set(w.h * w.ar, w.h, 1); w.s.visible = false; sc.add(w.s);
@@ -478,33 +513,46 @@ function run(THREE) {
       if (w.bin) { pt(.46, .46, .46, binM2, .12, y + .23, .25, w.g); pt(.48, .04, .48, mat(0x9a7444, .9), .12, y + .47, .25, w.g); }
       w.g.traverse(o => { if (o.isMesh) o.material = o.material.clone(); });   // 사람마다 따로 (앞/뒤 그리기 전환용)
       });
-    const DOOR = new THREE.Vector3(.6, 0, 3.3); if (FREEZE != null) window.__who = who;
+    const phone = new THREE.Group(); pt(.17, .28, .03, mat(0x22252b, .4), 0, 0, 0, phone); pt(.14, .23, .01, glass, 0, 0, .018, phone); phone.visible = false; sc.add(phone);
+    const PH = [3.62, 4.48], SNAPS = [3.88, 4.24];                  // 1번이 휴대폰을 드는 시간, 찰칵 시각
+    if (FREEZE != null) window.__who = who;
+    const scr = v3 => { const v = v3.clone().project(ec); return [(v.x + 1) / 2 * W(), (1 - v.y) / 2 * H()]; };
+    const mark = (cls, txt, v3, dy = 0) => { const [x, y] = scr(v3), sp = document.createElement(txt ? 'span' : 'i'); sp.className = cls; if (txt) sp.textContent = txt;
+      if (FREEZE != null) sp.dataset.born = window.__introT ?? FREEZE; sp.style.left = x + 'px'; sp.style.top = (y + dy) + 'px'; el.appendChild(sp); if (FREEZE == null) setTimeout(() => sp.remove(), 700); };
+    const fired = new Set(), once = (k, t, at, fn) => { if (t >= at && !fired.has(k)) { fired.add(k); if (FREEZE == null || t - at < .06) fn(); } };
     const fade = document.createElement('i'); fade.style.cssText = 'position:absolute;inset:0;background:#1b1d22;opacity:0;pointer-events:none;z-index:1'; el.appendChild(fade);
     let said = 0;
     return { draw(t) {
       // 방 안 카메라와 같은 배율(같은 left/right/top/bottom). 처음엔 길 쪽으로 옮겨 보다가, 들어갈 때 방 안 시점으로 돌아옴
-      const e = smooth(clamp01((t - 1.7) / .7)), sh = new THREE.Vector3(1.2, 0, 4.2).multiplyScalar(1 - e);
+      // 집 밖에선 간판·트럭 쪽으로 옮겨 조금 확대해서 보다가, 들어갈 때 방 안 시점(같은 배율)으로 돌아옴
+      const e = smooth(clamp01((t - 6.15) / .75)), sh = new THREE.Vector3(.5, 0, 5.4).multiplyScalar(1 - e), zm = 1 - .36 * (1 - e);
       ec.position.copy(cam.position).add(sh); ec.quaternion.copy(cam.quaternion);
-      Object.assign(ec, { left: cam.left, right: cam.right, top: cam.top, bottom: cam.bottom }); ec.updateProjectionMatrix();
-      for (const [k, Tk] of [['a', A], ['b', B]]) { const c = L[k], u = clamp01((t - c.t0) / (c.t1 - c.t0)), q = 1 - Math.pow(1 - u, 3);
-        Tk.T.position.set(c.x0 + (c.x1 - c.x0) * q, 0, c.z); Tk.wh.forEach(w => w.rotation.y = (c.x0 + (c.x1 - c.x0) * q) * 3);
-        const o = clamp01((t - c.t1 - .05) / .25); Tk.back.rotation.y = o * 1.9; Tk.cabD.rotation.y = smooth(clamp01((t - c.t1) / .15)) * 1.1 * (1 - clamp01((t - c.t1 - .5) / .2)); }
-      if (t > .85 && !said) { said = 1; if (sfx) sfx.thud(); }
-      // 걷는 길: 운전석 옆(길 쪽)에서 내려 → 짐칸 뒤로 가서 짐을 들고 → 차 뒤를 돌아 집 쪽으로 → 현관 길 → 문.
-      // 길 쪽에 있을 땐 차 앞에 그려지고, 차 뒤(집 쪽)로 돌아가면 차에 가려짐 (깊이 그대로)
-      who.forEach(w => { const c = L[w.car], tr = w.car === 'a' ? A.T : B.T, u = (t - w.start) / 1.25;
-        if (u < 0 || u > 1) { w.s.visible = w.g.visible = w.hat.visible = false; return; }
-        const x = tr.position.x, zf = c.z + 1.05, zb = c.z - 1.05, side = w.off ? .35 : -.15;
-        const P = [[x + 1.5, zf], [x - 2.45 + side, zf], [x - 2.45 + side, zb], [.6 + (w.off - .27) * 1.2, 5.4], [DOOR.x, DOOR.z]].map(([a, b]) => new THREE.Vector3(a, 0, b));
-        const seg = []; let tot = 0; for (let i = 1; i < P.length; i++) { const d = P[i].distanceTo(P[i - 1]); seg.push(d); tot += d; }
-        let k = u * tot, i = 0; while (i < seg.length - 1 && k > seg[i]) { k -= seg[i]; i++; }
-        const p = P[i].clone().lerp(P[i + 1], Math.min(1, k / seg[i]));
-        const bob = Math.abs(Math.sin(t * 15 + w.off * 3)) * .05; w.s.position.set(p.x, bob, p.z); w.g.position.set(p.x, bob, p.z);
+      const sk = t > HIT && t < HIT + .32 ? (1 - (t - HIT) / .32) * .12 : 0; if (sk) ec.position.add(new THREE.Vector3(Math.sin(t * 90) * sk, Math.cos(t * 70) * sk * .6, 0));   // 쾅! 화면 흔들
+      Object.assign(ec, { left: cam.left * zm, right: cam.right * zm, top: cam.top * zm, bottom: cam.bottom * zm }); ec.updateProjectionMatrix();
+      // A: 지나쳤다가 후진 → 쾅 → 살짝 튕겨 나감 → 제자리로. B: 뒤에서 와서 섬
+      const ax = aX(t); A.T.position.set(ax, 0, L.a.z); A.wh.forEach(w => w.rotation.y = ax * 3);
+      { const c = L.b, u = clamp01((t - c.t0) / (c.t1 - c.t0)), bx = c.x0 + (c.x1 - c.x0) * ease.out(u); B.T.position.set(bx, 0, c.z); B.wh.forEach(w => w.rotation.y = bx * 3); }
+      for (const [Tk, tp] of [[A, L.a.park], [B, L.b.t1]]) { Tk.back.rotation.y = clamp01((t - 4.1) / .25) * 1.9; /* 짐칸 문은 구경 끝나고 짐 꺼낼 때 엶 */ Tk.cabD.rotation.y = smooth(clamp01((t - tp) / .15)) * 1.1 * (1 - clamp01((t - tp - .5) / .2)); }
+      // 간판: 받히기 전엔 반듯, 받히면 바깥 절반이 꺾이고 전체가 흔들리다 휜 채로 멈춤
+      const hb = t - HIT; if (hb > 0) { const wob = Math.exp(-hb * 5) * Math.cos(hb * 26);
+        // 카메라 쪽에서 보이게: 간판이 기울고(x축) 바깥 절반은 더 꺾이고(x·y축), 팔도 처짐
+        const g = 1 - Math.exp(-hb * 16); sIn.rotation.x = .42 * g + wob * .25; sIn.rotation.z = .3 * g + wob * .15; sOut.rotation.x = .55 * g; sOut.rotation.y = -.6 * g; arm.rotation.x = .12 * g; }
+      once('hit', t, HIT, () => { if (sfx) { sfx.bang(); sfx.thud(); } mark('bang', '쾅!', new THREE.Vector3(SX + .2, 2.3, 6.9), -10); });
+      once('bpark', t, L.b.t1, () => { if (sfx) sfx.tok(.8); });
+      once('apark', t, L.a.park, () => { if (sfx) sfx.tok(.8); });
+      who.forEach(w => { const ks = w.ks, c = L[w.car];
+        if (t < ks[0].t || t > w.tEnd) { w.s.visible = w.g.visible = w.hat.visible = false; return; }
+        let k = 1; while (k < ks.length - 1 && t > ks[k].t) k++;
+        const a = ks[k - 1], b = ks[k], q = b.t > a.t ? clamp01((t - a.t) / (b.t - a.t)) : 1, x = a.x + (b.x - a.x) * q, z = a.z + (b.z - a.z) * q, moving = (a.x !== b.x || a.z !== b.z);
+        const bob = moving ? Math.abs(Math.sin(t * 15 + w.h * 3)) * .05 : 0; w.s.position.set(x, bob, z); w.g.position.set(x, bob, z);
         // 세워 둔 그림은 발 위치 깊이로만 비교돼서, 차 앞(길 쪽)에 있어도 얼굴이 트럭 윗부분에 가려짐 → 차 앞에선 항상 위에, 차 뒤(집 쪽)에선 가려지게
-        const front = p.z > c.z; if (w.front !== front) { w.front = front; const set = o => { if (o.material) { o.material.depthTest = !front; o.material.needsUpdate = true; } o.renderOrder = front ? 10 : 0; };
+        const front = z > c.z; if (w.front !== front) { w.front = front; const set = o => { if (o.material) { o.material.depthTest = !front; o.material.needsUpdate = true; } o.renderOrder = front ? 10 : 0; };
           set(w.s); w.hat.traverse(set); w.g.traverse(set); }
-        w.s.visible = true; w.hat.visible = SANTA; w.hat.position.set(p.x, bob + w.h * 1.01, p.z); w.g.visible = i >= 1 && (i > 1 || k / seg[1] > .85); });   // 짐칸 뒤에 닿으면 짐을 듦
-      fade.style.opacity = clamp01((t - 2.3) / .2);
+        w.s.visible = true; w.hat.visible = SANTA; w.hat.position.set(x, bob + w.h * 1.01, z); w.g.visible = b.carry && (a.carry || q > .5);
+        (w.says || []).forEach(([at, word], n) => once(w.src + n, t, at, () => { mark('bang', word, new THREE.Vector3(x, w.h + .35, z)); if (sfx && word === '어?!') sfx.ding(); }));
+        if (w === who[0]) { phone.visible = t > PH[0] && t < PH[1]; if (phone.visible) { phone.position.set(x - .05, w.h * .78, z + .45); phone.rotation.set(-.2, .7, 0); }
+          SNAPS.forEach((at, n) => once('snap' + n, t, at, () => { if (sfx) sfx.click(); const v = new THREE.Vector3(x - .05, w.h * .78, z + .45); mark('flash', '', v); mark('bang snap', '찰칵!', v, -34); })); } });
+      fade.style.opacity = clamp01((t - (PRE - .2)) / .2);
       renderer.render(sc, ec);
     }, end() { fade.style.transition = 'opacity .35s'; fade.style.opacity = 0; setTimeout(() => fade.remove(), 400); } };
   })();
