@@ -304,10 +304,19 @@ tr.hl td{background:rgba(255,138,61,.14);color:var(--acc);font-weight:700}tr.hl 
 .gsLinks{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.gsLinks[hidden]{display:none}
 .gsBadge.off i{background:#8a8f98!important;box-shadow:none!important}.gsBadge{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;font-weight:600;color:#9be3b8;background:rgba(76,175,125,.12);border:1px solid rgba(76,175,125,.35);border-radius:999px;padding:4px 10px;min-height:30px;cursor:pointer;white-space:nowrap}
 .gsBadge[hidden]{display:none}.gsBadge i{width:8px;height:8px;border-radius:50%;background:#4caf7d;box-shadow:0 0 0 3px rgba(76,175,125,.25)}
-.mbox.sales{max-height:86vh}.sHd{display:flex;justify-content:space-between;align-items:center;gap:8px}.sHd h2{margin:0}
+.mbox.sales{max-height:86vh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:12px}
+/* 내 매출: 위(제목·달·탭)와 아래(엑셀·새로고침)는 고정, 가운데 목록만 스크롤. 이달 매출 칸은 목록 맨 위에 붙어 있음 */
+#salesBody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
+.sStick{position:sticky;top:0;z-index:2;background:var(--card);padding-bottom:8px}
+.sStick .big{background:var(--line);border-radius:10px;padding:8px 10px}.sStick .big small{display:block;font-size:11px;color:var(--mute)}.sStick .big b{font-size:22px;color:var(--acc)}
+.sales .sFoot{flex:none;margin-top:10px;gap:6px}.sales .sFoot .btn{flex:1 1 0;min-width:0;white-space:nowrap;font-size:13.5px;padding-left:6px;padding-right:6px}
+.sHd .sMon{margin:0;flex:1;justify-content:center;gap:6px}.sHd .sMon b{font-size:15px;white-space:nowrap}.sHd .sMon button{min-width:34px;min-height:34px;font-size:15px}
+.sX{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:var(--line);color:var(--ink);font-size:17px;line-height:1;cursor:pointer}
+.sTab{display:flex;border-bottom:1px solid var(--line);margin:6px 0 10px}.sTab button{flex:1;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:8px 4px 7px;color:var(--mute);font:600 14px 'Noto Sans KR',sans-serif;cursor:pointer}.sTab button[aria-pressed="true"]{color:var(--acc);border-bottom-color:var(--acc)}
+html.noScroll,html.noScroll body{overflow:hidden;overscroll-behavior:none}.sHd{display:flex;justify-content:space-between;align-items:center;gap:6px;flex:none}.sHd h2{white-space:nowrap;margin:0;font-size:18px}.sHd h2{margin:0}
 .calcLead .howLink{margin-left:4px}.ldBox{padding:22px 4px 8px;text-align:center}.ldBox .sub{margin:10px 0 0}.pbar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;position:relative}.pbar i{position:absolute;top:0;bottom:0;left:-40%;width:40%;border-radius:6px;background:var(--acc);animation:pbar 1.1s ease-in-out infinite}@keyframes pbar{0%{left:-40%}100%{left:100%}}
 #askExtra:empty{display:none}.wkHd{font-size:12px;color:var(--mute);margin:4px 0 6px}.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.wk button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-family:inherit}.wk button small{font-size:11px;color:var(--mute)}.wk button b{font-size:16px}.wk button.sat b,.wk button.sat small{color:#7fb2ff}.wk button.sun b,.wk button.sun small{color:#ff7b7b}.wk button.td{border-color:var(--mute)}.wk button.on{background:var(--acc);border-color:var(--acc)}.wk button.on b,.wk button.on small{color:#fff}.wkSel{margin:10px 0 2px;font-size:15px}.wkSel span{font-size:12.5px;color:var(--acc);margin-left:4px}
-.sSrc{margin:8px 0 0;display:flex;border-bottom:1px solid var(--line)}.sSrc button{flex:1;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:10px 4px 9px;color:var(--mute);font:600 14px 'Noto Sans KR',sans-serif;cursor:pointer}.sSrc button[aria-pressed="true"]{color:var(--acc);border-bottom-color:var(--acc)}.sSrc[hidden]{display:none}.sTab{margin:10px 0}.sEd{border:0;background:var(--line);color:var(--ink);border-radius:8px;font-size:12px;padding:6px 8px;cursor:pointer;white-space:nowrap}.sDel{margin-left:4px;padding:6px 7px}.sDel:active{background:#5a2a2a}.sCx{color:#ffb3b3;font-size:11px}.sMon{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}
+.sSrc{margin:8px 0 0;display:flex;border-bottom:1px solid var(--line)}.sSrc button{flex:1;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:10px 4px 9px;color:var(--mute);font:600 14px 'Noto Sans KR',sans-serif;cursor:pointer}.sSrc button[aria-pressed="true"]{color:var(--acc);border-bottom-color:var(--acc)}.sSrc[hidden]{display:none}.sEd{border:0;background:var(--line);color:var(--ink);border-radius:8px;font-size:12px;padding:6px 8px;cursor:pointer;white-space:nowrap}.sDel{margin-left:4px;padding:6px 7px}.sDel:active{background:#5a2a2a}.sCx{color:#ffb3b3;font-size:11px}.sMon{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}
 .sMon button{min-width:44px;min-height:40px;border:0;border-radius:10px;background:var(--line);color:var(--ink);font-size:16px;cursor:pointer}.sMon button:disabled{opacity:.3}
 .sMon b{font-size:16px}
 .sSum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.sBig>div{background:none!important;padding:0!important}.sBig{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.sBig small i{font-style:normal;color:var(--mute);opacity:.75}.sAvg{text-align:right}.sAvg b{font-size:17px!important;color:var(--ink)!important}.sSum em{display:block;font-style:normal;font-size:11px;color:var(--mute);margin-top:2px}.sDA{font-size:12.5px;line-height:1.35;white-space:nowrap}#salesBody .sTbl td:first-child{white-space:nowrap;font-size:13px}#salesBody .sTbl td,#salesBody .sTbl th{padding-left:3px;padding-right:3px}#salesBody .sEd{padding:6px 6px}.sDA b{font-weight:600}.sDA small,.sDA span{color:var(--mute)}.sSum div{background:var(--line);border-radius:10px;padding:8px 10px}.sSum small{display:block;font-size:11px;color:var(--mute)}.sSum b{font-size:15px}
@@ -387,7 +396,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.33 · 2026.12.13</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.34 · 2026.12.13</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk sneak" data-n="5"><img src="img/peek-e.webp" width="200" height="196" alt="" data-who="e"></div>
@@ -551,11 +560,11 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 <div class="modal" id="salesModal" hidden role="dialog" aria-modal="true" aria-labelledby="salesTitle">
   <div class="mbox sales">
-    <div class="sHd"><h2 id="salesTitle">📊 내 매출</h2><button type="button" class="btn ghost" data-close aria-label="닫기">닫기</button></div>
+    <div class="sHd"><h2 id="salesTitle">📊 내 매출</h2><div class="sMon" id="sMonNav"></div><button type="button" class="sX" data-close aria-label="닫기">✕</button></div>
     <div class="sSrc" role="tablist"><button type="button" data-src="vault" aria-pressed="true">🔑 비밀키</button><button type="button" data-src="sheet" aria-pressed="false">📄 구글시트</button></div>
-    <div class="seg sTab" role="tablist"><button type="button" role="tab" data-v="day" aria-pressed="true">일별</button><button type="button" role="tab" data-v="month" aria-pressed="false">월별</button></div>
+    <div class="sTab" role="tablist"><button type="button" role="tab" data-v="day" aria-pressed="true">일별</button><button type="button" role="tab" data-v="month" aria-pressed="false">월별</button></div>
     <div id="salesBody"><p class="sub">불러오는 중…</p></div>
-    <div class="mact"><button type="button" class="btn" id="salesExport" hidden>⬇️ 엑셀 파일로 받기</button><button type="button" class="btn" id="salesOpen">시트 열기 ↗</button><button type="button" class="btn" id="salesReload">새로고침</button></div>
+    <div class="mact sFoot"><button type="button" class="btn" id="salesExport" hidden>⬇️ 엑셀 파일로 받기</button><button type="button" class="btn" id="salesOpen">시트 열기 ↗</button><button type="button" class="btn" id="salesReload">🔄 새로고침</button></div>
   </div>
 </div>
 <div class="modal" id="ctModal" hidden role="dialog" aria-modal="true" aria-labelledby="ctTitle">
@@ -1732,19 +1741,22 @@ get('data/config.json').then(c=>{GSheet.init(c);GSheet.ui()}).catch(()=>{});
    sb.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.src===src)));$('#salesOpen').hidden=src!=='sheet';$('#salesExport').hidden=src!=='vault'};
  window.salesBadge=()=>show();
  const wd=d=>new Date(d+'T00:00').getDay(),dn=d=>'일월화수목금토'[wd(d)];
- const render=()=>{if(!data)return;
+ const render=()=>{if(!data){$('#sMonNav').innerHTML='';return}if(!data.daily.length)$('#sMonNav').innerHTML='';
    if(!data.daily.length){body.innerHTML=`<p class="sub">아직 저장된 매출이 없어요. 매출계산 아래 <b>${src==='vault'?'🔑 비밀키로 저장':'📄 구글시트에 저장'}</b>으로 저장해 보세요.</p>`;return}
    if(view==='day'){const months=data.monthly.map(x=>x.ym);if(!ym||!months.includes(ym))ym=months[months.length-1];
      const i=months.indexOf(ym),mo=data.monthly[i],rows=data.daily.filter(r=>r.date.startsWith(ym));
-     body.innerHTML=`<div class="sMon"><button type="button" data-mv="-1" ${i?'':'disabled'} aria-label="이전 달">‹</button><b>${ym.slice(0,4)}년 ${+ym.slice(5)}월</b><button type="button" data-mv="1" ${i<months.length-1?'':'disabled'} aria-label="다음 달">›</button></div>
-      <div class="sSum"><div class="big sBig"><div><small>이달 매출 <i>(${+ym.slice(5)}.1 ~ ${+ym.slice(5)}.${new Date(+ym.slice(0,4),+ym.slice(5),0).getDate()})</i></small><b>${won(mo.sum)}</b></div><div class="sAvg"><small>하루 평균 매출</small><b>${won(mo.avg)}</b></div></div>
+     $('#sMonNav').innerHTML=`<button type="button" data-mv="-1" ${i?'':'disabled'} aria-label="이전 달">‹</button><b>${ym.slice(0,4)}년 ${+ym.slice(5)}월</b><button type="button" data-mv="1" ${i<months.length-1?'':'disabled'} aria-label="다음 달">›</button>`;
+     body.innerHTML=`<div class="sStick"><div class="big sBig"><div><small>이달 매출 <i>(${+ym.slice(5)}.1 ~ ${+ym.slice(5)}.${new Date(+ym.slice(0,4),+ym.slice(5),0).getDate()})</i></small><b>${won(mo.sum)}</b></div><div class="sAvg"><small>하루 평균 매출</small><b>${won(mo.avg)}</b></div></div></div>
+      <div class="sSum">
        <div><small>근무일</small><b>${mo.days}일</b></div><div><small>총 배송</small><b>${(mo.del||0).toLocaleString('ko-KR')}건</b><em>하루 평균 ${Math.round((mo.del||0)/Math.max(1,mo.days))}건</em></div><div><small>총 조립</small><b>${(mo.pat||0).toLocaleString('ko-KR')}분</b><em>하루 평균 ${Math.round((mo.pat||0)/Math.max(1,mo.days))}분</em></div></div>
       <table class="sTbl"><thead><tr><th>날짜</th><th>배송 / 조립</th><th class="n">매출</th><th></th></tr></thead><tbody>${rows.slice().reverse().map(r=>`<tr class="${r.w?'w ':''}${wd(r.date)===0?'sun':wd(r.date)===6?'sat':''}"><td>${+r.date.slice(5,7)}/${+r.date.slice(8)} (${dn(r.date)})</td><td class="sDA">${r.del!=null?`<b>${r.del}건</b><small> (${(r.kg||0).toLocaleString('ko-KR')}kg)</small><br><span>조립 ${r.pat||0}분</span>`:'—'}</td><td class="n">${won(r.sum)}</td><td class="n"><button type="button" class="sEd" data-edit="${r.date}" aria-label="${r.date} 불러와서 수정">✏️ 수정</button><button type="button" class="sEd sDel" data-del="${r.date}" aria-label="${+r.date.slice(5,7)}월 ${+r.date.slice(8)}일 기록 삭제" title="삭제">🗑️</button></td></tr>`).join('')}</tbody></table><p class="sub" style="font-size:12px;margin-top:8px">✏️ 수정: 그날 오더를 매출계산에 불러와요. 취소 표시 등을 고친 뒤 <b>${src==='vault'?'비밀키로 저장':'구글시트에 저장'}</b>하면 그날 기록이 바뀌어요. 🗑️ 삭제: 그날 기록을 완전히 지워요.</p>`}
-   else{const tot=data.monthly.reduce((t,x)=>t+x.sum,0);
-     body.innerHTML=`<div class="sSum"><div class="big"><small>전체 누적 매출</small><b>${won(tot)}</b></div></div>
+   else{const tot=data.monthly.reduce((t,x)=>t+x.sum,0);$('#sMonNav').innerHTML='<b>전체</b>';
+     body.innerHTML=`<div class="sStick"><div class="big"><small>전체 누적 매출</small><b>${won(tot)}</b></div></div>
       <table class="sTbl"><thead><tr><th>월</th><th class="n">근무일</th><th class="n">매출</th><th class="n">하루 평균</th></tr></thead><tbody>${data.monthly.slice().reverse().map(x=>`<tr><td>${x.ym.slice(0,4)}.${x.ym.slice(5)}</td><td class="n">${x.days}일</td><td class="n">${won(x.sum)}</td><td class="n">${won(x.avg)}</td></tr>`).join('')}</tbody></table>`}};
  const load=async()=>{body.innerHTML=`<div class="ldBox"><div class="pbar" role="progressbar" aria-label="불러오는 중"><i></i></div><p class="sub">${src==='vault'?'🔑 비밀키':'📄 구글시트'}에서 불러오는 중…</p></div>`;
    try{data=src==='vault'?await Vault.read():await GSheet.read();render()}catch(e){body.innerHTML=`<p class="sub" style="color:#ff9d9d">${esc(e.message)}</p>`;show()}};
+ // 창이 열려 있는 동안 뒤 화면은 스크롤 안 되게
+ new MutationObserver(()=>document.documentElement.classList.toggle('noScroll',!m.hidden)).observe(m,{attributes:true,attributeFilter:['hidden']});
  badge.addEventListener('pointerdown',()=>GSheet.preload());
  window.openSales=w=>{if(w)src=w;KACT(src==='sheet'?'ssheet':'svault');show();if(w)src=w;m.querySelectorAll('.sSrc button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.src===src)));$('#salesOpen').hidden=src!=='sheet';$('#salesExport').hidden=src!=='vault';
    m.hidden=false;m.querySelector('[data-close]').focus();data=null;load()};
@@ -1781,7 +1793,7 @@ get('data/config.json').then(c=>{GSheet.init(c);GSheet.ui()}).catch(()=>{});
    b.disabled=true;
    try{if(src==='vault')await Vault.removeDay(date);else await GSheet.removeDay(date);KLOG.add('info','매출 기록 삭제 '+date+' ('+src+')');toast(`${lab} 기록을 지웠어요`);await load()}
    catch(err){b.disabled=false;toast(err.message||'지우지 못했어요')}});
- body.addEventListener('click',e=>{const b=e.target.closest('button[data-mv]');if(!b||!data)return;const ms=data.monthly.map(x=>x.ym),i=ms.indexOf(ym)+ +b.dataset.mv;if(ms[i]){ym=ms[i];render()}});
+ m.addEventListener('click',e=>{const b=e.target.closest('button[data-mv]');if(!b||!data)return;const ms=data.monthly.map(x=>x.ym),i=ms.indexOf(ym)+ +b.dataset.mv;if(ms[i]){ym=ms[i];render();body.scrollTop=0}});
  $('#salesOpen').addEventListener('click',()=>GSheet.open());$('#salesReload').addEventListener('click',load);
  const ui0=GSheet.ui;GSheet.ui=()=>{ui0&&ui0();show()};salesBadge();}
 {const box=$('#gsBox'),pre=()=>GSheet.preload();
