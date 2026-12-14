@@ -70,6 +70,19 @@
   .ref .nm { font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
   .ref .ds { font-size: 12px; color: var(--muted); line-height: 1.5; }
   .ref .dt { font-size: 12px; color: var(--accent); }
+  .row2 { display: flex; justify-content: space-between; font-size: 12px; color: var(--dim); margin-top: 8px; }
+  .allok { margin-top: 12px; text-align: center; font-weight: 900; color: var(--bg); background: var(--accent); border-radius: 10px; padding: 10px; font-size: 15px; }
+  .cnt { font-size: 12px; color: var(--dim); }
+  .h3row { display: flex; justify-content: space-between; }
+  .h3row .pc { color: var(--accent); }
+  .chk { display: flex; flex-direction: column; gap: 6px; }
+  .ci { display: flex; gap: 12px; align-items: flex-start; padding: 10px 8px; border-radius: 10px; min-height: 44px; width: 100%; }
+  .ci:active { background: #23272F; }
+  .cb { flex: none; width: 24px; height: 24px; border-radius: 7px; border: 2px solid #4a505c; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 900; color: var(--bg); margin-top: 1px; }
+  .ci.on .cb { background: var(--accent); border-color: var(--accent); }
+  .ct { font-size: 15px; line-height: 1.55; }
+  .ci.on .ct { color: var(--dim); }
+  .cn { color: var(--dim); }
   .btns { display: flex; gap: 10px; margin-top: 20px; }
   .btn { flex: 1; min-height: 50px; border-radius: 12px; background: var(--card); font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; }
   .btn.primary { background: var(--accent); color: var(--bg); }
@@ -95,35 +108,49 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function phaseOf(id) { for (var i = 0; i < data.phases.length; i++) if (data.phases[i].id === id) return data.phases[i]; return { name: '', color: '#FFD24A' }; }
-  function dotHtml(s, big) {
-    var c = phaseOf(s.phase).color, d = !!done[s.no];
+  function k(no, i) { return no + '-' + i; }
+  function cnt(s) { var n = 0; (s.points || []).forEach(function (_, i) { if (done[k(s.no, i)]) n++; }); return n; }
+  function isDone(s) { var t = (s.points || []).length; return t > 0 && cnt(s) === t; }
+  function setStep(s, v) { (s.points || []).forEach(function (_, i) { if (v) done[k(s.no, i)] = true; else delete done[k(s.no, i)]; }); }
+  function migrate() {
+    Object.keys(done).forEach(function (key) {
+      if (key.indexOf('-') < 0) { var st = data.steps.filter(function (x) { return String(x.no) === key; })[0]; delete done[key]; if (st) setStep(st, true); }
+    });
+    save();
+  }
+  function dotHtml(s) {
+    var c = phaseOf(s.phase).color, d = isDone(s);
     return '<span class="dot" style="border-color:' + c + ';background:' + (d ? c : 'var(--bg)') + ';color:' + (d ? 'var(--bg)' : c) + '">' + (d ? '✓' : s.no) + '</span>';
   }
 
   function renderList() {
-    var total = data.steps.length, n = data.steps.filter(function (s) { return done[s.no]; }).length;
+    var total = data.steps.length, n = data.steps.filter(isDone).length;
+    var ti = 0, ni = 0; data.steps.forEach(function (s) { ti += (s.points || []).length; ni += cnt(s); });
     var home = data.homeUrl ? '<a class="back" href="' + esc(data.homeUrl) + '">← 꾸러기 수첩</a>' : '<span></span>';
+    var all = ti > 0 && ni === ti;
     var h = '<div class="top">' + home + '<span class="badge">신입용</span></div>' +
       '<h1>' + esc(data.title) + '</h1><p class="sub">' + esc(data.subtitle) + '</p>' +
-      '<div class="progress"><div class="row"><span style="color:var(--muted)">교육 진행률</span><b>' + n + ' / ' + total + '</b></div>' +
-      '<div class="bar"><i style="width:' + (total ? n / total * 100 : 0) + '%"></i></div></div><div>';
+      '<div class="progress' + (all ? ' all' : '') + '"><div class="row"><span style="color:var(--muted)">교육 진행률</span><b>' + Math.round(ti ? ni / ti * 100 : 0) + '%</b></div>' +
+      '<div class="bar"><i style="width:' + (ti ? ni / ti * 100 : 0) + '%"></i></div>' +
+      '<div class="row2"><span>항목 ' + ni + ' / ' + ti + '</span><span>단계 ' + n + ' / ' + total + '</span></div>' +
+      (all ? '<div class="allok">전체 교육 완료! 수고하셨어요</div>' : '') + '</div><div>';
     var last = '';
     data.steps.forEach(function (s) {
       var p = phaseOf(s.phase);
       if (s.phase !== last) { h += '<div class="phase" style="color:' + p.color + '">' + esc(p.name) + '</div>'; last = s.phase; }
-      h += '<div class="step"><div class="rail"><button data-toggle="' + s.no + '" aria-label="' + s.no + '번 완료 체크">' + dotHtml(s) + '</button><span class="ln"></span></div>' +
-        '<button class="card' + (done[s.no] ? ' done' : '') + '" data-open="' + s.no + '"><span class="t">' + esc(s.title) + '</span><span class="s">' + esc(s.summary) + '</span>' +
-        (s.warn ? '<span class="warn">주의 · ' + esc(s.warn) + '</span>' : '') + ((s.photos && s.photos.length) ? '<span class="ptag">사진 ' + s.photos.length + '장</span>' : '') + '</button></div>';
+      h += '<div class="step"><div class="rail"><button data-toggle="' + s.no + '" aria-label="' + s.no + '번 전체 체크">' + dotHtml(s) + '</button><span class="ln"></span></div>' +
+        '<button class="card' + (isDone(s) ? ' done' : '') + '" data-open="' + s.no + '"><span class="t">' + esc(s.title) + '</span><span class="s">' + esc(s.summary) + '</span>' +
+        (s.warn ? '<span class="warn">주의 · ' + esc(s.warn) + '</span>' : '') + '<span class="cnt">' + cnt(s) + ' / ' + (s.points || []).length + ' 익힘</span>' + ((s.photos && s.photos.length) ? '<span class="ptag">사진 ' + s.photos.length + '장</span>' : '') + '</button></div>';
     });
     var refs = data.references || [];
     var refHtml = refs.length ? '<section class="refs"><h2>참고 자료 (원본 PDF)</h2><p>매뉴얼은 아래 자료를 바탕으로 만들었어요. 누르면 원본이 열려요.</p>' + refs.map(function (r) {
       return '<a class="ref" href="' + esc(r.src) + '" target="_blank" rel="noopener"><span class="ic">PDF</span><span class="tx"><span class="nm">' + esc(r.name) + '</span><span class="dt">' + esc(r.date) + '</span><span class="ds">' + esc(r.desc) + '</span></span></a>';
     }).join('') + '</section>' : '';
-    h += '</div><p class="hint">동그라미를 누르면 완료 체크 · 카드를 누르면 자세히 보기</p>' + refHtml;
+    h += '</div><p class="hint">카드를 눌러 항목을 하나씩 체크 · 동그라미는 단계 전체 체크</p>' + refHtml;
     app.innerHTML = h;
   }
 
-  function renderDetail(no) {
+  function renderDetail(no, keep) {
     var i = data.steps.findIndex(function (s) { return s.no === no; });
     if (i < 0) { location.hash = ''; return; }
     var s = data.steps[i], p = phaseOf(s.phase), prev = data.steps[i - 1], next = data.steps[i + 1];
@@ -131,13 +158,16 @@
       '<div class="top"><button class="back" data-home>← 목록으로</button><span class="tag" style="color:' + p.color + '">' + esc(p.name) + ' · ' + s.no + ' / ' + data.steps.length + '</span></div>' +
       '<div class="detail-head">' + dotHtml(s) + '<h2>' + esc(s.title) + '</h2></div><p class="sub">' + esc(s.summary) + '</p>' +
       (s.warn ? '<div style="margin-top:14px"><span class="warn">주의 · ' + esc(s.warn) + '</span></div>' : '') +
-      '<div class="box"><h3>이렇게 하세요</h3><ol>' + (s.points || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div>' +
+      '<div class="box"><h3 class="h3row"><span>이렇게 하세요</span><span class="pc">' + cnt(s) + ' / ' + (s.points || []).length + '</span></h3><div class="chk">' + (s.points || []).map(function (t, j) {
+        var on = !!done[k(s.no, j)];
+        return '<button class="ci' + (on ? ' on' : '') + '" data-item="' + s.no + '-' + j + '" role="checkbox" aria-checked="' + on + '"><span class="cb">' + (on ? '✓' : '') + '</span><span class="ct"><span class="cn">' + (j + 1) + '.</span> ' + esc(t) + '</span></button>';
+      }).join('') + '</div></div>' +
       ((s.script && s.script.length) ? '<div class="box"><h3>이렇게 말하세요</h3>' + s.script.map(function (m) { return '<div class="say"><b>' + esc(m.when) + '</b><p>' + esc(m.text) + '</p></div>'; }).join('') + '</div>' : '') +
       ((s.notes && s.notes.length) ? '<div class="box"><h3>참고</h3><ul>' + s.notes.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' : '') +
       ((s.photos && s.photos.length) ? '<button class="pbtn" data-photos="' + s.no + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-8 7"/></svg>사진 자료 보기 (' + s.photos.length + '장)</button>' : '') +
-      '<div class="btns"><button class="btn primary" data-toggle="' + s.no + '">' + (done[s.no] ? '완료 취소' : '다 익혔어요 ✓') + '</button></div>' +
+      '<div class="btns"><button class="btn primary" data-toggle="' + s.no + '">' + (isDone(s) ? '체크 모두 해제' : '전부 익혔어요 ✓') + '</button></div>' +
       '<div class="btns"><button class="btn" ' + (prev ? 'data-open="' + prev.no + '"' : 'disabled') + '>← 이전</button><button class="btn" ' + (next ? 'data-open="' + next.no + '"' : 'disabled') + '>다음 →</button></div>';
-    window.scrollTo(0, 0);
+    if (!keep) window.scrollTo(0, 0);
   }
 
   var lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg'), lbCap = document.getElementById('lbCap'), lbView = document.getElementById('lbView'), lbPrev = document.getElementById('lbPrev'), lbNext = document.getElementById('lbNext');
@@ -164,26 +194,30 @@
     if (e.key === 'Escape') lbClose(); else if (e.key === 'ArrowLeft') lbPrev.click(); else if (e.key === 'ArrowRight') lbNext.click();
   });
 
-  function route() {
+  function route(keep) {
     if (!lb.hidden) lbClose();
     var m = location.hash.match(/^#step-(\d+)$/);
-    if (m) renderDetail(Number(m[1])); else renderList();
+    if (m) renderDetail(Number(m[1]), keep === true); else renderList();
   }
 
   app.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-toggle],[data-open],[data-home],[data-photos]');
+    var t = e.target.closest('[data-toggle],[data-open],[data-home],[data-photos],[data-item]');
     if (!t || t.disabled) return;
     if (t.hasAttribute('data-photos')) { lbOpen(t.getAttribute('data-photos')); return; }
-    if (t.hasAttribute('data-toggle')) { var no = t.getAttribute('data-toggle'); done[no] = !done[no]; if (!done[no]) delete done[no]; save(); route(); }
+    if (t.hasAttribute('data-item')) { var key = t.getAttribute('data-item'); if (done[key]) delete done[key]; else done[key] = true; save(); var y = window.scrollY; route(true); window.scrollTo(0, y); return; }
+    if (t.hasAttribute('data-toggle')) {
+      var st = data.steps.filter(function (x) { return String(x.no) === t.getAttribute('data-toggle'); })[0];
+      if (st) { setStep(st, !isDone(st)); save(); var y2 = window.scrollY; route(true); window.scrollTo(0, y2); }
+    }
     else if (t.hasAttribute('data-open')) { location.hash = 'step-' + t.getAttribute('data-open'); }
     else { location.hash = ''; }
   });
-  window.addEventListener('hashchange', route);
+  window.addEventListener('hashchange', function () { route(); });
 
   load();
   fetch('manual.json', { cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-    .then(function (j) { data = j; route(); })
+    .then(function (j) { data = j; migrate(); route(); })
     .catch(function () { app.innerHTML = '<p class="err">매뉴얼 내용을 불러오지 못했어요.<br>잠시 후 다시 열어주세요.</p>'; });
 })();
 </script>
