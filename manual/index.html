@@ -51,7 +51,8 @@
   .cp.ok { background: #7FD6A8; }
   .em { color: var(--accent); font-weight: 700; }
   .wn { color: var(--warn); font-weight: 700; }
-  .ci.on .em, .ci.on .wn { color: inherit; }
+  .rd { color: #FF6B6B; font-weight: 700; }
+  .ci.on .em, .ci.on .wn, .ci.on .rd { color: inherit; }
   .say p { margin: 0; font-size: 14px; line-height: 1.65; white-space: pre-line; }
   .pbtn { margin-top: 16px; width: 100%; min-height: 50px; border-radius: 12px; background: var(--card); border: 1px solid #3a3f4a; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 700; color: var(--accent); }
   .ptag { align-self: flex-start; font-size: 11px; color: var(--muted); border: 1px solid #3a3f4a; padding: 2px 8px; border-radius: 999px; }
@@ -123,7 +124,7 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function phaseOf(id) { for (var i = 0; i < data.phases.length; i++) if (data.phases[i].id === id) return data.phases[i]; return { name: '', color: '#FFD24A' }; }
-  function fmt(t) { return esc(t).replace(/\*\*(.+?)\*\*/g, '<b class="em">$1</b>').replace(/==(.+?)==/g, '<b class="wn">$1</b>'); }
+  function fmt(t) { return esc(t).replace(/\*\*(.+?)\*\*/g, '<b class="em">$1</b>').replace(/==(.+?)==/g, '<b class="wn">$1</b>').replace(/!!(.+?)!!/g, '<b class="rd">$1</b>'); }
   function copyText(txt, btn) {
     function ok() { btn.textContent = '복사됨 ✓'; btn.classList.add('ok'); setTimeout(function () { btn.textContent = '복사'; btn.classList.remove('ok'); }, 1500); }
     function fallback() {
