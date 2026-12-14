@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>신입교육 매뉴얼 · 꾸러기 수첩</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#121418; --card:#1C1F26; --line:#2A2E37; --text:#EDEFF3; --muted:#A3A9B5; --dim:#8C93A0; --accent:#FFD24A; --warn:#FFB27A; --warnBg:#2B211A; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Noto Sans KR', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 20px 20px 40px; }
+  .top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+  .back { color: var(--muted); font-size: 13px; text-decoration: none; display: flex; align-items: center; min-height: 44px; }
+  .badge { font-size: 12px; background: var(--accent); color: var(--bg); font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+  h1 { margin: 14px 0 6px; font-size: 28px; font-weight: 900; line-height: 1.25; }
+  .sub { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.5; }
+  .progress { margin: 20px 0; background: var(--card); border-radius: 14px; padding: 16px; }
+  .progress .row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 10px; }
+  .progress .row b { color: var(--accent); }
+  .bar { height: 8px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 999px; transition: width .3s; }
+  .phase { display: flex; align-items: center; gap: 8px; padding: 8px 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .06em; }
+  .phase::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .step { display: flex; gap: 12px; }
+  .rail { flex: none; width: 34px; display: flex; flex-direction: column; align-items: center; }
+  .dot { width: 34px; height: 34px; border-radius: 50%; border: 2px solid; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 900; }
+  .rail .ln { flex: 1; width: 2px; background: var(--line); min-height: 12px; }
+  .step:last-child .ln { visibility: hidden; }
+  .card { flex: 1; margin-bottom: 12px; background: var(--card); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 5px; transition: opacity .2s; }
+  .card.done { opacity: .55; }
+  .card .t { font-size: 15px; font-weight: 700; line-height: 1.4; }
+  .card .s { font-size: 13px; color: var(--muted); line-height: 1.55; }
+  .warn { align-self: flex-start; font-size: 12px; color: var(--warn); background: var(--warnBg); padding: 6px 10px; border-radius: 8px; line-height: 1.5; }
+  .hint { text-align: center; font-size: 12px; color: var(--dim); margin-top: 8px; }
+  /* 상세 */
+  .detail-head { display: flex; align-items: center; gap: 12px; margin: 10px 0 6px; }
+  .detail-head .dot { width: 40px; height: 40px; font-size: 16px; }
+  .detail-head h2 { margin: 0; font-size: 22px; font-weight: 900; line-height: 1.3; }
+  .tag { font-size: 12px; font-weight: 700; }
+  .box { background: var(--card); border-radius: 14px; padding: 16px; margin-top: 16px; }
+  .box h3 { margin: 0 0 10px; font-size: 13px; color: var(--muted); font-weight: 700; }
+  .box ol, .box ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.55; }
+  .say { border-left: 0; background: #23272F; border-radius: 10px; padding: 12px 14px; margin-top: 10px; }
+  .say:first-of-type { margin-top: 0; }
+  .say b { display: block; font-size: 12px; color: var(--accent); margin-bottom: 6px; }
+  .say p { margin: 0; font-size: 14px; line-height: 1.65; }
+  .pbtn { margin-top: 16px; width: 100%; min-height: 50px; border-radius: 12px; background: var(--card); border: 1px solid #3a3f4a; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 700; color: var(--accent); }
+  .ptag { align-self: flex-start; font-size: 11px; color: var(--muted); border: 1px solid #3a3f4a; padding: 2px 8px; border-radius: 999px; }
+  .lb { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.94); display: flex; flex-direction: column; }
+  .lb[hidden] { display: none; }
+  .lb-top { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; color: #fff; font-size: 14px; gap: 10px; }
+  .lb-top span { flex: 1; line-height: 1.4; }
+  .lb-x { min-width: 44px; min-height: 44px; font-size: 26px; color: #fff; display: flex; align-items: center; justify-content: center; }
+  .lb-view { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; display: flex; }
+  .lb-view img { margin: auto; max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+  .lb-view.zoom img { max-width: none; max-height: none; width: 220%; }
+  .lb-bot { display: flex; gap: 10px; padding: 10px 12px 16px; }
+  .lb-bot button { flex: 1; min-height: 48px; border-radius: 12px; background: #23272F; color: #fff; font-weight: 700; }
+  .lb-bot button[disabled] { opacity: .3; }
+  .lb-hint { text-align: center; color: #9aa0ab; font-size: 12px; padding-bottom: 4px; }
+  .btns { display: flex; gap: 10px; margin-top: 20px; }
+  .btn { flex: 1; min-height: 50px; border-radius: 12px; background: var(--card); font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+  .btn.primary { background: var(--accent); color: var(--bg); }
+  .btn[disabled] { opacity: .35; cursor: default; }
+  .err { padding: 40px 0; text-align: center; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="err">불러오는 중…</p></div>
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="사진 자료">
+  <div class="lb-top"><span id="lbCap"></span><button class="lb-x" id="lbX" aria-label="닫기">×</button></div>
+  <div class="lb-view" id="lbView"><img id="lbImg" alt=""></div>
+  <div class="lb-hint">사진을 누르면 크게 · 두 손가락으로 확대도 가능</div>
+  <div class="lb-bot"><button id="lbPrev">← 이전</button><button id="lbNext">다음 →</button></div>
+</div>
+<script>
+(function () {
+  var KEY = 'kkurogi-manual-done';
+  var app = document.getElementById('app');
+  var data = null, done = {};
+
+  function load() { try { done = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { done = {}; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function phaseOf(id) { for (var i = 0; i < data.phases.length; i++) if (data.phases[i].id === id) return data.phases[i]; return { name: '', color: '#FFD24A' }; }
+  function dotHtml(s, big) {
+    var c = phaseOf(s.phase).color, d = !!done[s.no];
+    return '<span class="dot" style="border-color:' + c + ';background:' + (d ? c : 'var(--bg)') + ';color:' + (d ? 'var(--bg)' : c) + '">' + (d ? '✓' : s.no) + '</span>';
+  }
+
+  function renderList() {
+    var total = data.steps.length, n = data.steps.filter(function (s) { return done[s.no]; }).length;
+    var home = data.homeUrl ? '<a class="back" href="' + esc(data.homeUrl) + '">← 꾸러기 수첩</a>' : '<span></span>';
+    var h = '<div class="top">' + home + '<span class="badge">신입용</span></div>' +
+      '<h1>' + esc(data.title) + '</h1><p class="sub">' + esc(data.subtitle) + '</p>' +
+      '<div class="progress"><div class="row"><span style="color:var(--muted)">교육 진행률</span><b>' + n + ' / ' + total + '</b></div>' +
+      '<div class="bar"><i style="width:' + (total ? n / total * 100 : 0) + '%"></i></div></div><div>';
+    var last = '';
+    data.steps.forEach(function (s) {
+      var p = phaseOf(s.phase);
+      if (s.phase !== last) { h += '<div class="phase" style="color:' + p.color + '">' + esc(p.name) + '</div>'; last = s.phase; }
+      h += '<div class="step"><div class="rail"><button data-toggle="' + s.no + '" aria-label="' + s.no + '번 완료 체크">' + dotHtml(s) + '</button><span class="ln"></span></div>' +
+        '<button class="card' + (done[s.no] ? ' done' : '') + '" data-open="' + s.no + '"><span class="t">' + esc(s.title) + '</span><span class="s">' + esc(s.summary) + '</span>' +
+        (s.warn ? '<span class="warn">주의 · ' + esc(s.warn) + '</span>' : '') + ((s.photos && s.photos.length) ? '<span class="ptag">사진 ' + s.photos.length + '장</span>' : '') + '</button></div>';
+    });
+    h += '</div><p class="hint">동그라미를 누르면 완료 체크 · 카드를 누르면 자세히 보기</p>';
+    app.innerHTML = h;
+  }
+
+  function renderDetail(no) {
+    var i = data.steps.findIndex(function (s) { return s.no === no; });
+    if (i < 0) { location.hash = ''; return; }
+    var s = data.steps[i], p = phaseOf(s.phase), prev = data.steps[i - 1], next = data.steps[i + 1];
+    app.innerHTML =
+      '<div class="top"><button class="back" data-home>← 목록으로</button><span class="tag" style="color:' + p.color + '">' + esc(p.name) + ' · ' + s.no + ' / ' + data.steps.length + '</span></div>' +
+      '<div class="detail-head">' + dotHtml(s) + '<h2>' + esc(s.title) + '</h2></div><p class="sub">' + esc(s.summary) + '</p>' +
+      (s.warn ? '<div style="margin-top:14px"><span class="warn">주의 · ' + esc(s.warn) + '</span></div>' : '') +
+      '<div class="box"><h3>이렇게 하세요</h3><ol>' + (s.points || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div>' +
+      ((s.script && s.script.length) ? '<div class="box"><h3>이렇게 말하세요</h3>' + s.script.map(function (m) { return '<div class="say"><b>' + esc(m.when) + '</b><p>' + esc(m.text) + '</p></div>'; }).join('') + '</div>' : '') +
+      ((s.notes && s.notes.length) ? '<div class="box"><h3>참고</h3><ul>' + s.notes.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' : '') +
+      ((s.photos && s.photos.length) ? '<button class="pbtn" data-photos="' + s.no + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-8 7"/></svg>사진 자료 보기 (' + s.photos.length + '장)</button>' : '') +
+      '<div class="btns"><button class="btn primary" data-toggle="' + s.no + '">' + (done[s.no] ? '완료 취소' : '다 익혔어요 ✓') + '</button></div>' +
+      '<div class="btns"><button class="btn" ' + (prev ? 'data-open="' + prev.no + '"' : 'disabled') + '>← 이전</button><button class="btn" ' + (next ? 'data-open="' + next.no + '"' : 'disabled') + '>다음 →</button></div>';
+    window.scrollTo(0, 0);
+  }
+
+  var lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg'), lbCap = document.getElementById('lbCap'), lbView = document.getElementById('lbView'), lbPrev = document.getElementById('lbPrev'), lbNext = document.getElementById('lbNext');
+  var lbList = [], lbIdx = 0;
+  function lbShow() {
+    var p = lbList[lbIdx];
+    lbView.classList.remove('zoom');
+    lbImg.src = p.src; lbImg.alt = p.caption || '';
+    lbCap.textContent = (lbIdx + 1) + ' / ' + lbList.length + '  ' + (p.caption || '');
+    lbPrev.disabled = lbIdx === 0; lbNext.disabled = lbIdx === lbList.length - 1;
+  }
+  function lbOpen(no) {
+    var st = data.steps.filter(function (x) { return String(x.no) === String(no); })[0];
+    if (!st || !st.photos || !st.photos.length) return;
+    lbList = st.photos; lbIdx = 0; lbShow(); lb.hidden = false; document.body.style.overflow = 'hidden';
+  }
+  function lbClose() { lb.hidden = true; lbImg.removeAttribute('src'); document.body.style.overflow = ''; }
+  document.getElementById('lbX').addEventListener('click', lbClose);
+  lbPrev.addEventListener('click', function () { if (lbIdx > 0) { lbIdx--; lbShow(); } });
+  lbNext.addEventListener('click', function () { if (lbIdx < lbList.length - 1) { lbIdx++; lbShow(); } });
+  lbImg.addEventListener('click', function () { lbView.classList.toggle('zoom'); });
+  document.addEventListener('keydown', function (e) {
+    if (lb.hidden) return;
+    if (e.key === 'Escape') lbClose(); else if (e.key === 'ArrowLeft') lbPrev.click(); else if (e.key === 'ArrowRight') lbNext.click();
+  });
+
+  function route() {
+    if (!lb.hidden) lbClose();
+    var m = location.hash.match(/^#step-(\d+)$/);
+    if (m) renderDetail(Number(m[1])); else renderList();
+  }
+
+  app.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-toggle],[data-open],[data-home],[data-photos]');
+    if (!t || t.disabled) return;
+    if (t.hasAttribute('data-photos')) { lbOpen(t.getAttribute('data-photos')); return; }
+    if (t.hasAttribute('data-toggle')) { var no = t.getAttribute('data-toggle'); done[no] = !done[no]; if (!done[no]) delete done[no]; save(); route(); }
+    else if (t.hasAttribute('data-open')) { location.hash = 'step-' + t.getAttribute('data-open'); }
+    else { location.hash = ''; }
+  });
+  window.addEventListener('hashchange', route);
+
+  load();
+  fetch('manual.json', { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (j) { data = j; route(); })
+    .catch(function () { app.innerHTML = '<p class="err">매뉴얼 내용을 불러오지 못했어요.<br>잠시 후 다시 열어주세요.</p>'; });
+})();
+</script>
+</body>
+</html>
