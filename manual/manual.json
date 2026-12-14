@@ -98,16 +98,8 @@
       "warn": "전날 과음 후 절대 운행 금지",
       "photos": [
         {
-          "src": "img/g5.jpg",
-          "caption": "복장 · 용모 체크리스트"
-        },
-        {
-          "src": "img/g6.jpg",
-          "caption": "기본 공구 목록"
-        },
-        {
-          "src": "img/g7.jpg",
-          "caption": "차량 운행 관리"
+          "src": "img/uniform.jpg",
+          "caption": "올바른 / 잘못된 복장 예시"
         }
       ]
     },
@@ -168,12 +160,7 @@
       ],
       "script": [],
       "warn": "박스 위 낙서 · 밟기 금지 (박스값 청구됨)",
-      "photos": [
-        {
-          "src": "img/g8.jpg",
-          "caption": "상 · 하차 및 품목별 적재 지침"
-        }
-      ]
+      "photos": []
     },
     {
       "no": 7,
@@ -255,16 +242,32 @@
       "warn": "모든 특이상황은 CS센터에 먼저 공유한 뒤 조치",
       "photos": [
         {
-          "src": "img/r1.jpg",
-          "caption": "문앞배송 처리 순서"
+          "src": "img/door1.jpg",
+          "caption": "부재중 문앞배송"
         },
         {
-          "src": "img/r2.jpg",
-          "caption": "무인 · 자택 배송 처리와 모바일 완결 사진 화면"
+          "src": "img/door2.jpg",
+          "caption": "문앞배송 예시 사진"
         },
         {
-          "src": "img/r3.jpg",
-          "caption": "기타 상황(전화불가 · 대기 · 주차 · 양중불가)"
+          "src": "img/inside.jpg",
+          "caption": "집 안 부재중 배송"
+        },
+        {
+          "src": "img/nocall.jpg",
+          "caption": "전화연락 불가 시"
+        },
+        {
+          "src": "img/wait15.jpg",
+          "caption": "도착 후 15분 대기"
+        },
+        {
+          "src": "img/parking.jpg",
+          "caption": "주차 문제"
+        },
+        {
+          "src": "img/elevator.jpg",
+          "caption": "엘리베이터에 안 실릴 때"
         }
       ]
     },
@@ -360,12 +363,28 @@
       "warn": "벽고정 안 할 때 면책 서명 필수",
       "photos": [
         {
-          "src": "img/g12.jpg",
-          "caption": "벽고정 안내와 벽시공 제품"
+          "src": "img/wall1.jpg",
+          "caption": "벽고정 — 전도 위험"
         },
         {
-          "src": "img/g13.jpg",
-          "caption": "벽시공 주의사항(나사 · 드릴 깊이 · 브라켓)"
+          "src": "img/wall-app.jpg",
+          "caption": "어플 벽고정 작업 / 미작업 등록"
+        },
+        {
+          "src": "img/wall2.jpg",
+          "caption": "벽시공 제품"
+        },
+        {
+          "src": "img/wall3.jpg",
+          "caption": "나사 · 드릴 깊이 · 브라켓"
+        },
+        {
+          "src": "img/wall4.jpg",
+          "caption": "레일 나사 수량"
+        },
+        {
+          "src": "img/wall5.jpg",
+          "caption": "서스펜션 레일 O링"
         }
       ]
     },
@@ -395,12 +414,20 @@
       "warn": "박스 · 아티클 사진 누락 금지",
       "photos": [
         {
-          "src": "img/g9.jpg",
-          "caption": "하자 접수 1 · 2 — 사진 찍는 법"
+          "src": "img/defect1.jpg",
+          "caption": "하자 접수 1 — 사진 3종"
         },
         {
-          "src": "img/g10.jpg",
-          "caption": "하자 접수 3 · 4 — 부품 누락 · 미조립 표기"
+          "src": "img/defect2.jpg",
+          "caption": "하자 접수 2 — 부품 부족"
+        },
+        {
+          "src": "img/defect3.jpg",
+          "caption": "하자 접수 3 — 부품 누락 표기"
+        },
+        {
+          "src": "img/defect4.jpg",
+          "caption": "하자 접수 4 — 미조립 표기"
         }
       ]
     },
@@ -427,12 +454,20 @@
       "warn": "수거 전 사진 필수",
       "photos": [
         {
-          "src": "img/g11.jpg",
-          "caption": "반품 — 수거 아티클 확인 불가 사례"
+          "src": "img/return1.jpg",
+          "caption": "수거 제품 아티클 확인 불가"
         },
         {
-          "src": "img/g14.jpg",
-          "caption": "반품 — 면책 사진 · 박스 낙서 금지"
+          "src": "img/return2.jpg",
+          "caption": "추가 수거 요청"
+        },
+        {
+          "src": "img/return3.jpg",
+          "caption": "면책 · 파손 우려 사진"
+        },
+        {
+          "src": "img/return4.jpg",
+          "caption": "박스 낙서 금지"
         }
       ]
     },
@@ -466,8 +501,8 @@
       "warn": "서명은 반드시 고객과 함께 확인 후",
       "photos": [
         {
-          "src": "img/r2.jpg",
-          "caption": "모바일 완결등록 사진 화면"
+          "src": "img/complete-photo.jpg",
+          "caption": "모바일 완결 사진 등록 (최대 10장)"
         }
       ]
     },
@@ -496,12 +531,12 @@
       "warn": "배선 작업은 전기공사 자격자만",
       "photos": [
         {
-          "src": "img/r4.jpg",
-          "caption": "조명 · 천정등 작업 처리 순서"
+          "src": "img/light-mobile.jpg",
+          "caption": "모바일 오더에서 조명 품목 확인"
         },
         {
-          "src": "img/r5.jpg",
-          "caption": "사다리차 작업 처리와 전표 양식"
+          "src": "img/light-hglis.jpg",
+          "caption": "HGLIS 주문현황 화면"
         }
       ]
     },
@@ -523,6 +558,20 @@
       ],
       "warn": "감정적 맞대응 금지",
       "photos": []
+    }
+  ],
+  "references": [
+    {
+      "name": "_이케아_고객응대_기본코멘트_250925.pdf",
+      "date": "2025.09.25",
+      "desc": "이케아 배송&조립 업무가이드 (기본업무절차 · 행동지침 · 하자/반품 · 벽고정 · 고객응대 멘트)",
+      "src": "docs/ikea-guide-250925.pdf"
+    },
+    {
+      "name": "_이케아_참고사항_교육자료_240627.pdf",
+      "date": "2024.06.27",
+      "desc": "현대글로비스 이케아 고양점 프로세스 가이드 (문앞 · 무인배송 · 기타상황 · 조명 · 사다리차)",
+      "src": "docs/ikea-reference-240627.pdf"
     }
   ]
 }

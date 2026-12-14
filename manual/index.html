@@ -61,6 +61,15 @@
   .lb-bot button { flex: 1; min-height: 48px; border-radius: 12px; background: #23272F; color: #fff; font-weight: 700; }
   .lb-bot button[disabled] { opacity: .3; }
   .lb-hint { text-align: center; color: #9aa0ab; font-size: 12px; padding-bottom: 4px; }
+  .refs { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 18px; }
+  .refs h2 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+  .refs > p { margin: 0 0 12px; font-size: 12px; color: var(--dim); }
+  .ref { display: flex; gap: 12px; align-items: center; background: var(--card); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; text-decoration: none; color: var(--text); min-height: 44px; }
+  .ref .ic { flex: none; width: 36px; height: 44px; border-radius: 6px; background: #3a2324; color: #ff8a80; font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  .ref .tx { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .ref .nm { font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+  .ref .ds { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .ref .dt { font-size: 12px; color: var(--accent); }
   .btns { display: flex; gap: 10px; margin-top: 20px; }
   .btn { flex: 1; min-height: 50px; border-radius: 12px; background: var(--card); font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; }
   .btn.primary { background: var(--accent); color: var(--bg); }
@@ -106,7 +115,11 @@
         '<button class="card' + (done[s.no] ? ' done' : '') + '" data-open="' + s.no + '"><span class="t">' + esc(s.title) + '</span><span class="s">' + esc(s.summary) + '</span>' +
         (s.warn ? '<span class="warn">주의 · ' + esc(s.warn) + '</span>' : '') + ((s.photos && s.photos.length) ? '<span class="ptag">사진 ' + s.photos.length + '장</span>' : '') + '</button></div>';
     });
-    h += '</div><p class="hint">동그라미를 누르면 완료 체크 · 카드를 누르면 자세히 보기</p>';
+    var refs = data.references || [];
+    var refHtml = refs.length ? '<section class="refs"><h2>참고 자료 (원본 PDF)</h2><p>매뉴얼은 아래 자료를 바탕으로 만들었어요. 누르면 원본이 열려요.</p>' + refs.map(function (r) {
+      return '<a class="ref" href="' + esc(r.src) + '" target="_blank" rel="noopener"><span class="ic">PDF</span><span class="tx"><span class="nm">' + esc(r.name) + '</span><span class="dt">' + esc(r.date) + '</span><span class="ds">' + esc(r.desc) + '</span></span></a>';
+    }).join('') + '</section>' : '';
+    h += '</div><p class="hint">동그라미를 누르면 완료 체크 · 카드를 누르면 자세히 보기</p>' + refHtml;
     app.innerHTML = h;
   }
 
