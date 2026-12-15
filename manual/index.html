@@ -95,6 +95,34 @@
   .plink { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); font-size: 13px; font-weight: 700; text-decoration: none; }
   .rlink { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 11px; border-radius: 999px; background: #1f2a3d; color: #8FB8FF; font-size: 12px; font-weight: 700; }
   .nref { margin-top: 6px; }
+  .qcard { display: flex; align-items: center; gap: 12px; margin: 4px 0 18px 46px; padding: 12px 14px; border-radius: 14px; border: 1.5px dashed var(--pc); background: #171a20; text-decoration: none; color: var(--text); min-height: 44px; }
+  .qcard.pass { border-style: solid; }
+  .qcard .qi { flex: none; width: 32px; height: 32px; border-radius: 9px; background: var(--pc); color: var(--bg); font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  .qcard .qt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .qcard .qt b { font-size: 15px; }
+  .qcard .qt span { font-size: 12px; color: var(--muted); }
+  .qcard .qgo { font-size: 22px; color: var(--pc); }
+  .qprog { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; margin: 14px 0 12px; }
+  .qprog i { display: block; height: 100%; border-radius: 999px; }
+  .qnum { margin: 0; font-size: 13px; color: var(--muted); }
+  .qq { margin: 8px 0 16px; font-size: 20px; font-weight: 900; line-height: 1.4; }
+  .qopts { display: flex; flex-direction: column; gap: 10px; }
+  .qo { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 12px; background: var(--card); border: 1.5px solid transparent; font-size: 15px; line-height: 1.5; min-height: 52px; width: 100%; }
+  .qo .qk { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #2A2E37; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; }
+  .qo.right { border-color: #7FD6A8; background: #17291f; }
+  .qo.right .qk { background: #7FD6A8; color: var(--bg); }
+  .qo.wrong { border-color: #FF6B6B; background: #2c1819; }
+  .qo.wrong .qk { background: #FF6B6B; color: var(--bg); }
+  .qo.dim { opacity: .45; }
+  .qfb { margin-top: 14px; padding: 14px; border-radius: 12px; }
+  .qfb.ok { background: #17291f; } .qfb.no { background: #2c1819; }
+  .qfb b { font-size: 15px; } .qfb.ok b { color: #7FD6A8; } .qfb.no b { color: #FF8A80; }
+  .qfb p { margin: 6px 0 0; font-size: 14px; line-height: 1.6; color: var(--text); }
+  .qend { text-align: center; padding: 30px 0 10px; }
+  .qscore { font-size: 52px; font-weight: 900; color: #FF8A80; }
+  .qscore.ok { color: #7FD6A8; }
+  .qmsg { font-size: 15px; color: var(--text); line-height: 1.6; }
+  .row2 { flex-wrap: wrap; gap: 6px; }
   .tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
   .tool { background: var(--card); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; }
   .tool img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 8px; display: block; }
@@ -118,9 +146,12 @@
 (function () {
   var KEY = 'kkurogi-manual-done';
   var app = document.getElementById('app');
-  var data = null, done = {};
+  var QKEY = 'kkurogi-manual-quiz';
+  var data = null, done = {}, qres = {}, qs = null;
 
   function load() { try { done = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { done = {}; } }
+  function loadQ() { try { qres = JSON.parse(localStorage.getItem(QKEY) || '{}') || {}; } catch (e) { qres = {}; } }
+  function saveQ() { try { localStorage.setItem(QKEY, JSON.stringify(qres)); } catch (e) {} }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function phaseOf(id) { for (var i = 0; i < data.phases.length; i++) if (data.phases[i].id === id) return data.phases[i]; return { name: '', color: '#FFD24A' }; }
@@ -161,21 +192,23 @@
     var total = data.steps.length, n = data.steps.filter(isDone).length;
     var ti = 0, ni = 0; data.steps.forEach(function (s) { ti += (s.points || []).length; ni += cnt(s); });
     var home = data.homeUrl ? '<a class="back" href="' + esc(data.homeUrl) + '">← 꾸러기 수첩</a>' : '<span></span>';
-    var all = ti > 0 && ni === ti;
+    var qids = quizIds(), qp = qids.filter(function (id) { return qres[id] && qres[id].pass; }).length;
+    var all = ti > 0 && ni === ti && qp === qids.length;
     var h = '<div class="top">' + home + '<span class="badge">신입용</span></div>' +
       '<h1>' + esc(data.title) + '</h1><p class="sub">' + esc(data.subtitle) + '</p>' +
       '<div class="progress' + (all ? ' all' : '') + '"><div class="row"><span style="color:var(--muted)">교육 진행률</span><b>' + Math.round(ti ? ni / ti * 100 : 0) + '%</b></div>' +
       '<div class="bar"><i style="width:' + (ti ? ni / ti * 100 : 0) + '%"></i></div>' +
-      '<div class="row2"><span>항목 ' + ni + ' / ' + ti + '</span><span>단계 ' + n + ' / ' + total + '</span></div>' +
+      '<div class="row2"><span>항목 ' + ni + ' / ' + ti + '</span><span>단계 ' + n + ' / ' + total + '</span><span>퀴즈 ' + qp + ' / ' + qids.length + '</span></div>' +
       (all ? '<div class="allok">전체 교육 완료! 수고하셨어요</div>' : '') + '</div><div>';
     var last = '';
     data.steps.forEach(function (s) {
       var p = phaseOf(s.phase);
-      if (s.phase !== last) { h += '<div class="phase" style="color:' + p.color + '">' + esc(p.name) + '</div>'; last = s.phase; }
+      if (s.phase !== last) { if (last) h += quizCard(last); h += '<div class="phase" style="color:' + p.color + '">' + esc(p.name) + '</div>'; last = s.phase; }
       h += '<div class="step"><div class="rail"><button data-toggle="' + s.no + '" aria-label="' + s.no + '번 전체 체크">' + dotHtml(s) + '</button><span class="ln"></span></div>' +
         '<button class="card' + (isDone(s) ? ' done' : '') + '" data-open="' + s.no + '"><span class="t">' + esc(s.title) + '</span><span class="s">' + esc(s.summary) + '</span>' +
         (s.warn ? '<span class="warn">주의 · ' + esc(s.warn) + '</span>' : '') + '<span class="cnt">' + cnt(s) + ' / ' + (s.points || []).length + ' 익힘</span>' + ((s.photos && s.photos.length) ? '<span class="ptag">사진 ' + s.photos.length + '장</span>' : '') + '</button></div>';
     });
+    if (last) h += quizCard(last);
     var refs = data.references || [];
     var refHtml = refs.length ? '<section class="refs"><h2>참고 자료 (원본 PDF)</h2><p>매뉴얼은 아래 자료를 바탕으로 만들었어요. 누르면 원본이 열려요.</p>' + refs.map(function (r) {
       return '<a class="ref" href="' + esc(r.src) + '" target="_blank" rel="noopener"><span class="ic">PDF</span><span class="tx"><span class="nm">' + esc(r.name) + '</span><span class="dt">' + esc(r.date) + '</span><span class="ds">' + esc(r.desc) + '</span></span></a>';
@@ -201,6 +234,7 @@
       ((s.script && s.script.length) ? '<div class="box"><h3>이렇게 말하세요</h3>' + s.script.map(function (m, j) { return '<div class="say"><div class="sayh"><b>' + esc(m.when) + '</b><button class="cp" data-copy="' + s.no + '-' + j + '">복사</button></div><p>' + esc(m.text) + '</p></div>'; }).join('') + '</div>' : '') +
       ((s.notes && s.notes.length) ? '<div class="box"><h3>참고</h3><ul>' + s.notes.map(function (t, j) { var rb = refBtn(s, 'n' + j); return '<li>' + fmt(t) + (rb ? '<div class="nref">' + rb + '</div>' : '') + '</li>'; }).join('') + '</ul></div>' : '') +
       ((s.photos && s.photos.length) ? '<button class="pbtn" data-photos="' + s.no + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-8 7"/></svg>이 단계 사진 전체 보기 (' + s.photos.length + '장)</button>' : '') +
+      ((!next || next.phase !== s.phase) && data.quizzes && data.quizzes[s.phase] ? '<div style="margin-top:16px">' + quizCard(s.phase) + '</div>' : '') +
       '<div class="btns"><button class="btn primary" data-toggle="' + s.no + '">' + (isDone(s) ? '체크 모두 해제' : '전부 익혔어요 ✓') + '</button></div>' +
       '<div class="btns"><button class="btn" ' + (prev ? 'data-open="' + prev.no + '"' : 'disabled') + '>← 이전</button><button class="btn" ' + (next ? 'data-open="' + next.no + '"' : 'disabled') + '>다음 →</button></div>';
     if (!keep) window.scrollTo(0, 0);
@@ -242,15 +276,62 @@
     app.innerHTML = h; window.scrollTo(0, 0);
   }
 
+  function quizIds() { return data.phases.map(function (p) { return p.id; }).filter(function (id) { return data.quizzes && data.quizzes[id] && data.quizzes[id].length; }); }
+  function quizCard(pid) {
+    var p = phaseOf(pid), qz = (data.quizzes || {})[pid]; if (!qz || !qz.length) return '';
+    var r = qres[pid] || {}, pass = !!r.pass;
+    return '<a class="qcard' + (pass ? ' pass' : '') + '" href="#quiz-' + pid + '" style="--pc:' + p.color + '"><span class="qi">' + (pass ? '✓' : 'Q') + '</span><span class="qt"><b>' + esc(p.name) + ' 퀴즈</b><span>' + qz.length + '문제 · ' + (pass ? '통과 완료' : (r.best != null ? '최고 ' + r.best + ' / ' + qz.length + ' · 다시 도전' : '배운 내용 확인하기')) + '</span></span><span class="qgo">›</span></a>';
+  }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function startQuiz(pid, only) {
+    var qz = data.quizzes[pid];
+    var idxs = only && only.length ? only : qz.map(function (_, i) { return i; });
+    qs = { pid: pid, list: shuffle(idxs).map(function (i) { return { i: i, order: shuffle(qz[i].options.map(function (_, k) { return k; })) }; }), at: 0, picked: null, right: 0, wrong: [], retry: !!(only && only.length) };
+  }
+  function renderQuiz(pid) {
+    var qz = (data.quizzes || {})[pid]; if (!qz) { location.hash = ''; return; }
+    if (!qs || qs.pid !== pid) startQuiz(pid);
+    var p = phaseOf(pid), h = '<div class="top"><button class="back" data-home>← 목록으로</button><span class="tag" style="color:' + p.color + '">' + esc(p.name) + ' 퀴즈</span></div>';
+    if (qs.at >= qs.list.length) {
+      var total = qs.list.length, ok = qs.right === total;
+      if (!qs.retry) { var r = qres[pid] || {}; r.best = Math.max(r.best || 0, qs.right); if (ok) r.pass = true; qres[pid] = r; saveQ(); }
+      else if (ok) { var r2 = qres[pid] || {}; r2.pass = true; r2.best = qz.length; qres[pid] = r2; saveQ(); }
+      h += '<div class="qend"><div class="qscore' + (ok ? ' ok' : '') + '">' + qs.right + ' / ' + total + '</div>' +
+        (ok ? '<p class="qmsg">통과! ' + esc(p.name) + ' 내용을 확실히 익혔어요.</p>' : '<p class="qmsg">틀린 문제 ' + qs.wrong.length + '개가 있어요. 다시 풀어서 통과해 보세요.</p>') + '</div>' +
+        '<div class="btns">' + (ok ? '<button class="btn primary" data-home>목록으로</button>' : '<button class="btn primary" data-qretry>틀린 문제 다시 풀기</button>') + '<button class="btn" data-qrestart>처음부터</button></div>';
+      app.innerHTML = h; window.scrollTo(0, 0); return;
+    }
+    var cur = qs.list[qs.at], q = qz[cur.i];
+    h += '<div class="qprog"><i style="width:' + (qs.at / qs.list.length * 100) + '%;background:' + p.color + '"></i></div>' +
+      '<p class="qnum">문제 ' + (qs.at + 1) + ' / ' + qs.list.length + (qs.retry ? ' · 오답 다시 풀기' : '') + '</p><h2 class="qq">' + esc(q.q) + '</h2><div class="qopts">';
+    cur.order.forEach(function (k, n) {
+      var cls = '';
+      if (qs.picked != null) { if (k === q.answer) cls = ' right'; else if (k === qs.picked) cls = ' wrong'; else cls = ' dim'; }
+      h += '<button class="qo' + cls + '" data-qpick="' + k + '"' + (qs.picked != null ? ' disabled' : '') + '><span class="qk">' + 'ABCD'.charAt(n) + '</span><span>' + esc(q.options[k]) + '</span></button>';
+    });
+    h += '</div>';
+    if (qs.picked != null) {
+      var good = qs.picked === q.answer;
+      h += '<div class="qfb ' + (good ? 'ok' : 'no') + '"><b>' + (good ? '정답이에요!' : '아쉬워요, 정답은 따로 표시했어요.') + '</b><p>' + esc(q.explain) + '</p></div>' +
+        '<div class="btns"><button class="btn primary" data-qnext>' + (qs.at + 1 < qs.list.length ? '다음 문제 →' : '결과 보기') + '</button></div>';
+    }
+    app.innerHTML = h;
+  }
+
   function route(keep) {
     if (!lb.hidden) lbClose();
     var m = location.hash.match(/^#step-(\d+)$/);
-    if (m) renderDetail(Number(m[1]), keep === true); else if (location.hash === '#tools') renderTools(); else renderList();
+    var mq = location.hash.match(/^#quiz-([a-z]+)$/);
+    if (m) renderDetail(Number(m[1]), keep === true); else if (mq) renderQuiz(mq[1]); else if (location.hash === '#tools') renderTools(); else renderList();
   }
 
   app.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-toggle],[data-open],[data-home],[data-photos],[data-item],[data-copy],[data-lphotos],[data-tool],[data-back],[data-ref]');
+    var t = e.target.closest('[data-toggle],[data-open],[data-home],[data-photos],[data-item],[data-copy],[data-lphotos],[data-tool],[data-back],[data-ref],[data-qpick],[data-qnext],[data-qretry],[data-qrestart]');
     if (!t || t.disabled) return;
+    if (t.hasAttribute('data-qpick')) { if (qs && qs.picked == null) { qs.picked = Number(t.getAttribute('data-qpick')); var cq = data.quizzes[qs.pid][qs.list[qs.at].i]; if (qs.picked === cq.answer) qs.right++; else qs.wrong.push(qs.list[qs.at].i); var yy = window.scrollY; renderQuiz(qs.pid); window.scrollTo(0, yy); } return; }
+    if (t.hasAttribute('data-qnext')) { qs.at++; qs.picked = null; renderQuiz(qs.pid); window.scrollTo(0, 0); return; }
+    if (t.hasAttribute('data-qretry')) { startQuiz(qs.pid, qs.wrong); renderQuiz(qs.pid); window.scrollTo(0, 0); return; }
+    if (t.hasAttribute('data-qrestart')) { startQuiz(qs.pid); renderQuiz(qs.pid); window.scrollTo(0, 0); return; }
     if (t.hasAttribute('data-ref')) { var rp = t.getAttribute('data-ref').split('|'); var sr = data.steps.filter(function (x) { return String(x.no) === rp[0]; })[0]; if (sr) lbOpenList(sr.refs[rp[1]].map(function (i) { return sr.photos[i]; }).filter(Boolean), 0); return; }
     if (t.hasAttribute('data-lphotos')) { var lp = t.getAttribute('data-lphotos').split('-'); var sl = data.steps.filter(function (x) { return String(x.no) === lp[0]; })[0]; if (sl) lbOpenList(sl.links[Number(lp[1])].photos, 0); return; }
     if (t.hasAttribute('data-tool')) { var tp = t.getAttribute('data-tool').split('-'); var gg = data.tools[Number(tp[0])]; lbOpenList(gg.items.map(function (x) { return { src: x.img, caption: x.name }; }), Number(tp[1])); return; }
@@ -265,9 +346,9 @@
     else if (t.hasAttribute('data-open')) { location.hash = 'step-' + t.getAttribute('data-open'); }
     else { location.hash = ''; }
   });
-  window.addEventListener('hashchange', function () { route(); });
+  window.addEventListener('hashchange', function () { if (/^#quiz-/.test(location.hash)) qs = null; route(); });
 
-  load();
+  load(); loadQ();
   fetch('manual.json', { cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw 0; return r.json(); })
     .then(function (j) { data = j; migrate(); route(); })
