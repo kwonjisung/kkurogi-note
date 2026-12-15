@@ -123,6 +123,18 @@
   .qscore.ok { color: #7FD6A8; }
   .qmsg { font-size: 15px; color: var(--text); line-height: 1.6; }
   .row2 { flex-wrap: wrap; gap: 6px; }
+  .qpass { display: flex; align-items: center; gap: 14px; background: #17291f; border: 1.5px solid #7FD6A8; border-radius: 14px; padding: 14px 16px; margin-top: 16px; }
+  .qpb { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #7FD6A8; color: var(--bg); font-size: 20px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  .qpass b { display: block; font-size: 16px; color: #7FD6A8; }
+  .qpass span { font-size: 13px; color: var(--muted); }
+  .qrev { background: var(--card); border-radius: 14px; padding: 16px; margin-top: 14px; }
+  .qrev h3 { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+  .qri { padding: 10px 0; border-top: 1px solid var(--line); }
+  .qri:first-of-type { border-top: 0; padding-top: 0; }
+  .qrq { margin: 0 0 6px; font-size: 14px; line-height: 1.5; font-weight: 700; }
+  .qrq span { color: var(--accent); margin-right: 6px; }
+  .qra { margin: 0; font-size: 14px; line-height: 1.5; color: #7FD6A8; display: flex; gap: 6px; }
+  .qra .ck { flex: none; font-weight: 900; }
   .tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
   .tool { background: var(--card); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; }
   .tool img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 8px; display: block; }
@@ -280,7 +292,7 @@
   function quizCard(pid) {
     var p = phaseOf(pid), qz = (data.quizzes || {})[pid]; if (!qz || !qz.length) return '';
     var r = qres[pid] || {}, pass = !!r.pass;
-    return '<a class="qcard' + (pass ? ' pass' : '') + '" href="#quiz-' + pid + '" style="--pc:' + p.color + '"><span class="qi">' + (pass ? '✓' : 'Q') + '</span><span class="qt"><b>' + esc(p.name) + ' 퀴즈</b><span>' + qz.length + '문제 · ' + (pass ? '통과 완료' : (r.best != null ? '최고 ' + r.best + ' / ' + qz.length + ' · 다시 도전' : '배운 내용 확인하기')) + '</span></span><span class="qgo">›</span></a>';
+    return '<a class="qcard' + (pass ? ' pass' : '') + '" href="#quiz-' + pid + '" style="--pc:' + p.color + '"><span class="qi">' + (pass ? '✓' : 'Q') + '</span><span class="qt"><b>' + esc(p.name) + ' 퀴즈</b><span>' + qz.length + '문제 · ' + (pass ? '통과 완료 · ' + esc(r.passedAt || '') + ' · 정답 기록 보기' : (r.best != null ? '최고 ' + r.best + ' / ' + qz.length + ' · 다시 도전' : '배운 내용 확인하기')) + '</span></span><span class="qgo">›</span></a>';
   }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function startQuiz(pid, only) {
@@ -288,16 +300,40 @@
     var idxs = only && only.length ? only : qz.map(function (_, i) { return i; });
     qs = { pid: pid, list: shuffle(idxs).map(function (i) { return { i: i, order: shuffle(qz[i].options.map(function (_, k) { return k; })) }; }), at: 0, picked: null, right: 0, wrong: [], retry: !!(only && only.length) };
   }
+  function nowStr() { var d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '.' + z(d.getMonth() + 1) + '.' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); }
+  function reviewHtml(pid) {
+    var qz = data.quizzes[pid];
+    return '<div class="qrev"><h3>정답 기록</h3>' + qz.map(function (q, i) {
+      return '<div class="qri"><p class="qrq"><span>Q' + (i + 1) + '</span>' + esc(q.q) + '</p><p class="qra"><span class="ck">✓</span>' + esc(q.options[q.answer]) + '</p></div>';
+    }).join('') + '</div>';
+  }
+  function passBanner(pid) {
+    var r = qres[pid] || {}, qz = data.quizzes[pid];
+    return '<div class="qpass"><div class="qpb">✓</div><div><b>퀴즈 통과 완료</b><span>' + qz.length + ' / ' + qz.length + ' 전부 정답' + (r.passedAt ? ' · ' + esc(r.passedAt) : '') + '</span></div></div>';
+  }
   function renderQuiz(pid) {
     var qz = (data.quizzes || {})[pid]; if (!qz) { location.hash = ''; return; }
-    if (!qs || qs.pid !== pid) startQuiz(pid);
     var p = phaseOf(pid), h = '<div class="top"><button class="back" data-home>← 목록으로</button><span class="tag" style="color:' + p.color + '">' + esc(p.name) + ' 퀴즈</span></div>';
+    if (!qs || qs.pid !== pid) {
+      if (qres[pid] && qres[pid].pass) {
+        h += '<h2 class="qq" style="margin-top:14px">' + esc(p.name) + ' 퀴즈</h2>' + passBanner(pid) + reviewHtml(pid) +
+          '<div class="btns"><button class="btn primary" data-home>목록으로</button><button class="btn" data-qrestart data-qpid="' + pid + '">다시 풀어보기</button></div>';
+        app.innerHTML = h; window.scrollTo(0, 0); return;
+      }
+      startQuiz(pid);
+    }
     if (qs.at >= qs.list.length) {
       var total = qs.list.length, ok = qs.right === total;
-      if (!qs.retry) { var r = qres[pid] || {}; r.best = Math.max(r.best || 0, qs.right); if (ok) r.pass = true; qres[pid] = r; saveQ(); }
-      else if (ok) { var r2 = qres[pid] || {}; r2.pass = true; r2.best = qz.length; qres[pid] = r2; saveQ(); }
+      if (!qs.saved) {
+        qs.saved = true;
+        var r = qres[pid] || {};
+        if (!qs.retry) r.best = Math.max(r.best || 0, qs.right); else if (ok) r.best = qz.length;
+        if (ok) { r.pass = true; r.passedAt = nowStr(); }
+        qres[pid] = r; saveQ();
+      }
       h += '<div class="qend"><div class="qscore' + (ok ? ' ok' : '') + '">' + qs.right + ' / ' + total + '</div>' +
         (ok ? '<p class="qmsg">통과! ' + esc(p.name) + ' 내용을 확실히 익혔어요.</p>' : '<p class="qmsg">틀린 문제 ' + qs.wrong.length + '개가 있어요. 다시 풀어서 통과해 보세요.</p>') + '</div>' +
+        (ok ? passBanner(pid) + reviewHtml(pid) : '') +
         '<div class="btns">' + (ok ? '<button class="btn primary" data-home>목록으로</button>' : '<button class="btn primary" data-qretry>틀린 문제 다시 풀기</button>') + '<button class="btn" data-qrestart>처음부터</button></div>';
       app.innerHTML = h; window.scrollTo(0, 0); return;
     }
@@ -331,7 +367,7 @@
     if (t.hasAttribute('data-qpick')) { if (qs && qs.picked == null) { qs.picked = Number(t.getAttribute('data-qpick')); var cq = data.quizzes[qs.pid][qs.list[qs.at].i]; if (qs.picked === cq.answer) qs.right++; else qs.wrong.push(qs.list[qs.at].i); var yy = window.scrollY; renderQuiz(qs.pid); window.scrollTo(0, yy); } return; }
     if (t.hasAttribute('data-qnext')) { qs.at++; qs.picked = null; renderQuiz(qs.pid); window.scrollTo(0, 0); return; }
     if (t.hasAttribute('data-qretry')) { startQuiz(qs.pid, qs.wrong); renderQuiz(qs.pid); window.scrollTo(0, 0); return; }
-    if (t.hasAttribute('data-qrestart')) { startQuiz(qs.pid); renderQuiz(qs.pid); window.scrollTo(0, 0); return; }
+    if (t.hasAttribute('data-qrestart')) { var rp2 = t.getAttribute('data-qpid') || (qs && qs.pid); startQuiz(rp2); renderQuiz(rp2); window.scrollTo(0, 0); return; }
     if (t.hasAttribute('data-ref')) { var rp = t.getAttribute('data-ref').split('|'); var sr = data.steps.filter(function (x) { return String(x.no) === rp[0]; })[0]; if (sr) lbOpenList(sr.refs[rp[1]].map(function (i) { return sr.photos[i]; }).filter(Boolean), 0); return; }
     if (t.hasAttribute('data-lphotos')) { var lp = t.getAttribute('data-lphotos').split('-'); var sl = data.steps.filter(function (x) { return String(x.no) === lp[0]; })[0]; if (sl) lbOpenList(sl.links[Number(lp[1])].photos, 0); return; }
     if (t.hasAttribute('data-tool')) { var tp = t.getAttribute('data-tool').split('-'); var gg = data.tools[Number(tp[0])]; lbOpenList(gg.items.map(function (x) { return { src: x.img, caption: x.name }; }), Number(tp[1])); return; }
