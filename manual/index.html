@@ -172,6 +172,35 @@
   .nform input { font: inherit; font-size: 17px; padding: 12px 14px; border-radius: 10px; border: 1.5px solid #3a3f4a; background: var(--bg); color: var(--text); min-height: 48px; }
   .nform input:focus { outline: none; border-color: var(--accent); }
   .nform .btn { flex: none; }
+  .sxs { margin: 0 -20px; }
+  .sx { position: relative; }
+  .sx-stick { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; padding: 22px 20px 14px; overflow: hidden;
+    background: radial-gradient(120% 60% at 50% 55%, color-mix(in srgb, var(--pc) 14%, transparent), transparent 70%); }
+  .sx-head { text-align: center; }
+  .sx-k { font-size: 12px; font-weight: 700; color: var(--pc); letter-spacing: .02em; }
+  .sx-head h2 { margin: 4px 0 4px; font-size: 34px; font-weight: 900; line-height: 1.15; }
+  .sx-head p { margin: 0; font-size: 14px; color: var(--muted); }
+  .sx-stage { position: relative; flex: 1; perspective: 900px; min-height: 300px; }
+  .sc { position: absolute; left: 50%; top: 50%; width: min(100%, 400px); transform: translate3d(-50%, -50%, 0); will-change: transform, opacity; transform-style: preserve-3d; pointer-events: none; }
+  .sc.act { pointer-events: auto; }
+  .sc-in { background: var(--card); border: 1.5px solid #2f343e; border: 1.5px solid color-mix(in srgb, var(--pc) 45%, transparent); border-radius: 20px; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 8px; }
+  .sc-in.done { border-color: var(--pc); }
+  .sc-top { display: flex; align-items: center; gap: 10px; }
+  .sc-no { font-size: 12px; font-weight: 900; color: var(--pc); letter-spacing: .06em; flex: 1; }
+  .sc-cnt { font-size: 12px; color: var(--dim); }
+  .sc-in h3 { margin: 2px 0 0; font-size: 21px; font-weight: 900; line-height: 1.3; }
+  .sc-in p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.55; }
+  .sc-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sc-tags:empty { display: none; }
+  .sc-bar { height: 5px; border-radius: 999px; background: var(--line); overflow: hidden; }
+  .sc-bar i { display: block; height: 100%; background: var(--pc); }
+  .sc-open { margin-top: 4px; min-height: 46px; border-radius: 12px; background: var(--pc); color: var(--bg); font-weight: 900; font-size: 15px; text-align: center; }
+  .sc-quiz .qcard { margin: 6px 0 0; }
+  .sx-dots { display: flex; justify-content: center; gap: 6px; padding: 8px 0 4px; flex-wrap: wrap; }
+  .sx-dot { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; }
+  .sx-dot::before { content: ''; width: 8px; height: 8px; border-radius: 999px; background: var(--line); transition: width .2s, background .2s; }
+  .sx-dot.on::before { width: 22px; background: var(--pc); }
+  .sx-hint { margin: 0; text-align: center; font-size: 11px; color: var(--dim); }
   .tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
   .tool { background: var(--card); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; }
   .tool img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 8px; display: block; }
@@ -197,7 +226,7 @@
   var data = null, done = {}, qres = {}, qs = null;
 
   var UKEY = 'kkurogi-manual-user', IKEY = 'kkurogi-manual-intro';
-  var user = null, syncState = '', pushT = null, introPage = 0;
+  var user = null, syncState = '', pushT = null, introPage = 0, listY = 0;
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function parse(v) { try { return JSON.parse(v || '{}') || {}; } catch (e) { return {}; } }
@@ -271,6 +300,72 @@
     return '<span class="dot" style="border-color:' + c + ';background:' + (d ? c : 'var(--bg)') + ';color:' + (d ? 'var(--bg)' : c) + '">' + (d ? '✓' : s.no) + '</span>';
   }
 
+  function motionOk() { try { return !window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } }
+  function groups() {
+    var out = [];
+    data.steps.forEach(function (s) { var g = out[out.length - 1]; if (!g || g.pid !== s.phase) { g = { pid: s.phase, steps: [] }; out.push(g); } g.steps.push(s); });
+    return out;
+  }
+  function scCard(s) {
+    var p = phaseOf(s.phase), t = (s.points || []).length, c = cnt(s);
+    return '<div class="sc-in' + (isDone(s) ? ' done' : '') + '" style="--pc:' + p.color + '">' +
+      '<div class="sc-top"><button data-toggle="' + s.no + '" aria-label="' + s.no + '번 단계 전부 이해 체크">' + dotHtml(s) + '</button><span class="sc-no">STEP ' + (s.no < 10 ? '0' : '') + s.no + '</span><span class="sc-cnt">' + c + ' / ' + t + ' 이해함</span></div>' +
+      '<h3>' + esc(s.title) + '</h3><p>' + esc(s.summary) + '</p>' +
+      '<div class="sc-tags">' + (s.warn ? '<span class="warn">주의 · ' + esc(s.warn) + '</span>' : '') + ((s.photos && s.photos.length) ? '<span class="ptag">사진 ' + s.photos.length + '장</span>' : '') + '</div>' +
+      '<div class="sc-bar"><i style="width:' + (t ? c / t * 100 : 0) + '%"></i></div>' +
+      '<button class="sc-open" data-open="' + s.no + '">자세히 보기 →</button></div>';
+  }
+  function scrollyHtml() {
+    var gs = groups(), h = '';
+    gs.forEach(function (g, gi) {
+      var p = phaseOf(g.pid), items = g.steps.map(scCard), qc = quizCard(g.pid);
+      if (qc) items.push('<div class="sc-in sc-quiz" style="--pc:' + p.color + '"><span class="sc-no">SECTION QUIZ</span><h3>' + esc(p.name) + ' 끝!</h3><p>배운 내용을 퀴즈로 확인해요.</p>' + qc + '</div>');
+      var n = items.length, first = g.steps[0].no, lastNo = g.steps[g.steps.length - 1].no;
+      h += '<section class="sx" data-n="' + n + '" style="--pc:' + p.color + ';--n:' + n + '">' +
+        '<div class="sx-stick"><div class="sx-head"><span class="sx-k">섹션 ' + (gi + 1) + ' / ' + gs.length + ' · ' + first + (lastNo !== first ? '–' + lastNo : '') + '단계</span><h2>' + esc(p.name) + '</h2><p>' + esc(p.desc || '') + '</p></div>' +
+        '<div class="sx-stage">' + items.map(function (x, j) { return '<div class="sc" data-j="' + j + '">' + x + '</div>'; }).join('') + '</div>' +
+        '<div class="sx-dots">' + items.map(function (_, j) { return '<button class="sx-dot" data-jump="' + gi + '-' + j + '" aria-label="' + (j + 1) + '번째 카드로"></button>'; }).join('') + '</div>' +
+        '<p class="sx-hint">아래로 내리면 다음 단계로 넘어가요</p></div></section>';
+    });
+    return '<div class="sxs">' + h + '</div>';
+  }
+  var sxStep = 0, sxRaf = 0;
+  function sxLayout() {
+    var secs = document.querySelectorAll('.sx'); if (!secs.length) return;
+    sxStep = Math.round(window.innerHeight * 0.55);
+    for (var i = 0; i < secs.length; i++) { var n = Number(secs[i].getAttribute('data-n')); secs[i].style.height = ((n - 1) * sxStep + window.innerHeight) + 'px'; }
+    sxUpdate();
+  }
+  function sxUpdate() {
+    sxRaf = 0;
+    var secs = document.querySelectorAll('.sx'), vh = window.innerHeight;
+    for (var i = 0; i < secs.length; i++) {
+      var sec = secs[i], r = sec.getBoundingClientRect();
+      if (r.bottom < -50 || r.top > vh + 50) continue;
+      var n = Number(sec.getAttribute('data-n')), span = Math.max(1, sec.offsetHeight - vh);
+      var prog = Math.min(1, Math.max(0, -r.top / span)), raw = prog * (n - 1), base = Math.floor(raw), f = raw - base;
+      var e2 = f < 0.3 ? 0 : f > 0.7 ? 1 : (function (x) { return x * x * (3 - 2 * x); })((f - 0.3) / 0.4);
+      var idx = Math.min(n - 1, base + e2);
+      var cards = sec.querySelectorAll('.sc'), dots = sec.querySelectorAll('.sx-dot');
+      for (var j = 0; j < cards.length; j++) {
+        var d = j - idx, ad = Math.abs(d);
+        cards[j].style.transform = 'translate3d(-50%, calc(-50% + ' + (d * 120).toFixed(1) + 'px), ' + (-ad * 180).toFixed(1) + 'px) rotateX(' + (-d * 32).toFixed(1) + 'deg)';
+        cards[j].style.opacity = Math.max(0, ad < 0.15 ? 1 : 1 - ad * 0.75).toFixed(3);
+        cards[j].style.zIndex = String(100 - Math.round(ad * 10));
+        cards[j].classList.toggle('act', ad < 0.5);
+      }
+      var cur = Math.round(idx);
+      for (var k3 = 0; k3 < dots.length; k3++) dots[k3].classList.toggle('on', k3 === cur);
+    }
+  }
+  window.addEventListener('scroll', function () { if (!sxRaf) sxRaf = requestAnimationFrame(sxUpdate); }, { passive: true });
+  window.addEventListener('resize', function () { sxLayout(); });
+  function sxJump(gi, j) {
+    var sec = document.querySelectorAll('.sx')[gi]; if (!sec) return;
+    var top = sec.getBoundingClientRect().top + window.scrollY + j * sxStep + 2;
+    try { window.scrollTo({ top: top, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, top); }
+  }
+
   function renderList() {
     var total = data.steps.length, n = data.steps.filter(isDone).length;
     var ti = 0, ni = 0; data.steps.forEach(function (s) { ti += (s.points || []).length; ni += cnt(s); });
@@ -284,6 +379,7 @@
       '<div class="bar"><i style="width:' + (ti ? ni / ti * 100 : 0) + '%"></i></div>' +
       '<div class="row2"><span>항목 ' + ni + ' / ' + ti + '</span><span>단계 ' + n + ' / ' + total + '</span><span>퀴즈 ' + qp + ' / ' + qids.length + '</span></div>' +
       (all ? '<div class="allok">전체 교육 완료! 수고하셨어요</div>' : '') + '</div><div>';
+    if (motionOk()) h += scrollyHtml(); else {
     var last = '';
     data.steps.forEach(function (s) {
       var p = phaseOf(s.phase);
@@ -293,12 +389,14 @@
         (s.warn ? '<span class="warn">주의 · ' + esc(s.warn) + '</span>' : '') + '<span class="cnt">' + cnt(s) + ' / ' + (s.points || []).length + ' 이해함</span>' + ((s.photos && s.photos.length) ? '<span class="ptag">사진 ' + s.photos.length + '장</span>' : '') + '</button></div>';
     });
     if (last) h += quizCard(last);
+    }
     var refs = data.references || [];
     var refHtml = refs.length ? '<section class="refs"><h2>참고 자료 (원본 PDF)</h2><p>매뉴얼은 아래 자료를 바탕으로 만들었어요. 누르면 원본이 열려요.</p>' + refs.map(function (r) {
       return '<a class="ref" href="' + esc(r.src) + '" target="_blank" rel="noopener"><span class="ic">PDF</span><span class="tx"><span class="nm">' + esc(r.name) + '</span><span class="dt">' + esc(r.date) + '</span><span class="ds">' + esc(r.desc) + '</span></span></a>';
     }).join('') + '</section>' : '';
     h += '</div><p class="hint">체크 = "읽고 이해했어요"라는 내 확인 표시예요</p>' + refHtml;
     app.innerHTML = h;
+    sxLayout();
   }
 
   function renderDetail(no, keep) {
@@ -476,12 +574,14 @@
     if (!user || location.hash === '#name') { renderName(); return; }
     var m = location.hash.match(/^#step-(\d+)$/);
     var mq = location.hash.match(/^#quiz-([a-z]+)$/);
-    if (m) renderDetail(Number(m[1]), keep === true); else if (mq) renderQuiz(mq[1]); else if (location.hash === '#tools') renderTools(); else renderList();
+    if (m) renderDetail(Number(m[1]), keep === true); else if (mq) renderQuiz(mq[1]); else if (location.hash === '#tools') renderTools(); else { renderList(); if (keep !== true && listY) { window.scrollTo(0, listY); sxUpdate(); } }
   }
 
   app.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-toggle],[data-open],[data-home],[data-photos],[data-item],[data-copy],[data-lphotos],[data-tool],[data-back],[data-ref],[data-qpick],[data-qnext],[data-qretry],[data-qrestart],[data-inext],[data-iprev],[data-iskip]');
+    var t = e.target.closest('[data-toggle],[data-open],[data-home],[data-photos],[data-item],[data-copy],[data-lphotos],[data-tool],[data-back],[data-ref],[data-qpick],[data-qnext],[data-qretry],[data-qrestart],[data-inext],[data-iprev],[data-iskip],[data-jump],.qcard');
     if (!t || t.disabled) return;
+    if (t.classList.contains('qcard')) { if (!location.hash) listY = window.scrollY; return; }
+    if (t.hasAttribute('data-jump')) { var jp = t.getAttribute('data-jump').split('-'); sxJump(Number(jp[0]), Number(jp[1])); return; }
     if (t.hasAttribute('data-inext')) { if (introPage < PAGES.length - 1) { introPage++; renderIntro(); } else finishIntro(); return; }
     if (t.hasAttribute('data-iprev')) { introPage = Math.max(0, introPage - 1); renderIntro(); return; }
     if (t.hasAttribute('data-iskip')) { finishIntro(); return; }
@@ -500,7 +600,7 @@
       var st = data.steps.filter(function (x) { return String(x.no) === t.getAttribute('data-toggle'); })[0];
       if (st) { setStep(st, !isDone(st)); save(); var y2 = window.scrollY; route(true); window.scrollTo(0, y2); }
     }
-    else if (t.hasAttribute('data-open')) { location.hash = 'step-' + t.getAttribute('data-open'); }
+    else if (t.hasAttribute('data-open')) { if (!location.hash) listY = window.scrollY; location.hash = 'step-' + t.getAttribute('data-open'); }
     else { location.hash = ''; }
   });
   app.addEventListener('submit', function (e) {

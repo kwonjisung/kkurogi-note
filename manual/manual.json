@@ -6,32 +6,38 @@
     {
       "id": "prep",
       "name": "출근 전 준비",
-      "color": "#7FD6A8"
+      "color": "#7FD6A8",
+      "desc": "출근해서 차에 오르기 전까지"
     },
     {
       "id": "load",
       "name": "상차",
-      "color": "#FFD24A"
+      "color": "#FFD24A",
+      "desc": "백룸에서 내 물건 찾아 싣기"
     },
     {
       "id": "ship",
       "name": "배송",
-      "color": "#6FA3FF"
+      "color": "#6FA3FF",
+      "desc": "이동하고 고객 집에 도착하기"
     },
     {
       "id": "build",
       "name": "시공",
-      "color": "#6FA3FF"
+      "color": "#6FA3FF",
+      "desc": "보양하고 안전하게 조립하기"
     },
     {
       "id": "finish",
       "name": "마무리",
-      "color": "#C7A6FF"
+      "color": "#C7A6FF",
+      "desc": "정리 · 서명 · 완결등록"
     },
     {
       "id": "extra",
       "name": "상황별 대처",
-      "color": "#FF9F7A"
+      "color": "#FF9F7A",
+      "desc": "특수 작업과 곤란한 상황"
     }
   ],
   "steps": [
