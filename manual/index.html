@@ -177,8 +177,15 @@
   .sx-stick { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; padding: 22px 20px 14px; overflow: hidden;
     background: radial-gradient(120% 60% at 50% 55%, color-mix(in srgb, var(--pc) 14%, transparent), transparent 70%); }
   .sx-head { text-align: center; }
+  .sx-ic { display: inline-flex; width: 58px; height: 58px; border-radius: 18px; align-items: center; justify-content: center; color: var(--pc); background: color-mix(in srgb, var(--pc) 14%, transparent); margin-bottom: 8px; animation: bob 3s ease-in-out infinite; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  @media (prefers-reduced-motion: reduce) { .sx-ic { animation: none; } }
+  .sx-head .sx-k { display: block; }
+  .ichip { display: inline-flex; align-items: center; gap: 4px; }
+  .tag svg { vertical-align: -2px; }
+  .phase::before { display: none; }
   .sx-k { font-size: 12px; font-weight: 700; color: var(--pc); letter-spacing: .02em; }
-  .sx-head h2 { margin: 4px 0 4px; font-size: 34px; font-weight: 900; line-height: 1.15; }
+  .sx-head h2 { margin: 2px 0 4px; font-size: 32px; font-weight: 900; line-height: 1.15; }
   .sx-head p { margin: 0; font-size: 14px; color: var(--muted); }
   .sx-stage { position: relative; flex: 1; perspective: 900px; min-height: 300px; }
   .sc { position: absolute; left: 50%; top: 50%; width: min(100%, 400px); transform: translate3d(-50%, -50%, 0); will-change: transform, opacity; transform-style: preserve-3d; pointer-events: none; }
@@ -310,6 +317,8 @@
     return '<span class="dot" style="border-color:' + c + ';background:' + (d ? c : 'var(--bg)') + ';color:' + (d ? 'var(--bg)' : c) + '">' + (d ? '✓' : s.no) + '</span>';
   }
 
+  var ICONS = {"prep": "<path d=\"M8 3 3.5 6 5.5 10 7.5 9V21h9V9l2 1 2-4L16 3a4 4 0 0 1-8 0Z\"/>", "load": "<path d=\"M3 7.5 12 3l9 4.5v9L12 21l-9-4.5Z\"/><path d=\"M3 7.5 12 12l9-4.5M12 12v9M7.5 5.25l9 4.5\"/>", "ship": "<path d=\"M2 6h11v10H2zM13 9h4.5l3.5 3.5V16h-8\"/><circle cx=\"6\" cy=\"17.5\" r=\"2\"/><circle cx=\"17\" cy=\"17.5\" r=\"2\"/>", "build": "<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z\"/>", "finish": "<path d=\"M14 3 9.5 12M7 12h7l1.5 9h-11Z\"/><path d=\"M8.5 16.5v3M11.5 16.5v3M18 4l.6 1.4L20 6l-1.4.6L18 8l-.6-1.4L16 6l1.4-.6Z\"/>", "extra": "<path d=\"M7 21 10 3M17 21 14 3M8.7 15h6.6M9.4 10.5h5.2M10.1 6h3.8\"/>"};
+  function icon(pid, sz) { return '<svg class="pic" width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[pid] || '') + '</svg>'; }
   function motionOk() { try { return !window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } }
   function groups() {
     var out = [];
@@ -336,7 +345,7 @@
       if (qc) items.push('<div class="sc-in sc-quiz" style="--pc:' + p.color + '"><span class="sc-no">SECTION QUIZ</span><h3>' + esc(p.name) + ' 끝!</h3><p>배운 내용을 퀴즈로 확인해요.</p>' + qc + '</div>');
       var n = items.length, first = g.steps[0].no, lastNo = g.steps[g.steps.length - 1].no;
       h += '<section class="sx" data-n="' + n + '" style="--pc:' + p.color + ';--n:' + n + '">' +
-        '<div class="sx-stick"><div class="sx-head"><span class="sx-k">섹션 ' + (gi + 1) + ' / ' + gs.length + ' · ' + first + (lastNo !== first ? '–' + lastNo : '') + '단계</span><h2>' + esc(p.name) + '</h2><p>' + esc(p.desc || '') + '</p></div>' +
+        '<div class="sx-stick"><div class="sx-head"><span class="sx-ic">' + icon(g.pid, 34) + '</span><span class="sx-k">섹션 ' + (gi + 1) + ' / ' + gs.length + ' · ' + first + (lastNo !== first ? '–' + lastNo : '') + '단계</span><h2>' + esc(p.name) + '</h2><p>' + esc(p.desc || '') + '</p></div>' +
         '<div class="sx-stage">' + items.map(function (x, j) { return '<div class="sc" data-j="' + j + '">' + x + '</div>'; }).join('') + '</div>' +
         '<div class="sx-dots">' + items.map(function (_, j) { return '<button class="sx-dot" data-jump="' + gi + '-' + j + '" aria-label="' + (j + 1) + '번째 카드로"></button>'; }).join('') + '</div>' +
         '<p class="sx-hint">아래로 내리면 내용이 펼쳐지고, 더 내리면 다음 단계로 넘어가요</p></div></section>';
@@ -408,7 +417,7 @@
     var last = '';
     data.steps.forEach(function (s) {
       var p = phaseOf(s.phase);
-      if (s.phase !== last) { if (last) h += quizCard(last); h += '<div class="phase" style="color:' + p.color + '">' + esc(p.name) + '</div>'; last = s.phase; }
+      if (s.phase !== last) { if (last) h += quizCard(last); h += '<div class="phase" style="color:' + p.color + '">' + icon(s.phase, 18) + esc(p.name) + '</div>'; last = s.phase; }
       h += '<div class="step"><div class="rail"><button data-toggle="' + s.no + '" aria-label="' + s.no + '번 단계 전부 이해 체크">' + dotHtml(s) + '</button><span class="ln"></span></div>' +
         '<button class="card' + (isDone(s) ? ' done' : '') + '" data-open="' + s.no + '"><span class="t">' + esc(s.title) + '</span><span class="s">' + esc(s.summary) + '</span>' +
         (s.warn ? '<span class="warn">주의 · ' + esc(s.warn) + '</span>' : '') + '<span class="cnt">' + cnt(s) + ' / ' + (s.points || []).length + ' 이해함</span>' + ((s.photos && s.photos.length) ? '<span class="ptag">사진 ' + s.photos.length + '장</span>' : '') + '</button></div>';
@@ -429,7 +438,7 @@
     if (i < 0) { location.hash = ''; return; }
     var s = data.steps[i], p = phaseOf(s.phase), prev = data.steps[i - 1], next = data.steps[i + 1];
     app.innerHTML =
-      '<div class="top"><button class="back" data-home>← 목록으로</button><span class="tag" style="color:' + p.color + '">' + esc(p.name) + ' · ' + s.no + ' / ' + data.steps.length + '</span></div>' +
+      '<div class="top"><button class="back" data-home>← 목록으로</button><span class="tag" style="color:' + p.color + '">' + icon(s.phase, 14) + ' ' + esc(p.name) + ' · ' + s.no + ' / ' + data.steps.length + '</span></div>' +
       '<div class="detail-head">' + dotHtml(s) + '<h2>' + esc(s.title) + '</h2></div><p class="sub">' + esc(s.summary) + '</p>' +
       (s.warn ? '<div style="margin-top:14px"><span class="warn">주의 · ' + esc(s.warn) + '</span></div>' : '') +
       '<div class="box"><h3 class="h3row"><span>이렇게 하세요</span><span class="pc">' + cnt(s) + ' / ' + (s.points || []).length + '</span></h3><p class="chkhint">읽고 이해한 항목을 눌러 체크하세요. 체크는 "이해했어요"라는 뜻이에요.</p><div class="chk">' + (s.points || []).map(function (t, j) {
@@ -551,7 +560,7 @@
 
   var PAGES = [
     function () {
-      var chips = data.phases.map(function (p) { return '<span class="ichip" style="border-color:' + p.color + ';color:' + p.color + '">' + esc(p.name) + '</span>'; }).join('<span class="iarr">›</span>');
+      var chips = data.phases.map(function (p) { return '<span class="ichip" style="border-color:' + p.color + ';color:' + p.color + '">' + icon(p.id, 14) + esc(p.name) + '</span>'; }).join('<span class="iarr">›</span>');
       var qn = quizIds().length;
       return '<p class="ikick">신입교육 매뉴얼</p><h1 class="ih">출근부터 마무리까지,<br>하루 일을 순서대로 익혀요</h1>' +
         '<p class="ip">이 매뉴얼은 실제 하루 업무 순서대로 <b class="em">' + data.steps.length + '단계</b>로 나뉘어 있어요. 섹션마다 끝에 <b class="em">퀴즈</b>가 있어요 (총 ' + qn + '개).</p>' +
