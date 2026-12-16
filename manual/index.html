@@ -282,6 +282,9 @@
   .bigo span { width: 190px; height: 190px; border-radius: 50%; border: 20px solid #7FD6A8; box-shadow: 0 0 40px rgba(127,214,168,.45); animation: bigo 1s ease-out forwards; }
   @keyframes bigo { 0% { transform: scale(.3); opacity: 0; } 25% { transform: scale(1.08); opacity: 1; } 45% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.15); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .bigo span { animation-duration: .6s; } }
+  .qimg { display: block; width: 100%; margin: 0 0 14px; background: var(--card); border-radius: 12px; padding: 8px; text-align: center; }
+  .qimg img { display: block; width: 100%; max-height: 220px; object-fit: contain; border-radius: 8px; background: #fff; }
+  .qimg span { display: block; margin-top: 6px; font-size: 12px; color: var(--dim); }
   .tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
   .tool { background: var(--card); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; }
   .tool img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 8px; display: block; }
@@ -664,7 +667,7 @@
     }
     var cur = qs.list[qs.at], q = qz[cur.i];
     h += '<div class="qprog"><i style="width:' + (qs.at / qs.list.length * 100) + '%;background:' + p.color + '"></i></div>' +
-      '<p class="qnum">문제 ' + (qs.at + 1) + ' / ' + qs.list.length + (qs.retry ? ' · 오답 다시 풀기' : '') + '</p><h2 class="qq">' + esc(q.q) + '</h2><div class="qopts">';
+      '<p class="qnum">문제 ' + (qs.at + 1) + ' / ' + qs.list.length + (qs.retry ? ' · 오답 다시 풀기' : '') + '</p><h2 class="qq">' + esc(q.q) + '</h2>' + (q.img ? '<button class="qimg" data-qimg="' + esc(q.img) + '" data-qcap="' + esc(q.imgCaption || '') + '"><img src="' + esc(q.img) + '" alt="' + esc(q.imgCaption || '예시 이미지') + '"><span>눌러서 크게 보기</span></button>' : '') + '<div class="qopts">';
     cur.order.forEach(function (k, n) {
       var cls = '';
       if (qs.picked != null) { if (k === q.answer) cls = ' right'; else if (k === qs.picked) cls = ' wrong'; else cls = ' dim'; }
@@ -782,8 +785,9 @@
   }
 
   app.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-toggle],[data-open],[data-home],[data-photos],[data-item],[data-copy],[data-lphotos],[data-tool],[data-back],[data-ref],[data-qpick],[data-qnext],[data-qretry],[data-qrestart],[data-inext],[data-iprev],[data-iskip],[data-jump],[data-seg],[data-adminout],[data-adel],[data-arefresh],.qcard');
+    var t = e.target.closest('[data-toggle],[data-open],[data-home],[data-photos],[data-item],[data-copy],[data-lphotos],[data-tool],[data-back],[data-ref],[data-qpick],[data-qnext],[data-qretry],[data-qrestart],[data-inext],[data-iprev],[data-iskip],[data-jump],[data-seg],[data-qimg],[data-adminout],[data-adel],[data-arefresh],.qcard');
     if (!t || t.disabled) return;
+    if (t.hasAttribute('data-qimg')) { lbOpenList([{ src: t.getAttribute('data-qimg'), caption: t.getAttribute('data-qcap') }], 0); return; }
     if (t.hasAttribute('data-seg')) { var sg = Number(t.getAttribute('data-seg')); var tgt = document.querySelector('[data-gi="' + sg + '"]'); if (tgt) { var top2 = tgt.getBoundingClientRect().top + window.scrollY + 2; try { window.scrollTo({ top: top2, behavior: 'smooth' }); } catch (e2) { window.scrollTo(0, top2); } } return; }
     if (t.hasAttribute('data-adminout')) { isAdmin = false; adminPw = ''; try { localStorage.removeItem('kkurogi-manual-adminpw'); } catch (e3) {} user = null; lsSet(UKEY, ''); done = {}; qres = {}; if (location.hash) location.hash = ''; else route(); return; }
     if (t.hasAttribute('data-arefresh')) { loadAdmin(); return; }
