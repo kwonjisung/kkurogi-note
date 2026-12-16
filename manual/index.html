@@ -195,6 +195,16 @@
   .sc-bar { height: 5px; border-radius: 999px; background: var(--line); overflow: hidden; }
   .sc-bar i { display: block; height: 100%; background: var(--pc); }
   .sc-open { margin-top: 4px; min-height: 46px; border-radius: 12px; background: var(--pc); color: var(--bg); font-weight: 900; font-size: 15px; text-align: center; }
+  .sc-in { transform-origin: 50% 0; transition: transform .12s ease-out, border-radius .12s; }
+  .sc-more { max-height: 0; opacity: 0; overflow: hidden; }
+  .sc-more-in { padding: 6px 0 2px; }
+  .sc-more-in > b { display: block; font-size: 12px; color: var(--pc); margin-bottom: 6px; }
+  .sc-more-in ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .sc-more-in li { display: flex; gap: 8px; font-size: 13px; line-height: 1.5; }
+  .sc-more-in .mk { flex: none; width: 16px; height: 16px; margin-top: 2px; border-radius: 5px; border: 1.5px solid #4a505c; font-size: 10px; font-weight: 900; color: var(--bg); display: flex; align-items: center; justify-content: center; }
+  .sc-more-in li.on .mk { background: var(--pc); border-color: var(--pc); }
+  .sc-more-in li.on { color: var(--dim); }
+  .sc-plus { display: block; margin-top: 6px; font-size: 12px; color: var(--dim); }
   .sc-quiz .qcard { margin: 6px 0 0; }
   .sx-dots { display: flex; justify-content: center; gap: 6px; padding: 8px 0 4px; flex-wrap: wrap; }
   .sx-dot { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; }
@@ -313,6 +323,10 @@
       '<h3>' + esc(s.title) + '</h3><p>' + esc(s.summary) + '</p>' +
       '<div class="sc-tags">' + (s.warn ? '<span class="warn">주의 · ' + esc(s.warn) + '</span>' : '') + ((s.photos && s.photos.length) ? '<span class="ptag">사진 ' + s.photos.length + '장</span>' : '') + '</div>' +
       '<div class="sc-bar"><i style="width:' + (t ? c / t * 100 : 0) + '%"></i></div>' +
+      '<div class="sc-more"><div class="sc-more-in"><b>이렇게 하세요</b><ul>' + (s.points || []).slice(0, 5).map(function (pt, j) {
+        var on = !!done[k(s.no, j)];
+        return '<li class="' + (on ? 'on' : '') + '"><span class="mk">' + (on ? '✓' : '') + '</span><span>' + fmt(pt) + '</span></li>';
+      }).join('') + '</ul>' + (t > 5 ? '<span class="sc-plus">+ ' + (t - 5) + '개 더 있어요</span>' : '') + '</div></div>' +
       '<button class="sc-open" data-open="' + s.no + '">자세히 보기 →</button></div>';
   }
   function scrollyHtml() {
@@ -325,14 +339,16 @@
         '<div class="sx-stick"><div class="sx-head"><span class="sx-k">섹션 ' + (gi + 1) + ' / ' + gs.length + ' · ' + first + (lastNo !== first ? '–' + lastNo : '') + '단계</span><h2>' + esc(p.name) + '</h2><p>' + esc(p.desc || '') + '</p></div>' +
         '<div class="sx-stage">' + items.map(function (x, j) { return '<div class="sc" data-j="' + j + '">' + x + '</div>'; }).join('') + '</div>' +
         '<div class="sx-dots">' + items.map(function (_, j) { return '<button class="sx-dot" data-jump="' + gi + '-' + j + '" aria-label="' + (j + 1) + '번째 카드로"></button>'; }).join('') + '</div>' +
-        '<p class="sx-hint">아래로 내리면 다음 단계로 넘어가요</p></div></section>';
+        '<p class="sx-hint">아래로 내리면 내용이 펼쳐지고, 더 내리면 다음 단계로 넘어가요</p></div></section>';
     });
     return '<div class="sxs">' + h + '</div>';
   }
   var sxStep = 0, sxRaf = 0;
   function sxLayout() {
     var secs = document.querySelectorAll('.sx'); if (!secs.length) return;
-    sxStep = Math.round(window.innerHeight * 0.55);
+    sxStep = Math.round(window.innerHeight * 0.9);
+    var ms = document.querySelectorAll('.sc-more-in');
+    for (var m2 = 0; m2 < ms.length; m2++) ms[m2].parentNode.setAttribute('data-h', ms[m2].offsetHeight);
     for (var i = 0; i < secs.length; i++) { var n = Number(secs[i].getAttribute('data-n')); secs[i].style.height = ((n - 1) * sxStep + window.innerHeight) + 'px'; }
     sxUpdate();
   }
@@ -344,7 +360,7 @@
       if (r.bottom < -50 || r.top > vh + 50) continue;
       var n = Number(sec.getAttribute('data-n')), span = Math.max(1, sec.offsetHeight - vh);
       var prog = Math.min(1, Math.max(0, -r.top / span)), raw = prog * (n - 1), base = Math.floor(raw), f = raw - base;
-      var e2 = f < 0.3 ? 0 : f > 0.7 ? 1 : (function (x) { return x * x * (3 - 2 * x); })((f - 0.3) / 0.4);
+      var e2 = f < 0.6 ? 0 : (function (x) { return x * x * (3 - 2 * x); })((f - 0.6) / 0.4);
       var idx = Math.min(n - 1, base + e2);
       var cards = sec.querySelectorAll('.sc'), dots = sec.querySelectorAll('.sx-dot');
       for (var j = 0; j < cards.length; j++) {
@@ -353,6 +369,15 @@
         cards[j].style.opacity = Math.max(0, ad < 0.15 ? 1 : 1 - ad * 0.75).toFixed(3);
         cards[j].style.zIndex = String(100 - Math.round(ad * 10));
         cards[j].classList.toggle('act', ad < 0.5);
+        var ex = 0, st = 0;
+        if (j === base && base < n - 1) {
+          if (f <= 0.45) { var tt = f / 0.45; ex = 1 - Math.pow(1 - tt, 3); st = Math.sin(tt * Math.PI) * (1 - tt * 0.4); }
+          else if (f < 0.6) ex = 1;
+          else ex = 1 - (f - 0.6) / 0.4;
+        }
+        var more = cards[j].querySelector('.sc-more'), inner = cards[j].querySelector('.sc-in');
+        if (more) { more.style.maxHeight = (ex * Number(more.getAttribute('data-h') || 0)).toFixed(1) + 'px'; more.style.opacity = Math.min(1, ex * 1.4).toFixed(3); }
+        if (inner) { inner.style.transform = 'scale(' + (1 - 0.035 * st).toFixed(4) + ',' + (1 + 0.07 * st).toFixed(4) + ')'; inner.style.borderRadius = (20 + 14 * st).toFixed(1) + 'px'; }
       }
       var cur = Math.round(idx);
       for (var k3 = 0; k3 < dots.length; k3++) dots[k3].classList.toggle('on', k3 === cur);
