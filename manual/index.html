@@ -276,6 +276,12 @@
   .cn-tx b { font-size: 13px; }
   .cn-tx p { margin: 2px 0 0; font-size: 13px; line-height: 1.55; color: var(--text); }
   .cn-box { display: inline-flex; width: 18px; height: 18px; border-radius: 5px; background: var(--accent); color: var(--bg); font-size: 11px; font-weight: 900; align-items: center; justify-content: center; vertical-align: -3px; margin-right: 2px; }
+  .qcd { display: inline-flex; min-width: 24px; height: 24px; margin-left: 6px; border-radius: 999px; background: rgba(0,0,0,.18); align-items: center; justify-content: center; font-size: 13px; }
+  .qauto { text-align: center; font-size: 12px; color: var(--dim); margin: 8px 0 0; }
+  .bigo { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .bigo span { width: 190px; height: 190px; border-radius: 50%; border: 20px solid #7FD6A8; box-shadow: 0 0 40px rgba(127,214,168,.45); animation: bigo 1s ease-out forwards; }
+  @keyframes bigo { 0% { transform: scale(.3); opacity: 0; } 25% { transform: scale(1.08); opacity: 1; } 45% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.15); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .bigo span { animation-duration: .6s; } }
   .tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
   .tool { background: var(--card); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; }
   .tool img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 8px; display: block; }
@@ -613,6 +619,23 @@
     var r = qres[pid] || {}, qz = data.quizzes[pid];
     return '<div class="qpass"><div class="qpb">✓</div><div><b>퀴즈 통과 완료</b><span>' + qz.length + ' / ' + qz.length + ' 전부 정답' + (r.passedAt ? ' · ' + esc(r.passedAt) : '') + '</span></div></div>';
   }
+  var qTimer = null;
+  function stopQTimer() { if (qTimer) { clearInterval(qTimer); qTimer = null; } if (qs) qs.left = null; }
+  function qNext() { stopQTimer(); if (!qs) return; qs.at++; qs.picked = null; renderQuiz(qs.pid); window.scrollTo(0, 0); }
+  function bigO() {
+    var o = document.createElement('div'); o.className = 'bigo'; o.setAttribute('aria-hidden', 'true'); o.innerHTML = '<span></span>';
+    document.body.appendChild(o); setTimeout(function () { if (o.parentNode) o.parentNode.removeChild(o); }, 1100);
+  }
+  function startQTimer() {
+    stopQTimer(); qs.left = 5;
+    qTimer = setInterval(function () {
+      if (!qs || qs.picked == null) { stopQTimer(); return; }
+      qs.left--;
+      if (qs.left <= 0) { qNext(); return; }
+      var b = document.getElementById('qnextBtn'), cd = b && b.querySelector('.qcd'), au = document.querySelector('.qauto');
+      if (cd) cd.textContent = qs.left; if (au) au.textContent = qs.left + '초 뒤에 자동으로 넘어가요';
+    }, 1000);
+  }
   function renderQuiz(pid) {
     var qz = (data.quizzes || {})[pid]; if (!qz) { location.hash = ''; return; }
     var p = phaseOf(pid), h = '<div class="top"><button class="back" data-home>← 목록으로</button><span class="tag" style="color:' + p.color + '">' + esc(p.name) + ' 퀴즈</span></div>';
@@ -651,7 +674,7 @@
     if (qs.picked != null) {
       var good = qs.picked === q.answer;
       h += '<div class="qfb ' + (good ? 'ok' : 'no') + '"><b>' + (good ? '정답이에요!' : '아쉬워요, 정답은 따로 표시했어요.') + '</b><p>' + esc(q.explain) + '</p></div>' +
-        '<div class="btns"><button class="btn primary" data-qnext>' + (qs.at + 1 < qs.list.length ? '다음 문제 →' : '결과 보기') + '</button></div>';
+        '<div class="btns"><button class="btn primary" data-qnext id="qnextBtn">' + (qs.at + 1 < qs.list.length ? '다음 문제 →' : '결과 보기') + (good && qs.left != null ? ' <span class="qcd">' + qs.left + '</span>' : '') + '</button></div>' + (good && qs.left != null ? '<p class="qauto">' + qs.left + '초 뒤에 자동으로 넘어가요</p>' : '');
     }
     app.innerHTML = h;
   }
@@ -746,6 +769,7 @@
 
   function route(keep) {
     if (!lb.hidden) lbClose();
+    if (qTimer && !/^#quiz-/.test(location.hash)) stopQTimer();
     if (location.hash === '#guide' || !lsGet(IKEY)) { renderIntro(); return; }
     if (!user || location.hash === '#name') { renderName(); return; }
     if (location.hash === '#admin') { if (isAdmin) { loadAdmin(); window.scrollTo(0, 0); } else location.hash = ''; return; }
@@ -769,8 +793,9 @@
     if (t.hasAttribute('data-inext')) { if (introPage < PAGES.length - 1) { introPage++; renderIntro(); } else finishIntro(); return; }
     if (t.hasAttribute('data-iprev')) { introPage = Math.max(0, introPage - 1); renderIntro(); return; }
     if (t.hasAttribute('data-iskip')) { finishIntro(); return; }
-    if (t.hasAttribute('data-qpick')) { if (qs && qs.picked == null) { qs.picked = Number(t.getAttribute('data-qpick')); var cq = data.quizzes[qs.pid][qs.list[qs.at].i]; if (qs.picked === cq.answer) qs.right++; else qs.wrong.push(qs.list[qs.at].i); var yy = window.scrollY; renderQuiz(qs.pid); window.scrollTo(0, yy); } return; }
-    if (t.hasAttribute('data-qnext')) { qs.at++; qs.picked = null; renderQuiz(qs.pid); window.scrollTo(0, 0); return; }
+    if (t.hasAttribute('data-qpick')) { if (qs && qs.picked == null) { qs.picked = Number(t.getAttribute('data-qpick')); var cq = data.quizzes[qs.pid][qs.list[qs.at].i]; var ok2 = qs.picked === cq.answer; if (ok2) { qs.right++; qs.left = 5; } else qs.wrong.push(qs.list[qs.at].i); var yy = window.scrollY; renderQuiz(qs.pid); window.scrollTo(0, yy); if (ok2) { bigO(); startQTimer(); } } return; }
+    if (t.hasAttribute('data-qnext')) { qNext(); return; }
+    if (t.hasAttribute('data-qretry') || t.hasAttribute('data-qrestart')) stopQTimer();
     if (t.hasAttribute('data-qretry')) { startQuiz(qs.pid, qs.wrong); renderQuiz(qs.pid); window.scrollTo(0, 0); return; }
     if (t.hasAttribute('data-qrestart')) { var rp2 = t.getAttribute('data-qpid') || (qs && qs.pid); startQuiz(rp2); renderQuiz(rp2); window.scrollTo(0, 0); return; }
     if (t.hasAttribute('data-ref')) { var rp = t.getAttribute('data-ref').split('|'); var sr = data.steps.filter(function (x) { return String(x.no) === rp[0]; })[0]; if (sr) lbOpenList(sr.refs[rp[1]].map(function (i) { return sr.photos[i]; }).filter(Boolean), 0); return; }
