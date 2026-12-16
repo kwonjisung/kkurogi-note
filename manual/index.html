@@ -271,6 +271,11 @@
   .adet .ok { color: #7FD6A8; }
   .adel { margin-top: 6px; min-height: 40px; border-radius: 10px; border: 1px solid #5a2a2a; color: #FF8A80; font-size: 13px; text-align: center; }
   .adel.arm { background: #3a1d1d; }
+  .cnote { display: flex; gap: 10px; align-items: flex-start; background: #2a2614; border: 1px solid #5c4f1c; border-radius: 12px; padding: 10px 12px; margin: 0 0 12px; }
+  .cn-ic { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: var(--bg); display: flex; align-items: center; justify-content: center; }
+  .cn-tx b { font-size: 13px; }
+  .cn-tx p { margin: 2px 0 0; font-size: 13px; line-height: 1.55; color: var(--text); }
+  .cn-box { display: inline-flex; width: 18px; height: 18px; border-radius: 5px; background: var(--accent); color: var(--bg); font-size: 11px; font-weight: 900; align-items: center; justify-content: center; vertical-align: -3px; margin-right: 2px; }
   .tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
   .tool { background: var(--card); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; }
   .tool img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 8px; display: block; }
@@ -521,7 +526,7 @@
     var refHtml = refs.length ? '<section class="refs"><h2>참고 자료 (원본 PDF)</h2><p>매뉴얼은 아래 자료를 바탕으로 만들었어요. 누르면 원본이 열려요.</p>' + refs.map(function (r) {
       return '<a class="ref" href="' + esc(r.src) + '" target="_blank" rel="noopener"><span class="ic">PDF</span><span class="tx"><span class="nm">' + esc(r.name) + '</span><span class="dt">' + esc(r.date) + '</span><span class="ds">' + esc(r.desc) + '</span></span></a>';
     }).join('') + '</section>' : '';
-    h += '</div><p class="hint">체크 = "읽고 이해했어요"라는 내 확인 표시예요</p>' + refHtml + '<div class="pbar-sp"></div>' + pbarHtml();
+    h += '</div>' + refHtml + '<div class="pbar-sp"></div>' + pbarHtml();
     app.innerHTML = h;
     sxLayout();
   }
@@ -534,7 +539,7 @@
       '<div class="top"><button class="back" data-home>← 목록으로</button><span class="tag" style="color:' + p.color + '">' + icon(s.phase, 14) + ' ' + esc(p.name) + ' · ' + s.no + ' / ' + data.steps.length + '</span></div>' +
       '<div class="detail-head">' + dotHtml(s) + '<h2>' + esc(s.title) + '</h2></div><p class="sub">' + esc(s.summary) + '</p>' +
       (s.warn ? '<div style="margin-top:14px"><span class="warn">주의 · ' + esc(s.warn) + '</span></div>' : '') +
-      '<div class="box"><h3 class="h3row"><span>이렇게 하세요</span><span class="pc">' + cnt(s) + ' / ' + (s.points || []).length + '</span></h3><p class="chkhint">읽고 이해한 항목을 눌러 체크하세요. 체크는 "이해했어요"라는 뜻이에요.</p><div class="chk">' + (s.points || []).map(function (t, j) {
+      '<div class="box"><h3 class="h3row"><span>이렇게 하세요</span><span class="pc">' + cnt(s) + ' / ' + (s.points || []).length + '</span></h3><div class="cnote" role="note"><span class="cn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><div class="cn-tx"><b>체크하는 방법</b><p><span class="cn-box">✓</span> 표시는 <b class="em">"읽고 이해했어요"</b>라는 내 확인이에요. 이해한 항목만 눌러서 체크하세요.</p></div></div><div class="chk">' + (s.points || []).map(function (t, j) {
         var on = !!done[k(s.no, j)];
         var lk = (s.links || []).map(function (l, li) { return l.point === j ? (l.href ? '<a class="plink" href="' + esc(l.href) + '">' + esc(l.label) + ' →</a>' : '<button class="plink" data-lphotos="' + s.no + '-' + li + '">' + esc(l.label) + ' →</button>') : ''; }).join('');
         var rb = refBtn(s, 'p' + j); if (rb) lk = rb + lk;
