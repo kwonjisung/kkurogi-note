@@ -140,6 +140,38 @@
   .guide ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; line-height: 1.55; color: var(--muted); }
   .chkhint { margin: -4px 0 10px; font-size: 12px; color: var(--dim); line-height: 1.5; }
   .okt { display: inline-block; margin-left: 4px; font-size: 11px; font-weight: 700; color: #7FD6A8; border: 1px solid #3c6a52; border-radius: 999px; padding: 0 7px; vertical-align: 1px; }
+  .howto { font-size: 13px; color: var(--accent); text-decoration: none; min-height: 44px; display: flex; align-items: center; font-weight: 700; }
+  .ubar { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: 13px; }
+  .uname { font-weight: 700; }
+  .usync { color: var(--dim); font-size: 12px; flex: 1; }
+  .uchg { color: var(--muted); text-decoration: underline; min-height: 36px; display: flex; align-items: center; }
+  .intro { min-height: 440px; padding-top: 18px; }
+  .ikick { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--accent); }
+  .ih { margin: 0 0 14px; font-size: 26px; font-weight: 900; line-height: 1.3; }
+  .ip { font-size: 15px; line-height: 1.7; margin: 0 0 14px; }
+  .ip.dim { color: var(--dim); font-size: 13px; }
+  .iflow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  .ichip { font-size: 13px; font-weight: 700; border: 1.5px solid; border-radius: 999px; padding: 4px 10px; }
+  .iarr { color: var(--dim); }
+  .isteps { display: flex; flex-direction: column; gap: 12px; }
+  .istep { display: flex; gap: 12px; background: var(--card); border-radius: 14px; padding: 14px; }
+  .istep .in { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--bg); font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  .istep b { font-size: 15px; }
+  .istep p { margin: 4px 0 0; font-size: 13px; line-height: 1.6; color: var(--muted); }
+  .idemo { margin-top: 8px; display: flex; align-items: center; gap: 8px; font-size: 13px; background: #23272F; border-radius: 10px; padding: 8px 10px; flex-wrap: wrap; }
+  .idemo .cb.on { background: var(--accent); border-color: var(--accent); width: 20px; height: 20px; font-size: 12px; }
+  .rlink.sm { min-height: 22px; padding: 0 8px; font-size: 11px; vertical-align: 1px; }
+  .inote { background: #2B211A; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .inote b { color: var(--warn); font-size: 14px; }
+  .inote p { margin: 4px 0 0; font-size: 13px; line-height: 1.6; }
+  .idots { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+  .idots span { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+  .idots span.on { background: var(--accent); width: 22px; border-radius: 999px; }
+  .nform { display: flex; flex-direction: column; gap: 10px; background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .nform label { font-size: 13px; color: var(--muted); font-weight: 700; }
+  .nform input { font: inherit; font-size: 17px; padding: 12px 14px; border-radius: 10px; border: 1.5px solid #3a3f4a; background: var(--bg); color: var(--text); min-height: 48px; }
+  .nform input:focus { outline: none; border-color: var(--accent); }
+  .nform .btn { flex: none; }
   .tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
   .tool { background: var(--card); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; }
   .tool img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 8px; display: block; }
@@ -161,15 +193,50 @@
 </div>
 <script>
 (function () {
-  var KEY = 'kkurogi-manual-done';
   var app = document.getElementById('app');
-  var QKEY = 'kkurogi-manual-quiz';
   var data = null, done = {}, qres = {}, qs = null;
 
-  function load() { try { done = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { done = {}; } }
-  function loadQ() { try { qres = JSON.parse(localStorage.getItem(QKEY) || '{}') || {}; } catch (e) { qres = {}; } }
-  function saveQ() { try { localStorage.setItem(QKEY, JSON.stringify(qres)); } catch (e) {} }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
+  var UKEY = 'kkurogi-manual-user', IKEY = 'kkurogi-manual-intro';
+  var user = null, syncState = '', pushT = null, introPage = 0;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function parse(v) { try { return JSON.parse(v || '{}') || {}; } catch (e) { return {}; } }
+  function cacheKey() { return 'kkurogi-manual-u:' + user.toLowerCase(); }
+  function save() { if (!user) return; lsSet(cacheKey(), JSON.stringify({ done: done, quiz: qres })); schedulePush(); }
+  function saveQ() { save(); }
+  function syncText() { return { ok: '저장됨', saving: '저장 중…', local: '이 기기에만 저장됨' }[syncState] || ''; }
+  function updSync() { var el = document.getElementById('sync'); if (el) el.textContent = syncText(); }
+  function schedulePush() { clearTimeout(pushT); syncState = 'saving'; updSync(); pushT = setTimeout(push, 700); }
+  function push() {
+    if (!user) return;
+    fetch('/api/manual', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: user, done: done, quiz: qres }) })
+      .then(function (r) { if (!r.ok) throw 0; syncState = 'ok'; }).catch(function () { syncState = 'local'; }).then(updSync);
+  }
+  function cleanName(v) { return String(v || '').replace(/\s+/g, ' ').trim().slice(0, 20); }
+  function login(name) {
+    user = cleanName(name); lsSet(UKEY, user);
+    var c = parse(lsGet(cacheKey()));
+    done = c.done || {}; qres = c.quiz || {};
+    if (!c.done && !c.quiz) {
+      var od = parse(lsGet('kkurogi-manual-done')), oq = parse(lsGet('kkurogi-manual-quiz'));
+      if (Object.keys(od).length || Object.keys(oq).length) { done = od; qres = oq; try { localStorage.removeItem('kkurogi-manual-done'); localStorage.removeItem('kkurogi-manual-quiz'); } catch (e) {} }
+    }
+    if (data) migrate(true);
+    syncState = 'saving';
+    var me = user;
+    fetch('/api/manual?name=' + encodeURIComponent(user), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (j) {
+        if (me !== user) return;
+        var sd = j.done || {}, sq = j.quiz || {}, extra = false;
+        Object.keys(done).forEach(function (k2) { if (!sd[k2]) { sd[k2] = true; extra = true; } });
+        Object.keys(qres).forEach(function (k2) { var a = qres[k2] || {}, b = sq[k2]; if (!b) { sq[k2] = a; extra = true; } else { if (a.pass && !b.pass) { b.pass = true; b.passedAt = a.passedAt; extra = true; } if ((a.best || 0) > (b.best || 0)) { b.best = a.best; extra = true; } } });
+        done = sd; qres = sq; lsSet(cacheKey(), JSON.stringify({ done: done, quiz: qres }));
+        if (extra) push(); else syncState = 'ok';
+        if (data) route(true);
+      })
+      .catch(function () { syncState = 'local'; updSync(); });
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function phaseOf(id) { for (var i = 0; i < data.phases.length; i++) if (data.phases[i].id === id) return data.phases[i]; return { name: '', color: '#FFD24A' }; }
   function fmt(t) { return esc(t).replace(/\*\*(.+?)\*\*/g, '<b class="em">$1</b>').replace(/==(.+?)==/g, '<b class="wn">$1</b>').replace(/!!(.+?)!!/g, '<b class="rd">$1</b>'); }
@@ -198,7 +265,6 @@
     Object.keys(done).forEach(function (key) {
       if (key.indexOf('-') < 0) { var st = data.steps.filter(function (x) { return String(x.no) === key; })[0]; delete done[key]; if (st) setStep(st, true); }
     });
-    save();
   }
   function dotHtml(s) {
     var c = phaseOf(s.phase).color, d = isDone(s);
@@ -211,13 +277,13 @@
     var home = data.homeUrl ? '<a class="back" href="' + esc(data.homeUrl) + '">← 꾸러기 수첩</a>' : '<span></span>';
     var qids = quizIds(), qp = qids.filter(function (id) { return qres[id] && qres[id].pass; }).length;
     var all = ti > 0 && ni === ti && qp === qids.length;
-    var h = '<div class="top">' + home + '<span class="badge">신입용</span></div>' +
+    var h = '<div class="top">' + home + '<a class="howto" href="#guide">매뉴얼 사용방법</a></div>' +
+      '<div class="ubar"><span class="uname">' + esc(user) + '님</span><span class="usync" id="sync">' + syncText() + '</span><a class="uchg" href="#name">이름 변경</a></div>' +
       '<h1>' + esc(data.title) + '</h1><p class="sub">' + esc(data.subtitle) + '</p>' +
       '<div class="progress' + (all ? ' all' : '') + '"><div class="row"><span style="color:var(--muted)">내가 이해한 내용</span><b>' + Math.round(ti ? ni / ti * 100 : 0) + '%</b></div>' +
       '<div class="bar"><i style="width:' + (ti ? ni / ti * 100 : 0) + '%"></i></div>' +
       '<div class="row2"><span>항목 ' + ni + ' / ' + ti + '</span><span>단계 ' + n + ' / ' + total + '</span><span>퀴즈 ' + qp + ' / ' + qids.length + '</span></div>' +
-      (all ? '<div class="allok">전체 교육 완료! 수고하셨어요</div>' : '') + '</div>' +
-      '<div class="guide"><b>이렇게 공부하세요</b><ol><li>단계를 눌러 내용을 <b class="em">천천히 읽어요</b></li><li>읽고 <b class="em">이해한 항목만 체크</b>해요. 모르면 체크하지 말고 선배에게 물어보세요</li><li>섹션이 끝나면 <b class="em">퀴즈로 확인</b>해요. 다 맞히면 통과!</li></ol></div><div>';
+      (all ? '<div class="allok">전체 교육 완료! 수고하셨어요</div>' : '') + '</div><div>';
     var last = '';
     data.steps.forEach(function (s) {
       var p = phaseOf(s.phase);
@@ -360,16 +426,65 @@
     app.innerHTML = h;
   }
 
+  var PAGES = [
+    function () {
+      var chips = data.phases.map(function (p) { return '<span class="ichip" style="border-color:' + p.color + ';color:' + p.color + '">' + esc(p.name) + '</span>'; }).join('<span class="iarr">›</span>');
+      var qn = quizIds().length;
+      return '<p class="ikick">신입교육 매뉴얼</p><h1 class="ih">출근부터 마무리까지,<br>하루 일을 순서대로 익혀요</h1>' +
+        '<p class="ip">이 매뉴얼은 실제 하루 업무 순서대로 <b class="em">' + data.steps.length + '단계</b>로 나뉘어 있어요. 섹션마다 끝에 <b class="em">퀴즈</b>가 있어요 (총 ' + qn + '개).</p>' +
+        '<div class="iflow">' + chips + '</div>' +
+        '<p class="ip dim">사진 자료, 고객 응대 멘트(복사 가능), 원본 참고 PDF도 함께 들어 있어요.</p>';
+    },
+    function () {
+      return '<p class="ikick">이렇게 공부해요</p><h1 class="ih">읽고, 체크하고,<br>퀴즈로 확인!</h1>' +
+        '<div class="isteps">' +
+        '<div class="istep"><span class="in">1</span><div><b>단계를 눌러 천천히 읽어요</b><p>할 일, 고객 응대 멘트, 주의사항이 정리돼 있어요. <span class="rlink sm">사진 보기</span> 버튼으로 예시 사진도 볼 수 있어요.</p></div></div>' +
+        '<div class="istep"><span class="in">2</span><div><b>이해한 항목만 체크해요</b><p>체크는 "읽고 이해했어요"라는 내 확인 표시예요. 모르면 체크하지 말고 선배에게 물어보세요.</p><div class="idemo"><span class="cb on">✓</span>배송 역순으로 상차한다 <span class="okt">이해했어요</span></div></div></div>' +
+        '<div class="istep"><span class="in">3</span><div><b>섹션 끝 퀴즈를 풀어요</b><p>전부 맞혀야 통과예요. 틀린 문제는 다시 풀 수 있고, 통과하면 날짜와 정답 기록이 남아요.</p></div></div>' +
+        '</div>';
+    },
+    function () {
+      return '<p class="ikick">내 기록 저장</p><h1 class="ih">내 이름으로<br>기록이 저장돼요</h1>' +
+        '<p class="ip">시작할 때 <b class="em">이름</b>을 입력하면, 체크한 항목과 퀴즈 기록이 그 이름으로 저장돼요. 다른 폰에서도 같은 이름을 넣으면 이어서 볼 수 있어요.</p>' +
+        '<div class="inote"><b>비밀번호가 아니에요</b><p>같은 이름을 넣으면 누구나 그 기록을 이어서 보게 돼요. 이름이 같은 사람이 있으면 "홍길동2"처럼 구분해 주세요.</p></div>' +
+        '<p class="ip dim">이 설명은 위쪽 <b>매뉴얼 사용방법</b>에서 언제든 다시 볼 수 있어요.</p>';
+    }
+  ];
+  function renderIntro() {
+    var n = PAGES.length, i = Math.max(0, Math.min(n - 1, introPage)), last = i === n - 1;
+    var h = '<div class="top"><span class="badge">사용방법 ' + (i + 1) + ' / ' + n + '</span><button class="back" data-iskip>' + (lsGet(IKEY) ? '닫기 ×' : '건너뛰기') + '</button></div>' +
+      '<div class="intro">' + PAGES[i]() + '</div>' +
+      '<div class="idots">' + PAGES.map(function (_, k2) { return '<span class="' + (k2 === i ? 'on' : '') + '"></span>'; }).join('') + '</div>' +
+      '<div class="btns">' + (i > 0 ? '<button class="btn" data-iprev>← 이전</button>' : '') + '<button class="btn primary" data-inext>' + (last ? (user ? '매뉴얼로 가기' : '시작하기') : '다음 →') + '</button></div>';
+    app.innerHTML = h; window.scrollTo(0, 0);
+  }
+  function finishIntro() { lsSet(IKEY, '1'); introPage = 0; if (location.hash) location.hash = ''; else route(); }
+  function renderName() {
+    var h = '<div class="top"><span class="badge">시작하기</span>' + (user ? '<button class="back" data-home>취소</button>' : '<a class="howto" href="#guide">매뉴얼 사용방법</a>') + '</div>' +
+      '<h1 class="ih" style="margin-top:18px">이름을 입력해 주세요</h1>' +
+      '<p class="ip">체크한 항목과 퀴즈 기록이 이 이름으로 저장돼요. 비밀번호가 아니라 저장용 이름표예요.</p>' +
+      '<form class="nform" id="nform"><label for="nm">이름</label><input id="nm" name="nm" type="text" maxlength="20" autocomplete="name" placeholder="예: 홍길동" value="' + esc(user || '') + '" required>' +
+      '<button class="btn primary" type="submit">' + (user ? '이 이름으로 바꾸기' : '시작하기') + '</button></form>' +
+      '<p class="ip dim">이름이 같은 사람이 있으면 "홍길동2"처럼 구분해 주세요.</p>';
+    app.innerHTML = h; window.scrollTo(0, 0);
+    var inp = document.getElementById('nm'); if (inp && !user) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 50);
+  }
+
   function route(keep) {
     if (!lb.hidden) lbClose();
+    if (location.hash === '#guide' || !lsGet(IKEY)) { renderIntro(); return; }
+    if (!user || location.hash === '#name') { renderName(); return; }
     var m = location.hash.match(/^#step-(\d+)$/);
     var mq = location.hash.match(/^#quiz-([a-z]+)$/);
     if (m) renderDetail(Number(m[1]), keep === true); else if (mq) renderQuiz(mq[1]); else if (location.hash === '#tools') renderTools(); else renderList();
   }
 
   app.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-toggle],[data-open],[data-home],[data-photos],[data-item],[data-copy],[data-lphotos],[data-tool],[data-back],[data-ref],[data-qpick],[data-qnext],[data-qretry],[data-qrestart]');
+    var t = e.target.closest('[data-toggle],[data-open],[data-home],[data-photos],[data-item],[data-copy],[data-lphotos],[data-tool],[data-back],[data-ref],[data-qpick],[data-qnext],[data-qretry],[data-qrestart],[data-inext],[data-iprev],[data-iskip]');
     if (!t || t.disabled) return;
+    if (t.hasAttribute('data-inext')) { if (introPage < PAGES.length - 1) { introPage++; renderIntro(); } else finishIntro(); return; }
+    if (t.hasAttribute('data-iprev')) { introPage = Math.max(0, introPage - 1); renderIntro(); return; }
+    if (t.hasAttribute('data-iskip')) { finishIntro(); return; }
     if (t.hasAttribute('data-qpick')) { if (qs && qs.picked == null) { qs.picked = Number(t.getAttribute('data-qpick')); var cq = data.quizzes[qs.pid][qs.list[qs.at].i]; if (qs.picked === cq.answer) qs.right++; else qs.wrong.push(qs.list[qs.at].i); var yy = window.scrollY; renderQuiz(qs.pid); window.scrollTo(0, yy); } return; }
     if (t.hasAttribute('data-qnext')) { qs.at++; qs.picked = null; renderQuiz(qs.pid); window.scrollTo(0, 0); return; }
     if (t.hasAttribute('data-qretry')) { startQuiz(qs.pid, qs.wrong); renderQuiz(qs.pid); window.scrollTo(0, 0); return; }
@@ -388,12 +503,19 @@
     else if (t.hasAttribute('data-open')) { location.hash = 'step-' + t.getAttribute('data-open'); }
     else { location.hash = ''; }
   });
-  window.addEventListener('hashchange', function () { if (/^#quiz-/.test(location.hash)) qs = null; route(); });
+  app.addEventListener('submit', function (e) {
+    if (e.target.id !== 'nform') return;
+    e.preventDefault();
+    var v = cleanName(document.getElementById('nm').value);
+    if (!v) return;
+    login(v);
+    if (location.hash) location.hash = ''; else route();
+  });
+  window.addEventListener('hashchange', function () { if (location.hash === '#guide') introPage = 0; if (/^#quiz-/.test(location.hash)) qs = null; route(); });
 
-  load(); loadQ();
   fetch('manual.json', { cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-    .then(function (j) { data = j; migrate(); route(); })
+    .then(function (j) { data = j; var u0 = cleanName(lsGet(UKEY)); if (u0) login(u0); route(); })
     .catch(function () { app.innerHTML = '<p class="err">매뉴얼 내용을 불러오지 못했어요.<br>잠시 후 다시 열어주세요.</p>'; });
 })();
 </script>
