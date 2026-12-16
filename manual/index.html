@@ -218,6 +218,59 @@
   .sx-dot::before { content: ''; width: 8px; height: 8px; border-radius: 999px; background: var(--line); transition: width .2s, background .2s; }
   .sx-dot.on::before { width: 22px; background: var(--pc); }
   .sx-hint { margin: 0; text-align: center; font-size: 11px; color: var(--dim); }
+  .sx-stick { padding-bottom: 96px !important; }
+  .sx-locked { display: block; margin: 10px 20px; padding: 22px 18px; border-radius: 18px; border: 1.5px dashed #3a3f4a; background: #15181d; text-align: center; color: var(--dim); }
+  .sx-locked h2 { margin: 2px 0 4px; font-size: 24px; color: #8c93a0; }
+  .sx-locked p { margin: 0; font-size: 13px; }
+  .sx-locked .sx-k { display: block; color: #6b7280; }
+  .lk-ic { position: relative; display: inline-flex; width: 52px; height: 52px; border-radius: 16px; align-items: center; justify-content: center; background: #1f232a; color: #6b7280; margin-bottom: 8px; }
+  .lk-badge { position: absolute; right: -6px; bottom: -6px; width: 24px; height: 24px; border-radius: 50%; background: #2a2e37; color: var(--accent); display: flex; align-items: center; justify-content: center; }
+  .lk-badge svg { width: 13px; height: 13px; }
+  .lk-msg { margin-top: 12px !important; color: var(--muted); display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; }
+  .lk-msg svg { color: var(--accent); }
+  .lkrow { margin: 10px 0; padding: 14px; border-radius: 12px; border: 1.5px dashed #3a3f4a; color: var(--dim); font-size: 14px; display: flex; gap: 8px; align-items: center; }
+  .pbar-sp { height: 96px; }
+  .pbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: rgba(18,20,24,.94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-top: 1px solid var(--line); padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
+  .pb-top { max-width: 520px; margin: 0 auto 5px; display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); padding: 0 4px; }
+  .pb-top b { color: var(--accent); }
+  .pb-line { max-width: 512px; margin: 0 auto 6px; height: 3px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .pb-line i { display: block; height: 100%; background: var(--accent); }
+  .pb-segs { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .pb-seg { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0; border-radius: 10px; min-height: 44px; color: var(--muted); }
+  .pb-ic { width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--pc); color: var(--pc); }
+  .pb-seg.done .pb-ic { background: var(--pc); color: var(--bg); }
+  .pb-seg.lock { color: #5b616c; }
+  .pb-seg.lock .pb-ic { border-color: #3a3f4a; color: #5b616c; }
+  .pb-seg.cur { background: #1f232a; color: var(--text); }
+  .pb-seg.cur .pb-ic { box-shadow: 0 0 0 3px #3a3f4a; }
+  .pb-nm { font-size: 10px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .ubar.adm { flex-wrap: wrap; }
+  .admb { font-size: 12px; font-weight: 900; color: var(--bg); background: #FF9F7A; border-radius: 999px; padding: 3px 10px; }
+  .admlink { font-size: 13px; font-weight: 700; color: var(--accent); text-decoration: none; min-height: 36px; display: flex; align-items: center; }
+  .admnote { margin: 4px 0 0; font-size: 12px; color: var(--dim); }
+  .nerr { margin: 0; color: #FF8A80; font-size: 13px; }
+  .asum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .asum div { background: var(--card); border-radius: 12px; padding: 12px; text-align: center; }
+  .asum b { display: block; font-size: 22px; font-weight: 900; color: var(--accent); }
+  .asum span { font-size: 12px; color: var(--muted); }
+  .arow { background: var(--card); border-radius: 14px; margin-top: 10px; }
+  .arow summary { list-style: none; cursor: pointer; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .arow summary::-webkit-details-marker { display: none; }
+  .ah { display: flex; justify-content: space-between; align-items: center; }
+  .ah b { font-size: 16px; }
+  .ap { font-weight: 900; color: var(--accent); }
+  .ap.ok { color: #7FD6A8; }
+  .asegs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .aseg { height: 6px; border-radius: 999px; background: var(--line); }
+  .aseg.part { background: var(--pc); opacity: .4; }
+  .aseg.done { background: var(--pc); }
+  .ameta { font-size: 12px; color: var(--dim); }
+  .abody { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .adet { display: grid; grid-template-columns: 1.2fr 0.8fr 1.4fr; gap: 6px; font-size: 12px; color: var(--muted); padding: 6px 0; border-top: 1px solid var(--line); }
+  .adet .adn { font-weight: 700; display: flex; gap: 4px; align-items: center; }
+  .adet .ok { color: #7FD6A8; }
+  .adel { margin-top: 6px; min-height: 40px; border-radius: 10px; border: 1px solid #5a2a2a; color: #FF8A80; font-size: 13px; text-align: center; }
+  .adel.arm { background: #3a1d1d; }
   .tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
   .tool { background: var(--card); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; }
   .tool img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 8px; display: block; }
@@ -304,7 +357,23 @@
     return '<button class="rlink" data-ref="' + s.no + '|' + key + '">' + CAM + '사진 보기' + (r.length > 1 ? ' (' + r.length + ')' : '') + '</button>';
   }
   function k(no, i) { return no + '-' + i; }
-  function cnt(s) { var n = 0; (s.points || []).forEach(function (_, i) { if (done[k(s.no, i)]) n++; }); return n; }
+  function cnt(s) { return cntOf(s, done); }
+  function cntOf(s, dm) { var n = 0; (s.points || []).forEach(function (_, i) { if (dm[k(s.no, i)]) n++; }); return n; }
+  var isAdmin = false, adminPw = '';
+  var LOCK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+  function secInfoFor(dm, qm, adm) {
+    var prevDone = true;
+    return groups().map(function (g, gi) {
+      var ti = 0, ni = 0; g.steps.forEach(function (s) { ti += (s.points || []).length; ni += cntOf(s, dm); });
+      var hasQ = !!(data.quizzes && data.quizzes[g.pid] && data.quizzes[g.pid].length), q = (qm || {})[g.pid] || {};
+      var qp = !hasQ || !!q.pass, d = ni === ti && qp, unlocked = adm || prevDone;
+      prevDone = prevDone && d;
+      return { g: g, gi: gi, pid: g.pid, ti: ti, ni: ni, hasQ: hasQ, q: q, qp: qp, done: d, unlocked: unlocked };
+    });
+  }
+  function secInfo() { return secInfoFor(done, qres, isAdmin); }
+  function secOfStep(no) { var si = secInfo(); for (var i = 0; i < si.length; i++) if (si[i].g.steps.some(function (x) { return x.no === no; })) return si[i]; return null; }
+  function secOfPid(pid) { var si = secInfo(); for (var i = 0; i < si.length; i++) if (si[i].pid === pid) return si[i]; return null; }
   function isDone(s) { var t = (s.points || []).length; return t > 0 && cnt(s) === t; }
   function setStep(s, v) { (s.points || []).forEach(function (_, i) { if (v) done[k(s.no, i)] = true; else delete done[k(s.no, i)]; }); }
   function migrate() {
@@ -338,13 +407,20 @@
       }).join('') + '</ul>' + (t > 5 ? '<span class="sc-plus">+ ' + (t - 5) + '개 더 있어요</span>' : '') + '</div></div>' +
       '<button class="sc-open" data-open="' + s.no + '">자세히 보기 →</button></div>';
   }
+  function lockBlock(x, total, prevName) {
+    var p = phaseOf(x.pid), first = x.g.steps[0].no, lastNo = x.g.steps[x.g.steps.length - 1].no;
+    return '<section class="sx-locked" data-gi="' + x.gi + '" style="--pc:' + p.color + '"><span class="lk-ic">' + icon(x.pid, 26) + '<span class="lk-badge">' + LOCK + '</span></span>' +
+      '<span class="sx-k">섹션 ' + (x.gi + 1) + ' / ' + total + ' · ' + first + (lastNo !== first ? '–' + lastNo : '') + '단계</span><h2>' + esc(p.name) + '</h2><p>' + esc(p.desc || '') + '</p>' +
+      '<p class="lk-msg">' + LOCK + ' <b>' + esc(prevName) + '</b> 섹션의 체크와 퀴즈를 모두 마치면 열려요</p></section>';
+  }
   function scrollyHtml() {
-    var gs = groups(), h = '';
+    var gs = groups(), h = '', si = secInfo(), firstLocked = -1;
     gs.forEach(function (g, gi) {
+      if (!si[gi].unlocked) { if (firstLocked < 0) firstLocked = gi; h += lockBlock(si[gi], gs.length, phaseOf(gs[gi - 1].pid).name); return; }
       var p = phaseOf(g.pid), items = g.steps.map(scCard), qc = quizCard(g.pid);
       if (qc) items.push('<div class="sc-in sc-quiz" style="--pc:' + p.color + '"><span class="sc-no">SECTION QUIZ</span><h3>' + esc(p.name) + ' 끝!</h3><p>배운 내용을 퀴즈로 확인해요.</p>' + qc + '</div>');
       var n = items.length, first = g.steps[0].no, lastNo = g.steps[g.steps.length - 1].no;
-      h += '<section class="sx" data-n="' + n + '" style="--pc:' + p.color + ';--n:' + n + '">' +
+      h += '<section class="sx" data-gi="' + gi + '" data-n="' + n + '" style="--pc:' + p.color + ';--n:' + n + '">' +
         '<div class="sx-stick"><div class="sx-head"><span class="sx-ic">' + icon(g.pid, 34) + '</span><span class="sx-k">섹션 ' + (gi + 1) + ' / ' + gs.length + ' · ' + first + (lastNo !== first ? '–' + lastNo : '') + '단계</span><h2>' + esc(p.name) + '</h2><p>' + esc(p.desc || '') + '</p></div>' +
         '<div class="sx-stage">' + items.map(function (x, j) { return '<div class="sc" data-j="' + j + '">' + x + '</div>'; }).join('') + '</div>' +
         '<div class="sx-dots">' + items.map(function (_, j) { return '<button class="sx-dot" data-jump="' + gi + '-' + j + '" aria-label="' + (j + 1) + '번째 카드로"></button>'; }).join('') + '</div>' +
@@ -391,11 +467,26 @@
       var cur = Math.round(idx);
       for (var k3 = 0; k3 < dots.length; k3++) dots[k3].classList.toggle('on', k3 === cur);
     }
+    var blocks = document.querySelectorAll('[data-gi]'), curG = -1;
+    for (var b2 = 0; b2 < blocks.length; b2++) { var rr = blocks[b2].getBoundingClientRect(); if (rr.top <= vh * 0.5 && rr.bottom > vh * 0.5) curG = Number(blocks[b2].getAttribute('data-gi')); }
+    var segs = document.querySelectorAll('.pb-seg');
+    for (var s3 = 0; s3 < segs.length; s3++) segs[s3].classList.toggle('cur', Number(segs[s3].getAttribute('data-seg')) === curG);
+  }
+  function pbarHtml() {
+    var si = secInfo(), ti = 0, ni = 0, dn = 0;
+    si.forEach(function (x) { ti += x.ti; ni += x.ni; if (x.done) dn++; });
+    var pct = Math.round(ti ? ni / ti * 100 : 0);
+    var CHK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    return '<nav class="pbar" aria-label="전체 진행"><div class="pb-top"><span>전체 진행 <b>' + pct + '%</b></span><span>섹션 ' + dn + ' / ' + si.length + ' 완료</span></div>' +
+      '<div class="pb-line"><i style="width:' + pct + '%"></i></div><div class="pb-segs">' + si.map(function (x) {
+        var p = phaseOf(x.pid), cls = x.done ? 'done' : x.unlocked ? 'open' : 'lock';
+        return '<button class="pb-seg ' + cls + '" data-seg="' + x.gi + '" style="--pc:' + p.color + '"><span class="pb-ic">' + (x.done ? CHK : x.unlocked ? icon(x.pid, 16) : LOCK) + '</span><span class="pb-nm">' + esc(p.name) + '</span></button>';
+      }).join('') + '</div></nav>';
   }
   window.addEventListener('scroll', function () { if (!sxRaf) sxRaf = requestAnimationFrame(sxUpdate); }, { passive: true });
   window.addEventListener('resize', function () { sxLayout(); });
   function sxJump(gi, j) {
-    var sec = document.querySelectorAll('.sx')[gi]; if (!sec) return;
+    var sec = document.querySelector('[data-gi="' + gi + '"]'); if (!sec) return;
     var top = sec.getBoundingClientRect().top + window.scrollY + j * sxStep + 2;
     try { window.scrollTo({ top: top, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, top); }
   }
@@ -407,28 +498,30 @@
     var qids = quizIds(), qp = qids.filter(function (id) { return qres[id] && qres[id].pass; }).length;
     var all = ti > 0 && ni === ti && qp === qids.length;
     var h = '<div class="top">' + home + '<a class="howto" href="#guide">매뉴얼 사용방법</a></div>' +
-      '<div class="ubar"><span class="uname">' + esc(user) + '님</span><span class="usync" id="sync">' + syncText() + '</span><a class="uchg" href="#name">이름 변경</a></div>' +
+      (isAdmin ? '<div class="ubar adm"><span class="admb">관리자 모드</span><a class="admlink" href="#admin">교육 현황</a><a class="admlink" href="#answers">퀴즈 정답</a><button class="uchg" data-adminout>종료</button></div><p class="admnote">관리자는 잠금 없이 모든 섹션을 볼 수 있어요.</p>' :
+      '<div class="ubar"><span class="uname">' + esc(user) + '님</span><span class="usync" id="sync">' + syncText() + '</span><a class="uchg" href="#name">이름 변경</a></div>') +
       '<h1>' + esc(data.title) + '</h1><p class="sub">' + esc(data.subtitle) + '</p>' +
       '<div class="progress' + (all ? ' all' : '') + '"><div class="row"><span style="color:var(--muted)">내가 이해한 내용</span><b>' + Math.round(ti ? ni / ti * 100 : 0) + '%</b></div>' +
       '<div class="bar"><i style="width:' + (ti ? ni / ti * 100 : 0) + '%"></i></div>' +
       '<div class="row2"><span>항목 ' + ni + ' / ' + ti + '</span><span>단계 ' + n + ' / ' + total + '</span><span>퀴즈 ' + qp + ' / ' + qids.length + '</span></div>' +
       (all ? '<div class="allok">전체 교육 완료! 수고하셨어요</div>' : '') + '</div><div>';
     if (motionOk()) h += scrollyHtml(); else {
-    var last = '';
+    var last = '', siF = secInfo(), lockedShown = false;
     data.steps.forEach(function (s) {
-      var p = phaseOf(s.phase);
+      var p = phaseOf(s.phase), sec0 = siF.filter(function (x) { return x.pid === s.phase; })[0];
+      if (sec0 && !sec0.unlocked) { if (s.phase !== last) { if (last && !lockedShown) h += quizCard(last); lockedShown = true; h += '<div class="lkrow" data-gi="' + sec0.gi + '" style="--pc:' + p.color + '">' + LOCK + ' ' + esc(p.name) + ' — 앞 섹션을 마치면 열려요</div>'; last = s.phase; } return; }
       if (s.phase !== last) { if (last) h += quizCard(last); h += '<div class="phase" style="color:' + p.color + '">' + icon(s.phase, 18) + esc(p.name) + '</div>'; last = s.phase; }
       h += '<div class="step"><div class="rail"><button data-toggle="' + s.no + '" aria-label="' + s.no + '번 단계 전부 이해 체크">' + dotHtml(s) + '</button><span class="ln"></span></div>' +
         '<button class="card' + (isDone(s) ? ' done' : '') + '" data-open="' + s.no + '"><span class="t">' + esc(s.title) + '</span><span class="s">' + esc(s.summary) + '</span>' +
         (s.warn ? '<span class="warn">주의 · ' + esc(s.warn) + '</span>' : '') + '<span class="cnt">' + cnt(s) + ' / ' + (s.points || []).length + ' 이해함</span>' + ((s.photos && s.photos.length) ? '<span class="ptag">사진 ' + s.photos.length + '장</span>' : '') + '</button></div>';
     });
-    if (last) h += quizCard(last);
+    if (last && !lockedShown) h += quizCard(last);
     }
     var refs = data.references || [];
     var refHtml = refs.length ? '<section class="refs"><h2>참고 자료 (원본 PDF)</h2><p>매뉴얼은 아래 자료를 바탕으로 만들었어요. 누르면 원본이 열려요.</p>' + refs.map(function (r) {
       return '<a class="ref" href="' + esc(r.src) + '" target="_blank" rel="noopener"><span class="ic">PDF</span><span class="tx"><span class="nm">' + esc(r.name) + '</span><span class="dt">' + esc(r.date) + '</span><span class="ds">' + esc(r.desc) + '</span></span></a>';
     }).join('') + '</section>' : '';
-    h += '</div><p class="hint">체크 = "읽고 이해했어요"라는 내 확인 표시예요</p>' + refHtml;
+    h += '</div><p class="hint">체크 = "읽고 이해했어요"라는 내 확인 표시예요</p>' + refHtml + '<div class="pbar-sp"></div>' + pbarHtml();
     app.innerHTML = h;
     sxLayout();
   }
@@ -452,7 +545,7 @@
       ((s.photos && s.photos.length) ? '<button class="pbtn" data-photos="' + s.no + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-8 7"/></svg>이 단계 사진 전체 보기 (' + s.photos.length + '장)</button>' : '') +
       ((!next || next.phase !== s.phase) && data.quizzes && data.quizzes[s.phase] ? '<div style="margin-top:16px">' + quizCard(s.phase) + '</div>' : '') +
       '<div class="btns"><button class="btn primary" data-toggle="' + s.no + '">' + (isDone(s) ? '체크 모두 해제' : '이 단계 전부 이해했어요 ✓') + '</button></div>' +
-      '<div class="btns"><button class="btn" ' + (prev ? 'data-open="' + prev.no + '"' : 'disabled') + '>← 이전</button><button class="btn" ' + (next ? 'data-open="' + next.no + '"' : 'disabled') + '>다음 →</button></div>';
+      '<div class="btns"><button class="btn" ' + (prev ? 'data-open="' + prev.no + '"' : 'disabled') + '>← 이전</button>' + (next && !secOfStep(next.no).unlocked ? '<button class="btn" disabled>다음 섹션 잠김 ' + LOCK + '</button>' : '<button class="btn" ' + (next ? 'data-open="' + next.no + '"' : 'disabled') + '>다음 →</button>') + '</div>';
     if (!keep) window.scrollTo(0, 0);
   }
 
@@ -591,29 +684,81 @@
     app.innerHTML = h; window.scrollTo(0, 0);
   }
   function finishIntro() { lsSet(IKEY, '1'); introPage = 0; if (location.hash) location.hash = ''; else route(); }
-  function renderName() {
+  function renderName(withPw, err, nameVal) {
     var h = '<div class="top"><span class="badge">시작하기</span>' + (user ? '<button class="back" data-home>취소</button>' : '<a class="howto" href="#guide">매뉴얼 사용방법</a>') + '</div>' +
       '<h1 class="ih" style="margin-top:18px">이름을 입력해 주세요</h1>' +
       '<p class="ip">체크한 항목과 퀴즈 기록이 이 이름으로 저장돼요. 비밀번호가 아니라 저장용 이름표예요.</p>' +
-      '<form class="nform" id="nform"><label for="nm">이름</label><input id="nm" name="nm" type="text" maxlength="20" autocomplete="name" placeholder="예: 홍길동" value="' + esc(user || '') + '" required>' +
-      '<button class="btn primary" type="submit">' + (user ? '이 이름으로 바꾸기' : '시작하기') + '</button></form>' +
+      '<form class="nform" id="nform"><label for="nm">이름</label><input id="nm" name="nm" type="text" maxlength="20" autocomplete="name" placeholder="예: 홍길동" value="' + esc(nameVal != null ? nameVal : (isAdmin ? '' : user || '')) + '" required>' +
+      (withPw ? '<label for="pw">관리자 비밀번호</label><input id="pw" name="pw" type="password" autocomplete="current-password" required>' : '') +
+      (err ? '<p class="nerr">' + esc(err) + '</p>' : '') +
+      '<button class="btn primary" type="submit">' + (withPw ? '관리자로 들어가기' : user ? '이 이름으로 바꾸기' : '시작하기') + '</button></form>' +
       '<p class="ip dim">이름이 같은 사람이 있으면 "홍길동2"처럼 구분해 주세요.</p>';
     app.innerHTML = h; window.scrollTo(0, 0);
-    var inp = document.getElementById('nm'); if (inp && !user) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 50);
+    var inp = document.getElementById(withPw ? 'pw' : 'nm'); if (inp && (!user || withPw)) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 50);
+  }
+
+  function fmtTime(iso) { if (!iso) return '-'; var d = new Date(iso); if (isNaN(d)) return '-'; var z = function (n) { return (n < 10 ? '0' : '') + n; }; return (d.getMonth() + 1) + '.' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); }
+  var adminUsers = null, adelArm = '';
+  function adminFetch(body) { body.pw = adminPw; return fetch('/api/manual', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || '오류'); return j; }); }); }
+  function loadAdmin() {
+    adminUsers = null; renderAdmin();
+    adminFetch({ op: 'admin-list' }).then(function (j) { adminUsers = j.users || []; if (location.hash === '#admin') renderAdmin(); })
+      .catch(function (e) { adminUsers = { error: (e && e.message && e.message !== 'Failed to fetch') ? e.message : '서버에 연결할 수 없어요' }; if (location.hash === '#admin') renderAdmin(); });
+  }
+  function renderAdmin() {
+    var h = '<div class="top"><button class="back" data-home>← 목록으로</button><span class="admb">관리자 모드</span></div><h1 style="font-size:24px">교육 현황</h1>';
+    if (!adminUsers) { app.innerHTML = h + '<p class="sub">불러오는 중…</p>'; return; }
+    if (adminUsers.error) { app.innerHTML = h + '<p class="sub">' + esc(adminUsers.error) + '</p><div class="btns"><button class="btn" data-arefresh>다시 불러오기</button></div>'; return; }
+    var rows = adminUsers.map(function (u) {
+      var si = secInfoFor(u.done || {}, u.quiz || {}, false), ti = 0, ni = 0, dn = 0, qp = 0, qt = 0;
+      si.forEach(function (x) { ti += x.ti; ni += x.ni; if (x.done) dn++; if (x.hasQ) { qt++; if (x.qp) qp++; } });
+      var cur = si.filter(function (x) { return !x.done; })[0];
+      return { u: u, si: si, pct: ti ? Math.round(ni / ti * 100) : 0, dn: dn, qp: qp, qt: qt, all: dn === si.length, cur: cur };
+    }).sort(function (a, b) { return b.pct - a.pct || String(b.u.updatedAt).localeCompare(String(a.u.updatedAt)); });
+    var avg = rows.length ? Math.round(rows.reduce(function (a, r) { return a + r.pct; }, 0) / rows.length) : 0;
+    h += '<div class="asum"><div><b>' + rows.length + '명</b><span>교육 인원</span></div><div><b>' + avg + '%</b><span>평균 진행률</span></div><div><b>' + rows.filter(function (r) { return r.all; }).length + '명</b><span>전체 완료</span></div></div>' +
+      '<div class="btns" style="margin-top:12px"><button class="btn" data-arefresh>새로고침</button></div>';
+    if (!rows.length) h += '<p class="sub" style="margin-top:16px">아직 기록이 없어요.</p>';
+    h += rows.map(function (r) {
+      var segs = r.si.map(function (x) { var p = phaseOf(x.pid); return '<span class="aseg ' + (x.done ? 'done' : x.ni > 0 || x.q.best ? 'part' : '') + '" style="--pc:' + p.color + '" title="' + esc(p.name) + '"></span>'; }).join('');
+      var det = r.si.map(function (x) {
+        var p = phaseOf(x.pid), qtxt = !x.hasQ ? '' : x.q.pass ? '퀴즈 통과 ' + esc(x.q.passedAt || '') : x.q.best ? '퀴즈 최고 ' + x.q.best + '점' : '퀴즈 미응시';
+        return '<div class="adet"><span class="adn" style="color:' + p.color + '">' + icon(x.pid, 14) + ' ' + esc(p.name) + '</span><span>항목 ' + x.ni + ' / ' + x.ti + '</span><span class="' + (x.q.pass ? 'ok' : '') + '">' + qtxt + '</span></div>';
+      }).join('');
+      var arm = adelArm === r.u.name;
+      return '<details class="arow"><summary><div class="ah"><b>' + esc(r.u.name) + '</b><span class="ap ' + (r.all ? 'ok' : '') + '">' + (r.all ? '완료' : r.pct + '%') + '</span></div>' +
+        '<div class="bar"><i style="width:' + r.pct + '%"></i></div><div class="asegs">' + segs + '</div>' +
+        '<div class="ameta">' + (r.all ? '전체 섹션 완료' : '지금 ' + esc(phaseOf(r.cur.pid).name) + ' 진행 중') + ' · 섹션 ' + r.dn + '/' + r.si.length + ' · 퀴즈 ' + r.qp + '/' + r.qt + ' · ' + fmtTime(r.u.updatedAt) + '</div></summary>' +
+        '<div class="abody">' + det + '<button class="adel' + (arm ? ' arm' : '') + '" data-adel="' + esc(r.u.name) + '">' + (arm ? '한 번 더 누르면 삭제돼요' : '이 사람 기록 삭제') + '</button></div></details>';
+    }).join('');
+    app.innerHTML = h;
+  }
+  function renderAnswers() {
+    var h = '<div class="top"><button class="back" data-home>← 목록으로</button><span class="admb">관리자 모드</span></div><h1 style="font-size:24px">퀴즈 정답 전체</h1>';
+    quizIds().forEach(function (pid) { var p = phaseOf(pid); h += '<div class="phase" style="color:' + p.color + ';margin-top:18px">' + icon(pid, 18) + esc(p.name) + '</div>' + reviewHtml(pid); });
+    app.innerHTML = h; window.scrollTo(0, 0);
   }
 
   function route(keep) {
     if (!lb.hidden) lbClose();
     if (location.hash === '#guide' || !lsGet(IKEY)) { renderIntro(); return; }
     if (!user || location.hash === '#name') { renderName(); return; }
+    if (location.hash === '#admin') { if (isAdmin) { loadAdmin(); window.scrollTo(0, 0); } else location.hash = ''; return; }
+    if (location.hash === '#answers') { if (isAdmin) renderAnswers(); else location.hash = ''; return; }
     var m = location.hash.match(/^#step-(\d+)$/);
     var mq = location.hash.match(/^#quiz-([a-z]+)$/);
+    if (m) { var sc0 = secOfStep(Number(m[1])); if (sc0 && !sc0.unlocked) { location.hash = ''; return; } }
+    if (mq) { var sq0 = secOfPid(mq[1]); if (sq0 && !sq0.unlocked) { location.hash = ''; return; } }
     if (m) renderDetail(Number(m[1]), keep === true); else if (mq) renderQuiz(mq[1]); else if (location.hash === '#tools') renderTools(); else { renderList(); if (keep !== true && listY) { window.scrollTo(0, listY); sxUpdate(); } }
   }
 
   app.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-toggle],[data-open],[data-home],[data-photos],[data-item],[data-copy],[data-lphotos],[data-tool],[data-back],[data-ref],[data-qpick],[data-qnext],[data-qretry],[data-qrestart],[data-inext],[data-iprev],[data-iskip],[data-jump],.qcard');
+    var t = e.target.closest('[data-toggle],[data-open],[data-home],[data-photos],[data-item],[data-copy],[data-lphotos],[data-tool],[data-back],[data-ref],[data-qpick],[data-qnext],[data-qretry],[data-qrestart],[data-inext],[data-iprev],[data-iskip],[data-jump],[data-seg],[data-adminout],[data-adel],[data-arefresh],.qcard');
     if (!t || t.disabled) return;
+    if (t.hasAttribute('data-seg')) { var sg = Number(t.getAttribute('data-seg')); var tgt = document.querySelector('[data-gi="' + sg + '"]'); if (tgt) { var top2 = tgt.getBoundingClientRect().top + window.scrollY + 2; try { window.scrollTo({ top: top2, behavior: 'smooth' }); } catch (e2) { window.scrollTo(0, top2); } } return; }
+    if (t.hasAttribute('data-adminout')) { isAdmin = false; adminPw = ''; try { localStorage.removeItem('kkurogi-manual-adminpw'); } catch (e3) {} user = null; lsSet(UKEY, ''); done = {}; qres = {}; if (location.hash) location.hash = ''; else route(); return; }
+    if (t.hasAttribute('data-arefresh')) { loadAdmin(); return; }
+    if (t.hasAttribute('data-adel')) { e.preventDefault(); var nm2 = t.getAttribute('data-adel'); if (adelArm !== nm2) { adelArm = nm2; t.classList.add('arm'); t.textContent = '한 번 더 누르면 삭제돼요'; return; } adelArm = ''; t.disabled = true; t.textContent = '삭제 중…'; adminFetch({ op: 'admin-del', name: nm2 }).then(loadAdmin).catch(function (er) { t.textContent = er.message || '삭제 실패'; }); return; }
     if (t.classList.contains('qcard')) { if (!location.hash) listY = window.scrollY; return; }
     if (t.hasAttribute('data-jump')) { var jp = t.getAttribute('data-jump').split('-'); sxJump(Number(jp[0]), Number(jp[1])); return; }
     if (t.hasAttribute('data-inext')) { if (introPage < PAGES.length - 1) { introPage++; renderIntro(); } else finishIntro(); return; }
@@ -642,6 +787,17 @@
     e.preventDefault();
     var v = cleanName(document.getElementById('nm').value);
     if (!v) return;
+    if (v.toLowerCase() === 'admin') {
+      var pwEl = document.getElementById('pw');
+      if (!pwEl) { renderName(true, '', v); return; }
+      var pw = pwEl.value;
+      fetch('/api/manual', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'admin-check', pw: pw }) })
+        .then(function (r) { if (r.status === 401) throw new Error('비밀번호가 맞지 않아요'); if (!r.ok) throw new Error('서버에 연결할 수 없어요'); return r.json(); })
+        .then(function () { isAdmin = true; adminPw = pw; lsSet('kkurogi-manual-adminpw', pw); login('admin'); if (location.hash) location.hash = ''; else route(); })
+        .catch(function (er) { renderName(true, er.message && er.message !== 'Failed to fetch' ? er.message : '서버에 연결할 수 없어요', v); });
+      return;
+    }
+    isAdmin = false; adminPw = ''; try { localStorage.removeItem('kkurogi-manual-adminpw'); } catch (e4) {}
     login(v);
     if (location.hash) location.hash = ''; else route();
   });
@@ -649,7 +805,7 @@
 
   fetch('manual.json', { cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-    .then(function (j) { data = j; var u0 = cleanName(lsGet(UKEY)); if (u0) login(u0); route(); })
+    .then(function (j) { data = j; var u0 = cleanName(lsGet(UKEY)), ap = lsGet('kkurogi-manual-adminpw'); if (u0 && u0.toLowerCase() === 'admin') { if (ap) { isAdmin = true; adminPw = ap; login('admin'); } } else if (u0) login(u0); route(); })
     .catch(function () { app.innerHTML = '<p class="err">매뉴얼 내용을 불러오지 못했어요.<br>잠시 후 다시 열어주세요.</p>'; });
 })();
 </script>
