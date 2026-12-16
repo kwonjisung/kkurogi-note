@@ -211,7 +211,8 @@
   .sc-more-in .mk { flex: none; width: 16px; height: 16px; margin-top: 2px; border-radius: 5px; border: 1.5px solid #4a505c; font-size: 10px; font-weight: 900; color: var(--bg); display: flex; align-items: center; justify-content: center; }
   .sc-more-in li.on .mk { background: var(--pc); border-color: var(--pc); }
   .sc-more-in li.on { color: var(--dim); }
-  .sc-plus { display: block; margin-top: 6px; font-size: 12px; color: var(--dim); }
+  .sc-plus { display: block; margin-top: 6px; font-size: 12px; color: var(--accent); font-weight: 700; }
+  .sc-plus[hidden], .sc-more-in li[hidden] { display: none; }
   .sc-quiz .qcard { margin: 6px 0 0; }
   .sx-dots { display: flex; justify-content: center; gap: 6px; padding: 8px 0 4px; flex-wrap: wrap; }
   .sx-dot { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; }
@@ -447,11 +448,11 @@
       '<h3>' + esc(s.title) + '</h3><p>' + esc(s.summary) + '</p>' +
       '<div class="sc-tags">' + (s.warn ? '<span class="warn">주의 · ' + esc(s.warn) + '</span>' : '') + ((s.photos && s.photos.length) ? '<span class="ptag">사진 ' + s.photos.length + '장</span>' : '') + '</div>' +
       '<div class="sc-bar"><i style="width:' + (t ? c / t * 100 : 0) + '%"></i></div>' +
-      '<div class="sc-more"><div class="sc-more-in"><b>이렇게 하세요</b><ul>' + (s.points || []).slice(0, 5).map(function (pt, j) {
+      '<div class="sc-more"><div class="sc-more-in"><b>이렇게 하세요</b><ul>' + (s.points || []).map(function (pt, j) {
         if (isPh(pt)) return '';
         var on = !!done[k(s.no, j)];
         return '<li class="' + (on ? 'on' : '') + '"><span class="mk">' + (on ? '✓' : '') + '</span><span>' + fmt(pt) + '</span></li>';
-      }).join('') + '</ul>' + (t > 5 ? '<span class="sc-plus">+ ' + (t - 5) + '개 더 있어요</span>' : '') + '</div></div>' +
+      }).join('') + '</ul><span class="sc-plus" hidden>…</span></div></div>' +
       '<button class="sc-open" data-open="' + s.no + '">자세히 보기 →</button></div>';
   }
   function needText(pv) {
@@ -488,8 +489,21 @@
     var secs = document.querySelectorAll('.sx'); if (!secs.length) return;
     sxStep = Math.round(window.innerHeight * 0.9);
     var stickH = window.innerHeight - hh();
-    var ms = document.querySelectorAll('.sc-more-in');
-    for (var m2 = 0; m2 < ms.length; m2++) ms[m2].parentNode.setAttribute('data-h', ms[m2].offsetHeight);
+    var cardsAll = document.querySelectorAll('.sc');
+    for (var m2 = 0; m2 < cardsAll.length; m2++) {
+      var card = cardsAll[m2], more = card.querySelector('.sc-more'); if (!more) continue;
+      var stage = card.parentNode, lis = more.querySelectorAll('li'), plus = more.querySelector('.sc-plus');
+      var prevT = card.style.transform; card.style.transform = 'translate3d(-50%, -50%, 0)';
+      for (var a2 = 0; a2 < lis.length; a2++) lis[a2].hidden = false;
+      plus.hidden = true; more.style.maxHeight = 'none';
+      var avail = stage.clientHeight - 16, hid = 0;
+      if (card.offsetHeight > avail) {
+        plus.hidden = false;
+        for (var b3 = lis.length - 1; b3 >= 1 && card.offsetHeight > avail; b3--) { lis[b3].hidden = true; hid++; plus.textContent = '… 외 ' + hid + '개 더 (자세히 보기에서 확인)'; }
+      }
+      more.setAttribute('data-h', more.querySelector('.sc-more-in').offsetHeight);
+      more.style.maxHeight = '0px'; card.style.transform = prevT;
+    }
     for (var i = 0; i < secs.length; i++) { var n = Number(secs[i].getAttribute('data-n')); secs[i].style.height = ((n - 1) * sxStep + stickH) + 'px'; }
     sxUpdate();
   }
