@@ -285,6 +285,17 @@
   .qimg { display: block; width: 100%; margin: 0 0 14px; background: var(--card); border-radius: 12px; padding: 8px; text-align: center; }
   .qimg img { display: block; width: 100%; max-height: 220px; object-fit: contain; border-radius: 8px; background: #fff; }
   .qimg span { display: block; margin-top: 6px; font-size: 12px; color: var(--dim); }
+  .ci.ph { cursor: default; opacity: .7; }
+  .cb.ph { border-style: dashed; color: var(--dim); font-size: 11px; }
+  .pht { display: inline-block; margin-left: 4px; font-size: 11px; color: var(--dim); border: 1px dashed #4a505c; border-radius: 999px; padding: 0 7px; }
+  .lk-need { margin-top: 8px !important; color: var(--accent) !important; font-size: 13px; }
+  .lk-need b { color: var(--text); }
+  .qneed { margin-top: 12px; background: #2a2614; border: 1px solid #5c4f1c; border-radius: 12px; padding: 12px 14px; }
+  .qneed b { color: var(--accent); font-size: 14px; }
+  .qneed p { margin: 4px 0 10px; font-size: 13px; color: var(--muted); }
+  .qneed .btn { text-decoration: none; color: var(--text); }
+  .qneed.ok { background: #17291f; border-color: #3c6a52; }
+  .qneed.ok b { color: #7FD6A8; }
   .tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
   .tool { background: var(--card); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; }
   .tool img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 8px; display: block; }
@@ -372,13 +383,15 @@
   }
   function k(no, i) { return no + '-' + i; }
   function cnt(s) { return cntOf(s, done); }
-  function cntOf(s, dm) { var n = 0; (s.points || []).forEach(function (_, i) { if (dm[k(s.no, i)]) n++; }); return n; }
+  function isPh(pt) { return String(pt).indexOf('[내용 입력 예정]') >= 0; }
+  function tot(s) { return (s.points || []).filter(function (pt) { return !isPh(pt); }).length; }
+  function cntOf(s, dm) { var n = 0; (s.points || []).forEach(function (pt, i) { if (!isPh(pt) && dm[k(s.no, i)]) n++; }); return n; }
   var isAdmin = false, adminPw = '';
   var LOCK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
   function secInfoFor(dm, qm, adm) {
     var prevDone = true;
     return groups().map(function (g, gi) {
-      var ti = 0, ni = 0; g.steps.forEach(function (s) { ti += (s.points || []).length; ni += cntOf(s, dm); });
+      var ti = 0, ni = 0; g.steps.forEach(function (s) { ti += tot(s); ni += cntOf(s, dm); });
       var hasQ = !!(data.quizzes && data.quizzes[g.pid] && data.quizzes[g.pid].length), q = (qm || {})[g.pid] || {};
       var qp = !hasQ || !!q.pass, d = ni === ti && qp, unlocked = adm || prevDone;
       prevDone = prevDone && d;
@@ -388,8 +401,8 @@
   function secInfo() { return secInfoFor(done, qres, isAdmin); }
   function secOfStep(no) { var si = secInfo(); for (var i = 0; i < si.length; i++) if (si[i].g.steps.some(function (x) { return x.no === no; })) return si[i]; return null; }
   function secOfPid(pid) { var si = secInfo(); for (var i = 0; i < si.length; i++) if (si[i].pid === pid) return si[i]; return null; }
-  function isDone(s) { var t = (s.points || []).length; return t > 0 && cnt(s) === t; }
-  function setStep(s, v) { (s.points || []).forEach(function (_, i) { if (v) done[k(s.no, i)] = true; else delete done[k(s.no, i)]; }); }
+  function isDone(s) { var t = tot(s); return t > 0 && cnt(s) === t; }
+  function setStep(s, v) { (s.points || []).forEach(function (pt, i) { if (isPh(pt)) return; if (v) done[k(s.no, i)] = true; else delete done[k(s.no, i)]; }); }
   function migrate() {
     Object.keys(done).forEach(function (key) {
       if (key.indexOf('-') < 0) { var st = data.steps.filter(function (x) { return String(x.no) === key; })[0]; delete done[key]; if (st) setStep(st, true); }
@@ -409,28 +422,36 @@
     return out;
   }
   function scCard(s) {
-    var p = phaseOf(s.phase), t = (s.points || []).length, c = cnt(s);
+    var p = phaseOf(s.phase), t = tot(s), c = cnt(s);
     return '<div class="sc-in' + (isDone(s) ? ' done' : '') + '" style="--pc:' + p.color + '">' +
       '<div class="sc-top"><button data-toggle="' + s.no + '" aria-label="' + s.no + '번 단계 전부 이해 체크">' + dotHtml(s) + '</button><span class="sc-no">STEP ' + (s.no < 10 ? '0' : '') + s.no + '</span><span class="sc-cnt">' + c + ' / ' + t + ' 이해함</span></div>' +
       '<h3>' + esc(s.title) + '</h3><p>' + esc(s.summary) + '</p>' +
       '<div class="sc-tags">' + (s.warn ? '<span class="warn">주의 · ' + esc(s.warn) + '</span>' : '') + ((s.photos && s.photos.length) ? '<span class="ptag">사진 ' + s.photos.length + '장</span>' : '') + '</div>' +
       '<div class="sc-bar"><i style="width:' + (t ? c / t * 100 : 0) + '%"></i></div>' +
       '<div class="sc-more"><div class="sc-more-in"><b>이렇게 하세요</b><ul>' + (s.points || []).slice(0, 5).map(function (pt, j) {
+        if (isPh(pt)) return '';
         var on = !!done[k(s.no, j)];
         return '<li class="' + (on ? 'on' : '') + '"><span class="mk">' + (on ? '✓' : '') + '</span><span>' + fmt(pt) + '</span></li>';
       }).join('') + '</ul>' + (t > 5 ? '<span class="sc-plus">+ ' + (t - 5) + '개 더 있어요</span>' : '') + '</div></div>' +
       '<button class="sc-open" data-open="' + s.no + '">자세히 보기 →</button></div>';
   }
-  function lockBlock(x, total, prevName) {
+  function needText(pv) {
+    if (!pv) return '';
+    var left = pv.ti - pv.ni, parts = [];
+    if (left > 0) parts.push('체크 안 한 항목 <b>' + left + '개</b>');
+    if (pv.hasQ && !pv.qp) parts.push('퀴즈 <b>미통과</b>');
+    return parts.length ? '<p class="lk-need">남은 것: ' + parts.join(' · ') + '</p>' : '';
+  }
+  function lockBlock(x, total, prevName, pv) {
     var p = phaseOf(x.pid), first = x.g.steps[0].no, lastNo = x.g.steps[x.g.steps.length - 1].no;
     return '<section class="sx-locked" data-gi="' + x.gi + '" style="--pc:' + p.color + '"><span class="lk-ic">' + icon(x.pid, 26) + '<span class="lk-badge">' + LOCK + '</span></span>' +
       '<span class="sx-k">섹션 ' + (x.gi + 1) + ' / ' + total + ' · ' + first + (lastNo !== first ? '–' + lastNo : '') + '단계</span><h2>' + esc(p.name) + '</h2><p>' + esc(p.desc || '') + '</p>' +
-      '<p class="lk-msg">' + LOCK + ' <b>' + esc(prevName) + '</b> 섹션의 체크와 퀴즈를 모두 마치면 열려요</p></section>';
+      '<p class="lk-msg">' + LOCK + ' <b>' + esc(prevName) + '</b> 섹션의 체크와 퀴즈를 모두 마치면 열려요</p>' + needText(pv) + '</section>';
   }
   function scrollyHtml() {
     var gs = groups(), h = '', si = secInfo(), firstLocked = -1;
     gs.forEach(function (g, gi) {
-      if (!si[gi].unlocked) { if (firstLocked < 0) firstLocked = gi; h += lockBlock(si[gi], gs.length, phaseOf(gs[gi - 1].pid).name); return; }
+      if (!si[gi].unlocked) { if (firstLocked < 0) firstLocked = gi; h += lockBlock(si[gi], gs.length, phaseOf(gs[gi - 1].pid).name, si[gi - 1].unlocked ? si[gi - 1] : null); return; }
       var p = phaseOf(g.pid), items = g.steps.map(scCard), qc = quizCard(g.pid);
       if (qc) items.push('<div class="sc-in sc-quiz" style="--pc:' + p.color + '"><span class="sc-no">SECTION QUIZ</span><h3>' + esc(p.name) + ' 끝!</h3><p>배운 내용을 퀴즈로 확인해요.</p>' + qc + '</div>');
       var n = items.length, first = g.steps[0].no, lastNo = g.steps[g.steps.length - 1].no;
@@ -507,7 +528,7 @@
 
   function renderList() {
     var total = data.steps.length, n = data.steps.filter(isDone).length;
-    var ti = 0, ni = 0; data.steps.forEach(function (s) { ti += (s.points || []).length; ni += cnt(s); });
+    var ti = 0, ni = 0; data.steps.forEach(function (s) { ti += tot(s); ni += cnt(s); });
     var home = data.homeUrl ? '<a class="back" href="' + esc(data.homeUrl) + '">← 꾸러기 수첩</a>' : '<span></span>';
     var qids = quizIds(), qp = qids.filter(function (id) { return qres[id] && qres[id].pass; }).length;
     var all = ti > 0 && ni === ti && qp === qids.length;
@@ -527,7 +548,7 @@
       if (s.phase !== last) { if (last) h += quizCard(last); h += '<div class="phase" style="color:' + p.color + '">' + icon(s.phase, 18) + esc(p.name) + '</div>'; last = s.phase; }
       h += '<div class="step"><div class="rail"><button data-toggle="' + s.no + '" aria-label="' + s.no + '번 단계 전부 이해 체크">' + dotHtml(s) + '</button><span class="ln"></span></div>' +
         '<button class="card' + (isDone(s) ? ' done' : '') + '" data-open="' + s.no + '"><span class="t">' + esc(s.title) + '</span><span class="s">' + esc(s.summary) + '</span>' +
-        (s.warn ? '<span class="warn">주의 · ' + esc(s.warn) + '</span>' : '') + '<span class="cnt">' + cnt(s) + ' / ' + (s.points || []).length + ' 이해함</span>' + ((s.photos && s.photos.length) ? '<span class="ptag">사진 ' + s.photos.length + '장</span>' : '') + '</button></div>';
+        (s.warn ? '<span class="warn">주의 · ' + esc(s.warn) + '</span>' : '') + '<span class="cnt">' + cnt(s) + ' / ' + tot(s) + ' 이해함</span>' + ((s.photos && s.photos.length) ? '<span class="ptag">사진 ' + s.photos.length + '장</span>' : '') + '</button></div>';
     });
     if (last && !lockedShown) h += quizCard(last);
     }
@@ -548,7 +569,8 @@
       '<div class="top"><button class="back" data-home>← 목록으로</button><span class="tag" style="color:' + p.color + '">' + icon(s.phase, 14) + ' ' + esc(p.name) + ' · ' + s.no + ' / ' + data.steps.length + '</span></div>' +
       '<div class="detail-head">' + dotHtml(s) + '<h2>' + esc(s.title) + '</h2></div><p class="sub">' + esc(s.summary) + '</p>' +
       (s.warn ? '<div style="margin-top:14px"><span class="warn">주의 · ' + esc(s.warn) + '</span></div>' : '') +
-      '<div class="box"><h3 class="h3row"><span>이렇게 하세요</span><span class="pc">' + cnt(s) + ' / ' + (s.points || []).length + '</span></h3><div class="cnote" role="note"><span class="cn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><div class="cn-tx"><b>체크하는 방법</b><p><span class="cn-box">✓</span> 표시는 <b class="em">"읽고 이해했어요"</b>라는 내 확인이에요. 이해한 항목만 눌러서 체크하세요.</p></div></div><div class="chk">' + (s.points || []).map(function (t, j) {
+      '<div class="box"><h3 class="h3row"><span>이렇게 하세요</span><span class="pc">' + cnt(s) + ' / ' + tot(s) + '</span></h3><div class="cnote" role="note"><span class="cn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><div class="cn-tx"><b>체크하는 방법</b><p><span class="cn-box">✓</span> 표시는 <b class="em">"읽고 이해했어요"</b>라는 내 확인이에요. 이해한 항목만 눌러서 체크하세요.</p></div></div><div class="chk">' + (s.points || []).map(function (t, j) {
+        if (isPh(t)) return '<div class="crow"><div class="ci ph"><span class="cb ph">…</span><span class="ct">' + fmt(t.replace('[내용 입력 예정]', '').trim()) + ' <span class="pht">내용 준비 중 · 체크 안 해도 돼요</span></span></div></div>';
         var on = !!done[k(s.no, j)];
         var lk = (s.links || []).map(function (l, li) { return l.point === j ? (l.href ? '<a class="plink" href="' + esc(l.href) + '">' + esc(l.label) + ' →</a>' : '<button class="plink" data-lphotos="' + s.no + '-' + li + '">' + esc(l.label) + ' →</button>') : ''; }).join('');
         var rb = refBtn(s, 'p' + j); if (rb) lk = rb + lk;
@@ -618,6 +640,17 @@
       return '<div class="qri"><p class="qrq"><span>Q' + (i + 1) + '</span>' + esc(q.q) + '</p><p class="qra"><span class="ck">✓</span>' + esc(q.options[q.answer]) + '</p></div>';
     }).join('') + '</div>';
   }
+  function nextInfo(pid) {
+    if (isAdmin) return '';
+    var si = secInfo(), i = -1; si.forEach(function (x, j) { if (x.pid === pid) i = j; });
+    if (i < 0) return '';
+    var x = si[i], left = x.ti - x.ni;
+    if (left > 0) {
+      var st = x.g.steps.filter(function (s) { return cnt(s) < tot(s); })[0];
+      return '<div class="qneed"><b>다음 섹션을 열려면 체크가 ' + left + '개 남았어요</b><p>이 섹션에서 이해했어요 체크를 다 해야 다음 섹션이 열려요.</p>' + (st ? '<a class="btn" href="#step-' + st.no + '">' + esc(st.title) + ' 체크하러 가기 →</a>' : '') + '</div>';
+    }
+    return si[i + 1] ? '<div class="qneed ok"><b>' + esc(phaseOf(si[i + 1].pid).name) + ' 섹션이 열렸어요!</b></div>' : '';
+  }
   function passBanner(pid) {
     var r = qres[pid] || {}, qz = data.quizzes[pid];
     return '<div class="qpass"><div class="qpb">✓</div><div><b>퀴즈 통과 완료</b><span>' + qz.length + ' / ' + qz.length + ' 전부 정답' + (r.passedAt ? ' · ' + esc(r.passedAt) : '') + '</span></div></div>';
@@ -644,7 +677,7 @@
     var p = phaseOf(pid), h = '<div class="top"><button class="back" data-home>← 목록으로</button><span class="tag" style="color:' + p.color + '">' + esc(p.name) + ' 퀴즈</span></div>';
     if (!qs || qs.pid !== pid) {
       if (qres[pid] && qres[pid].pass) {
-        h += '<h2 class="qq" style="margin-top:14px">' + esc(p.name) + ' 퀴즈</h2>' + passBanner(pid) + reviewHtml(pid) +
+        h += '<h2 class="qq" style="margin-top:14px">' + esc(p.name) + ' 퀴즈</h2>' + passBanner(pid) + nextInfo(pid) + reviewHtml(pid) +
           '<div class="btns"><button class="btn primary" data-home>목록으로</button><button class="btn" data-qrestart data-qpid="' + pid + '">다시 풀어보기</button></div>';
         app.innerHTML = h; window.scrollTo(0, 0); return;
       }
@@ -661,7 +694,7 @@
       }
       h += '<div class="qend"><div class="qscore' + (ok ? ' ok' : '') + '">' + qs.right + ' / ' + total + '</div>' +
         (ok ? '<p class="qmsg">통과! ' + esc(p.name) + ' 내용을 확실히 익혔어요.</p>' : '<p class="qmsg">틀린 문제 ' + qs.wrong.length + '개가 있어요. 다시 풀어서 통과해 보세요.</p>') + '</div>' +
-        (ok ? passBanner(pid) + reviewHtml(pid) : '') +
+        (ok ? passBanner(pid) + nextInfo(pid) + reviewHtml(pid) : '') +
         '<div class="btns">' + (ok ? '<button class="btn primary" data-home>목록으로</button>' : '<button class="btn primary" data-qretry>틀린 문제 다시 풀기</button>') + '<button class="btn" data-qrestart>처음부터</button></div>';
       app.innerHTML = h; window.scrollTo(0, 0); return;
     }
