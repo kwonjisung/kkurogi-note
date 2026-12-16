@@ -296,6 +296,25 @@
   .qneed .btn { text-decoration: none; color: var(--text); }
   .qneed.ok { background: #17291f; border-color: #3c6a52; }
   .qneed.ok b { color: #7FD6A8; }
+  .lhead { position: sticky; top: 0; z-index: 35; margin: -20px -20px 0; padding: 10px 20px 8px; background: rgba(18,20,24,.96); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .lh-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .lh-t { margin: 0; font-size: 20px; font-weight: 900; line-height: 1.3; }
+  .lh-home { font-size: 12px; color: var(--muted); text-decoration: none; min-height: 36px; display: flex; align-items: center; }
+  .lh-u { display: flex; align-items: center; gap: 4px 12px; font-size: 13px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; margin-top: 2px; }
+  .lh-u::-webkit-scrollbar { display: none; }
+  .lh-u a, .lh-u button { color: var(--accent); text-decoration: none; font-weight: 700; min-height: 32px; display: inline-flex; align-items: center; font-size: 13px; }
+  .lh-u a[href="#name"] { color: var(--muted); font-weight: 400; }
+  .lh-name { font-weight: 700; }
+  .lh-u .usync { flex: none; }
+  .sx-stick { top: var(--hh, 0px) !important; height: calc(100vh - var(--hh, 0px)) !important; height: calc(100svh - var(--hh, 0px)) !important; padding-top: 14px !important; }
+  .dhead { position: sticky; top: 0; z-index: 35; margin: -20px -20px 0; padding: 4px 20px 10px; background: rgba(18,20,24,.96); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .dhead .detail-head { margin: 2px 0 0; }
+  .dhead .detail-head h2 { font-size: 19px; }
+  .dhead .detail-head .dot { width: 32px; height: 32px; font-size: 14px; }
+  .sx-stick .sx-ic { width: 46px; height: 46px; border-radius: 14px; margin-bottom: 4px; }
+  .sx-stick .sx-ic svg { width: 28px; height: 28px; }
+  .sx-stick .sx-head h2 { font-size: 27px; }
+  @media (max-height: 700px) { .sx-stick .sx-head p { display: none; } }
   .tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
   .tool { background: var(--card); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; }
   .tool img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 8px; display: block; }
@@ -464,22 +483,24 @@
     return '<div class="sxs">' + h + '</div>';
   }
   var sxStep = 0, sxRaf = 0;
+  function hh() { var e = document.getElementById('lhead'); return e ? e.offsetHeight : 0; }
   function sxLayout() {
     var secs = document.querySelectorAll('.sx'); if (!secs.length) return;
     sxStep = Math.round(window.innerHeight * 0.9);
+    var stickH = window.innerHeight - hh();
     var ms = document.querySelectorAll('.sc-more-in');
     for (var m2 = 0; m2 < ms.length; m2++) ms[m2].parentNode.setAttribute('data-h', ms[m2].offsetHeight);
-    for (var i = 0; i < secs.length; i++) { var n = Number(secs[i].getAttribute('data-n')); secs[i].style.height = ((n - 1) * sxStep + window.innerHeight) + 'px'; }
+    for (var i = 0; i < secs.length; i++) { var n = Number(secs[i].getAttribute('data-n')); secs[i].style.height = ((n - 1) * sxStep + stickH) + 'px'; }
     sxUpdate();
   }
   function sxUpdate() {
     sxRaf = 0;
-    var secs = document.querySelectorAll('.sx'), vh = window.innerHeight;
+    var secs = document.querySelectorAll('.sx'), vh = window.innerHeight, H0 = hh(), stickH = vh - H0;
     for (var i = 0; i < secs.length; i++) {
       var sec = secs[i], r = sec.getBoundingClientRect();
       if (r.bottom < -50 || r.top > vh + 50) continue;
-      var n = Number(sec.getAttribute('data-n')), span = Math.max(1, sec.offsetHeight - vh);
-      var prog = Math.min(1, Math.max(0, -r.top / span)), raw = prog * (n - 1), base = Math.floor(raw), f = raw - base;
+      var n = Number(sec.getAttribute('data-n')), span = Math.max(1, sec.offsetHeight - stickH);
+      var prog = Math.min(1, Math.max(0, (H0 - r.top) / span)), raw = prog * (n - 1), base = Math.floor(raw), f = raw - base;
       var e2 = f < 0.6 ? 0 : (function (x) { return x * x * (3 - 2 * x); })((f - 0.6) / 0.4);
       var idx = Math.min(n - 1, base + e2);
       var cards = sec.querySelectorAll('.sc'), dots = sec.querySelectorAll('.sx-dot');
@@ -522,7 +543,7 @@
   window.addEventListener('resize', function () { sxLayout(); });
   function sxJump(gi, j) {
     var sec = document.querySelector('[data-gi="' + gi + '"]'); if (!sec) return;
-    var top = sec.getBoundingClientRect().top + window.scrollY + j * sxStep + 2;
+    var top = sec.getBoundingClientRect().top + window.scrollY - hh() + j * sxStep + 2;
     try { window.scrollTo({ top: top, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, top); }
   }
 
@@ -532,10 +553,11 @@
     var home = data.homeUrl ? '<a class="back" href="' + esc(data.homeUrl) + '">← 꾸러기 수첩</a>' : '<span></span>';
     var qids = quizIds(), qp = qids.filter(function (id) { return qres[id] && qres[id].pass; }).length;
     var all = ti > 0 && ni === ti && qp === qids.length;
-    var h = '<div class="top">' + home + '<a class="howto" href="#guide">매뉴얼 사용방법</a></div>' +
-      (isAdmin ? '<div class="ubar adm"><span class="admb">관리자 모드</span><a class="admlink" href="#admin">교육 현황</a><a class="admlink" href="#answers">퀴즈 정답</a><button class="uchg" data-adminout>종료</button></div><p class="admnote">관리자는 잠금 없이 모든 섹션을 볼 수 있어요.</p>' :
-      '<div class="ubar"><span class="uname">' + esc(user) + '님</span><span class="usync" id="sync">' + syncText() + '</span><a class="uchg" href="#name">이름 변경</a></div>') +
-      '<h1>' + esc(data.title) + '</h1><p class="sub">' + esc(data.subtitle) + '</p>' +
+    var h = '<header class="lhead" id="lhead"><div class="lh-row"><h1 class="lh-t">' + esc(data.title) + '</h1>' + (data.homeUrl ? '<a class="lh-home" href="' + esc(data.homeUrl) + '">꾸러기 수첩</a>' : '') + '</div>' +
+      '<div class="lh-u">' + (isAdmin ? '<span class="admb">관리자 모드</span><a href="#admin">교육 현황</a><a href="#answers">퀴즈 정답</a><button data-adminout>종료</button>'
+        : '<span class="lh-name">' + esc(user) + '님</span><span class="usync" id="sync">' + syncText() + '</span><a href="#guide">사용방법</a><a href="#name">이름 변경</a>') + '</div></header>' +
+      (isAdmin ? '<p class="admnote">관리자는 잠금 없이 모든 섹션을 볼 수 있어요.</p>' : '') +
+      '<p class="sub" style="margin-top:12px">' + esc(data.subtitle) + '</p>' +
       '<div class="progress' + (all ? ' all' : '') + '"><div class="row"><span style="color:var(--muted)">내가 이해한 내용</span><b>' + Math.round(ti ? ni / ti * 100 : 0) + '%</b></div>' +
       '<div class="bar"><i style="width:' + (ti ? ni / ti * 100 : 0) + '%"></i></div>' +
       '<div class="row2"><span>항목 ' + ni + ' / ' + ti + '</span><span>단계 ' + n + ' / ' + total + '</span><span>퀴즈 ' + qp + ' / ' + qids.length + '</span></div>' +
@@ -558,6 +580,7 @@
     }).join('') + '</section>' : '';
     h += '</div>' + refHtml + '<div class="pbar-sp"></div>' + pbarHtml();
     app.innerHTML = h;
+    var lh = document.getElementById('lhead'); document.documentElement.style.setProperty('--hh', (lh ? lh.offsetHeight : 0) + 'px');
     sxLayout();
   }
 
@@ -566,8 +589,8 @@
     if (i < 0) { location.hash = ''; return; }
     var s = data.steps[i], p = phaseOf(s.phase), prev = data.steps[i - 1], next = data.steps[i + 1];
     app.innerHTML =
-      '<div class="top"><button class="back" data-home>← 목록으로</button><span class="tag" style="color:' + p.color + '">' + icon(s.phase, 14) + ' ' + esc(p.name) + ' · ' + s.no + ' / ' + data.steps.length + '</span></div>' +
-      '<div class="detail-head">' + dotHtml(s) + '<h2>' + esc(s.title) + '</h2></div><p class="sub">' + esc(s.summary) + '</p>' +
+      '<header class="dhead"><div class="top"><button class="back" data-home>← 목록으로</button><span class="tag" style="color:' + p.color + '">' + icon(s.phase, 14) + ' ' + esc(p.name) + ' · ' + s.no + ' / ' + data.steps.length + '</span></div>' +
+      '<div class="detail-head">' + dotHtml(s) + '<h2>' + esc(s.title) + '</h2></div></header><p class="sub">' + esc(s.summary) + '</p>' +
       (s.warn ? '<div style="margin-top:14px"><span class="warn">주의 · ' + esc(s.warn) + '</span></div>' : '') +
       '<div class="box"><h3 class="h3row"><span>이렇게 하세요</span><span class="pc">' + cnt(s) + ' / ' + tot(s) + '</span></h3><div class="cnote" role="note"><span class="cn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><div class="cn-tx"><b>체크하는 방법</b><p><span class="cn-box">✓</span> 표시는 <b class="em">"읽고 이해했어요"</b>라는 내 확인이에요. 이해한 항목만 눌러서 체크하세요.</p></div></div><div class="chk">' + (s.points || []).map(function (t, j) {
         if (isPh(t)) return '<div class="crow"><div class="ci ph"><span class="cb ph">…</span><span class="ct">' + fmt(t.replace('[내용 입력 예정]', '').trim()) + ' <span class="pht">내용 준비 중 · 체크 안 해도 돼요</span></span></div></div>';
@@ -821,7 +844,7 @@
     var t = e.target.closest('[data-toggle],[data-open],[data-home],[data-photos],[data-item],[data-copy],[data-lphotos],[data-tool],[data-back],[data-ref],[data-qpick],[data-qnext],[data-qretry],[data-qrestart],[data-inext],[data-iprev],[data-iskip],[data-jump],[data-seg],[data-qimg],[data-adminout],[data-adel],[data-arefresh],.qcard');
     if (!t || t.disabled) return;
     if (t.hasAttribute('data-qimg')) { lbOpenList([{ src: t.getAttribute('data-qimg'), caption: t.getAttribute('data-qcap') }], 0); return; }
-    if (t.hasAttribute('data-seg')) { var sg = Number(t.getAttribute('data-seg')); var tgt = document.querySelector('[data-gi="' + sg + '"]'); if (tgt) { var top2 = tgt.getBoundingClientRect().top + window.scrollY + 2; try { window.scrollTo({ top: top2, behavior: 'smooth' }); } catch (e2) { window.scrollTo(0, top2); } } return; }
+    if (t.hasAttribute('data-seg')) { var sg = Number(t.getAttribute('data-seg')); var tgt = document.querySelector('[data-gi="' + sg + '"]'); if (tgt) { var top2 = tgt.getBoundingClientRect().top + window.scrollY - hh() - 8; try { window.scrollTo({ top: top2, behavior: 'smooth' }); } catch (e2) { window.scrollTo(0, top2); } } return; }
     if (t.hasAttribute('data-adminout')) { isAdmin = false; adminPw = ''; try { localStorage.removeItem('kkurogi-manual-adminpw'); } catch (e3) {} user = null; lsSet(UKEY, ''); done = {}; qres = {}; if (location.hash) location.hash = ''; else route(); return; }
     if (t.hasAttribute('data-arefresh')) { loadAdmin(); return; }
     if (t.hasAttribute('data-adel')) { e.preventDefault(); var nm2 = t.getAttribute('data-adel'); if (adelArm !== nm2) { adelArm = nm2; t.classList.add('arm'); t.textContent = '한 번 더 누르면 삭제돼요'; return; } adelArm = ''; t.disabled = true; t.textContent = '삭제 중…'; adminFetch({ op: 'admin-del', name: nm2 }).then(loadAdmin).catch(function (er) { t.textContent = er.message || '삭제 실패'; }); return; }
