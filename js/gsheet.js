@@ -8,7 +8,11 @@
   const DETAIL = "매출", DAILY = "일별 합계", MONTH = "월별 합계", LAYOUT = 3;
   const HEAD = ["날짜", "순번", "고객", "태그", "주소", "시간", "PAT(분)", "중량(kg)", "항목", "금액", "확인 필요", "저장 시각", "원본(수정용)"]; // 원본 칸(숨김): 다시 불러와 고칠 때 부가서비스·인원까지 되살리는 용도
   const HEAD2 = ["날짜", "오더 수", "확인 필요", "예상 매출", "저장 시각"];
-  const HEAD3 = ["월", "근무일", "오더 수", "확인 필요", "매출 합계", "하루 평균"];
+  // 매출 한 달 = 그달 20일 ~ 다음 달 19일 (예: '2026-12' = 12.20 ~ 1.19). 1~19일은 앞달 기간에 들어감
+  const period = window.payPeriod || (window.payPeriod = d => { const y = +d.slice(0, 4), m = +d.slice(5, 7), dd = +d.slice(8, 10);
+    if (dd >= 20) return d.slice(0, 7); const p = new Date(y, m - 2, 1); return p.getFullYear() + "-" + String(p.getMonth() + 1).padStart(2, "0"); });
+  const periodRange = window.periodRange || (window.periodRange = ym => { const m = +ym.slice(5); return `${m}.20 ~ ${m % 12 + 1}.19`; });
+  const HEAD3 = ["기간(20일~19일)", "근무일", "오더 수", "확인 필요", "매출 합계", "하루 평균"];
   const ls = {
     get() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } },
     set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} },
@@ -140,9 +144,9 @@
     await compact(s, DETAIL, HEAD.length, (a, b) => byDate(a, b) || ((+a[1] || 999) - (+b[1] || 999)));
     const d = await call("GET", `${API}/${s.id}/values/${encodeURIComponent(q(DAILY) + "!A2:D")}?valueRenderOption=UNFORMATTED_VALUE`);
     const by = new Map();
-    (d.values || []).forEach(([date, n, w, sum]) => { const m = String(date || "").slice(0, 7); if (!/^\d{4}-\d{2}$/.test(m)) return;
+    (d.values || []).forEach(([date, n, w, sum]) => { if (!/^\d{4}-\d{2}-\d{2}/.test(String(date || ""))) return; const m = period(String(date).slice(0, 10));
       const o = by.get(m) || { days: 0, n: 0, w: 0, sum: 0 }; o.days++; o.n += +n || 0; o.w += +w || 0; o.sum += +sum || 0; by.set(m, o); });
-    const rows = [...by.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([m, o]) => [m, o.days, o.n, o.w, o.sum, Math.round(o.sum / Math.max(1, o.days))]);
+    const rows = [...by.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([m, o]) => [`${m} (${periodRange(m)})`, o.days, o.n, o.w, o.sum, Math.round(o.sum / Math.max(1, o.days))]);
     await call("POST", `${API}/${s.id}/values/${encodeURIComponent(q(MONTH) + "!A2:F")}:clear`, {});
     if (rows.length) await call("PUT", `${API}/${s.id}/values/${encodeURIComponent(q(MONTH) + "!A2")}?valueInputOption=RAW`, { values: rows });
     return rows;
@@ -183,8 +187,8 @@
         const replaced = await replaceDate(s, DETAIL, date, rows);
         await replaceDate(s, DAILY, date, daily);
         const months = await tidyUp(s);
-        const m = months.find(r => r[0] === date.slice(0, 7));
-        return { url: s.url, replaced: replaced > 0, month: m ? { ym: m[0], days: m[1], sum: m[4] } : null };
+        const p = period(date), m = months.find(r => String(r[0]).startsWith(p));
+        return { url: s.url, replaced: replaced > 0, month: m ? { ym: p, days: m[1], sum: m[4] } : null };
       };
       try { return await write(s); }
       catch (e) {

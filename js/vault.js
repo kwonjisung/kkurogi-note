@@ -91,8 +91,12 @@
     live.forEach(o => { const t = String(o.tags || ""), del = /배송/.test(t) && !/반품/.test(t);
       if (del) { g.add((o.name || "") + "|" + (o.address || "") || Math.random()); kg += Number(o.weight) || 0; } pat += Number(o.pat) || 0; });
     return { del: g.size, kg: Math.round(kg * 10) / 10, pat }; };
+  // 매출 한 달 = 그달 20일 ~ 다음 달 19일 (예: '2026-12' = 12.20 ~ 1.19). 1~19일은 앞달 기간에 들어감
+  const period = window.payPeriod || (window.payPeriod = d => { const y = +d.slice(0, 4), m = +d.slice(5, 7), dd = +d.slice(8, 10);
+    if (dd >= 20) return d.slice(0, 7); const p = new Date(y, m - 2, 1); return p.getFullYear() + "-" + String(p.getMonth() + 1).padStart(2, "0"); });
+  const periodRange = window.periodRange || (window.periodRange = ym => { const m = +ym.slice(5); return `${m}.20 ~ ${m % 12 + 1}.19`; });
   const monthOf = daily => { const by = new Map();
-    daily.forEach(r => { const m = r.date.slice(0, 7), o = by.get(m) || { ym: m, days: 0, n: 0, w: 0, sum: 0, del: 0, kg: 0, pat: 0 }; o.days++; o.n += r.n; o.w += r.w; o.sum += r.sum; o.del += r.del || 0; o.kg += r.kg || 0; o.pat += r.pat || 0; by.set(m, o); });
+    daily.forEach(r => { const m = period(r.date), o = by.get(m) || { ym: m, days: 0, n: 0, w: 0, sum: 0, del: 0, kg: 0, pat: 0 }; o.days++; o.n += r.n; o.w += r.w; o.sum += r.sum; o.del += r.del || 0; o.kg += r.kg || 0; o.pat += r.pat || 0; by.set(m, o); });
     return [...by.values()].sort((a, b) => a.ym.localeCompare(b.ym)).map(o => ({ ...o, avg: Math.round(o.sum / Math.max(1, o.days)) })); };
   window.monthOf = monthOf;
   const summarize = days => {
@@ -175,7 +179,7 @@
       const doc = await update(doc => { replaced = !!doc.days[date];
         const live = orders.filter(o => !o.cx);
         doc.days[date] = { date, n: live.length, w: live.filter(o => o.warn).length, c: orders.length - live.length, sum: total, orders: orders.map(pickRow), savedAt: now() }; return doc; });
-      const m = summarize(list(doc)).monthly.find(x => x.ym === date.slice(0, 7));
+      const m = summarize(list(doc)).monthly.find(x => x.ym === period(date));
       return { replaced, month: m ? { ym: m.ym, days: m.days, sum: m.sum } : null };
     },
     // 저장한 하루를 다시 꺼내기 (매출계산에 불러와서 수정용)
