@@ -396,7 +396,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.40 · 2026.12.20</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.41 · 2026.12.23</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk sneak" data-n="5"><img src="img/peek-e.webp" width="200" height="196" alt="" data-who="e"></div>
@@ -1260,7 +1260,7 @@ $('#clrOk').addEventListener('click',()=>{st.orders=[];$('#clrModal').hidden=tru
 /* ---- 캡처 읽기 ---- */
 // 긴 캡처는 겹치게 잘라(조각당 높이 SLICE, 겹침 OVER) 동시에 보내서 응답 시간을 줄인다.
 // 조각끼리 겹치는 높이는 카드 1장보다 커야(가로폭의 약 1.25배) 모든 카드가 어느 한 조각엔 통째로 들어간다
-const SLICE=2200,OVER=380,W=900;
+const SLICE0=2200,OVER=380,W=900;
 const nextFrame=()=>new Promise(r=>requestAnimationFrame?requestAnimationFrame(()=>r()):setTimeout(r,0));
 const blobB64=blob=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=()=>rej(new Error('이미지를 변환하지 못했어요'));fr.readAsDataURL(blob)});
 const toJpeg=c=>c.toBlob?new Promise(r=>c.toBlob(b=>r(b),'image/jpeg',0.85)).then(b=>b?blobB64(b):c.toDataURL('image/jpeg',0.85).split(',')[1]):Promise.resolve(c.toDataURL('image/jpeg',0.85).split(',')[1]);
@@ -1299,7 +1299,8 @@ function findCut(img,iw,ih,from,to,target,mode){
   if(!runs.length)return -1;
   const t=(target-y0)*sc;runs.sort((r1,r2)=>Math.abs((r1[0]+r1[1])/2-t)-Math.abs((r2[0]+r2[1])/2-t));
   const [s0,e0]=runs[0];return Math.round(y0+((s0+e0)/2)/sc)}
-async function slices(file,mode){
+// size: 한 조각 높이(기본 SLICE). 다시 읽을 때는 더 잘게 나눠 AI가 한 번에 볼 양을 줄임
+async function slices(file,mode,size){const SLICE=size||SLICE0;
   const img=await decode(file);const iw=img.width,ih=img.height;
   const sc=Math.min(1,W/iw),w=Math.round(iw*sc),H=Math.round(ih*sc),out=[];
   const c=document.createElement('canvas');c.width=w;const g=c.getContext('2d');
@@ -1564,7 +1565,14 @@ async function readPat(files){const s=$('#patStatus'),drop=$('#patDrop'),pg=prog
       if(fT!=null)capTotal=(capTotal||0)+fT;else capMiss++;
       if(fQ!=null)capQty=(capQty||0)+fQ;
       // 같은 사진 안의 겹친 조각은 중복 제거, 다른 사진에 같은 제품이 또 있으면 수량을 더함
-      const one=[];res.flatMap(r=>r.items||[]).forEach(it=>{const n={...it,cat:CATS.includes(it.category)?it.category:'기타',memo:''};if(!one.some(x=>pkey(x)===pkey(n)))one.push(n)});
+      const one=[],add=list=>{let n0=0;list.forEach(it=>{const n={...it,cat:CATS.includes(it.category)?it.category:'기타',memo:''};if(!one.some(x=>pkey(x)===pkey(n))){one.push(n);n0++}});return n0};
+      add(res.flatMap(r=>r.items||[]));
+      // 화면의 총 수량·총 PAT보다 읽은 게 모자라면(목록이 중간에 끊겨 아래쪽을 놓친 경우 등) 더 잘게 나눠 한 번 더 읽고 빠진 것만 보탬
+      const sumQ=()=>one.reduce((a,x)=>a+(+x.qty||1),0),sumT=()=>one.reduce((a,x)=>a+(+x.pat||0)*(+x.qty||1),0);
+      if((fQ!=null&&sumQ()<fQ)||(fT!=null&&sumT()<fT)){
+        s.textContent=`빠진 상품이 있는지 한 번 더 꼼꼼히 읽는 중… (${k+1}/${files.length}장)`;
+        try{const p2=await slices(files[k],'products',1100),r2=await pool(p2,p=>ask(p,'products'),3,()=>{});const got=add(r2.flatMap(r=>r.items||[]));
+          KLOG.add('info',`상품정보 다시 읽기: ${got}개 더 찾음 (수량 ${sumQ()}/${fQ??'?'}, PAT ${sumT()}/${fT??'?'})`)}catch(e){KLOG.add('warn','상품정보 다시 읽기 실패: '+(e.message||e))}}
       one.forEach(n=>{const o=review.find(x=>pkey(x)===pkey(n));if(o)o.qty=(+o.qty||1)+(+n.qty||1);else review.push(n)})}
   }catch(err){s.classList.add('err');s.textContent=`캡처를 읽지 못했어요: ${err.message}`}
   drop.classList.remove('busy');pg.end();KACT(s.classList.contains('err')?'pfail':'pread');
