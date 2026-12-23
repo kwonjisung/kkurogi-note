@@ -270,6 +270,12 @@ ul.plain{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}ul.pl
 .memoEdit{display:flex;gap:8px;width:100%;margin-top:6px}.memoEdit input{flex:1}
 .tag{font-size:11px;color:var(--acc);border:1px solid var(--acc);border-radius:6px;padding:0 5px;margin-left:6px;font-weight:400}
 .psort{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-2px 0 10px}
+.pPickBtn{margin-left:auto;height:36px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:0 10px;font:500 13px 'Noto Sans KR',sans-serif;cursor:pointer}.pPickBtn[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+#patList .item.pickable{cursor:pointer}#patList .item.picked{background:color-mix(in srgb,var(--acc) 14%,transparent)}.pkBox{width:22px;height:22px;flex:none;margin:2px 8px 0 0;accent-color:var(--acc)}
+.pickBar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:15;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;box-shadow:0 6px 20px rgba(0,0,0,.35);width:min(94vw,480px)}.pickBar[hidden]{display:none}.pickBar span{flex:1;font-weight:700}.pickBar .btn{min-height:40px;padding:0 12px;font-size:14px}
+.tProdBox{border:1px solid var(--line);border-radius:12px;padding:10px}.tProds{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}.tProds>small{color:var(--mute)}.tProds span{display:inline-flex;align-items:center;gap:4px;background:var(--line);border-radius:999px;padding:4px 6px 4px 10px;font-size:12.5px}.tProds button{border:0;background:none;color:var(--mute);cursor:pointer;font-size:12px;padding:0 4px}
+.tipForm .row2.tPRow{grid-template-columns:1fr 1fr auto;align-items:end}.tPRow #tPAdd{flex:none;min-height:44px;padding:0 12px}
+.tProdsV{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px}.tProdsV small{width:100%;color:var(--mute)}.tProdsV span{background:var(--line);border-radius:999px;padding:3px 9px;font-size:12px}.tp em{font-style:normal;color:var(--acc)}
 .psort select{height:40px;border:0;border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px;font-size:14px}
 .pchk{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);min-height:40px;cursor:pointer}.pchk input{width:20px;height:20px;accent-color:var(--acc)}
 #pCount{margin-left:auto;font-size:13px;color:var(--mute)}
@@ -396,7 +402,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.41 · 2026.12.23</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.42 · 2026.12.23</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk sneak" data-n="5"><img src="img/peek-e.webp" width="200" height="196" alt="" data-who="e"></div>
@@ -480,9 +486,10 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <p class="note" id="patSync" style="margin:0 0 10px"></p>
   <input class="search" id="q" type="search" placeholder="제품번호나 이름으로 검색 (예: 303.629.19, KALLAX)" aria-label="PAT 조회">
   <div class="psort"><select id="pSort" aria-label="정렬"><option value="cat">분류·이름순</option><option value="hi">PAT 높은순</option><option value="lo">PAT 낮은순</option></select>
-    <label class="pchk"><input type="checkbox" id="pMemo"> 메모 있는 것 우선</label><span id="pCount"></span></div>
+    <label class="pchk"><input type="checkbox" id="pMemo"> 메모 있는 것 우선</label><span id="pCount"></span><button type="button" class="pPickBtn" id="pPick" aria-pressed="false">☑ 여러 제품 골라 Tip 쓰기</button></div>
   <div class="card" id="patList"></div>
   <div class="pager" id="pPager"></div>
+  <div class="pickBar" id="pickBar" hidden><span id="pickN">0개 선택</span><button type="button" class="btn" id="pickClr">선택 해제</button><button type="button" class="btn pri" id="pickGo">✏️ 조립 Tip 쓰기</button></div>
   <details><summary>+ 직접 입력으로 등록</summary>
     <form class="card form" id="patForm">
       <label>제품명<input name="name" required placeholder="예: MALM 서랍장 6칸"></label>
@@ -632,7 +639,8 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
     <div class="sHd"><h2 id="tipTitle">✏️ 조립 Tip 올리기</h2><button type="button" class="btn ghost" data-close>닫기</button></div>
     <form class="form tipForm" id="tipForm">
       <label>제목<input name="title" required maxlength="80" placeholder="예: 팍스 문 경첩 높이 맞추기"></label>
-      <div class="row2"><label>제품번호 <small>(선택)</small><input name="pno" inputmode="decimal" placeholder="402.145.68"></label><label>제품명 <small>(선택)</small><input name="pname" maxlength="100" placeholder="PAX 옷장"></label></div>
+      <div class="tProdBox"><small id="tProdLbl">적용 제품</small><div class="tProds" id="tProds"></div>
+      <div class="row2 tPRow"><label>제품번호<input name="pno" inputmode="decimal" placeholder="402.145.68"></label><label>제품명<input name="pname" maxlength="100" placeholder="PAX 옷장"></label><button type="button" class="btn" id="tPAdd">＋ 추가</button></div></div>
       <label>내용<textarea name="body" required maxlength="3000" rows="5" placeholder="어떻게 하면 쉬운지, 주의할 점 등"></textarea></label>
       <div><small id="tPhotoLbl">사진 (최대 5장)</small><div class="tShots" id="tShots"></div></div>
       <label>이름 <small>(올린/고친 사람으로 표시)</small><input name="author" maxlength="20" placeholder="예: 권지성 / 2번"></label>
@@ -1475,6 +1483,10 @@ function confirmPatChanges(list){
    if(e.target.classList&&e.target.classList.contains('modal')&&e.target.id!=='chgModal'&&e.target.id!=='askModal')close(e.target)});
  document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;document.querySelectorAll('.modal:not([hidden])').forEach(m=>{if(m.id!=='chgModal'&&m.id!=='askModal')close(m)})});}
 let editing=null,pPage=0,mdelArm=null;const PER=50;
+// 여러 제품 골라 Tip 쓰기: 고르기 모드에서 체크한 제품들(검색·쪽을 바꿔도 유지)을 한 팁에 같이 걺
+let pickOn=false;const picked=new Map();
+const pickUi=()=>{$('#pPick').setAttribute('aria-pressed',pickOn);$('#pPick').textContent=pickOn?'✕ 고르기 끝내기':'☑ 여러 제품 골라 Tip 쓰기';
+  $('#pickBar').hidden=!pickOn;$('#pickN').textContent=`${picked.size}개 선택`;$('#pickGo').disabled=!picked.size};
 function renderPat(){const q=$('#q').value.trim().toLowerCase();
   const byName=(a,b)=>(a.cat||'').localeCompare(b.cat||'')||(a.name||'').localeCompare(b.name||'');
   const mode=$('#pSort').value,memoFirst=$('#pMemo').checked,hasM=x=>x.memo&&x.memo.trim()?1:0;
@@ -1489,7 +1501,7 @@ function renderPat(){const q=$('#q').value.trim().toLowerCase();
     Array.from({length:pages},(_,i)=>i).filter(i=>i===0||i===pages-1||Math.abs(i-pPage)<=2).map((i,k,arr)=>(k&&i-arr[k-1]>1?'<span style="align-self:center;color:var(--mute)">…</span>':'')+`<button type="button" data-pg="${i}" ${i===pPage?'aria-current="page"':''}>${i+1}</button>`).join('')+
     `<button type="button" data-pg="${pPage+1}" ${pPage<pages-1?'':'disabled'} aria-label="다음 쪽">›</button>`;
   $('#patList').innerHTML=!all.length?`<div class="empty">아직 등록된 제품이 없어요. 상품정보 캡처를 올려 보세요.</div>`:!list.length?`<div class="empty">'${esc(q)}'에 맞는 제품이 없어요.</div>`:
-  list.map(x=>{const k=pkey(x);return`<div class="item" data-k="${esc(k)}"><div class="t"><b>${esc(x.name)}${(x.history||[]).length?'<span class="tag">변경됨</span>':''}</b><small>${esc([x.no,x.cat].filter(Boolean).join(' · '))}</small>${changeLine(x)}${x.memo?`<small class="memoTxt">${esc(x.memo.replace(/^메모\s*[:：]\s*/,""))}<button type="button" class="mdel" data-act="mdel" aria-label="메모 삭제">${mdelArm===k?'지울까요? 한 번 더':'✕ 삭제'}</button></small>`:''}
+  list.map(x=>{const k=pkey(x);return`<div class="item${pickOn?' pickable':''}${picked.has(k)?' picked':''}" data-k="${esc(k)}">${pickOn?`<input type="checkbox" class="pkBox" data-pick="${esc(k)}" ${picked.has(k)?'checked':''} aria-label="${esc(x.name)} 고르기">`:''}<div class="t"><b>${esc(x.name)}${(x.history||[]).length?'<span class="tag">변경됨</span>':''}</b><small>${esc([x.no,x.cat].filter(Boolean).join(' · '))}</small>${changeLine(x)}${x.memo?`<small class="memoTxt">${esc(x.memo.replace(/^메모\s*[:：]\s*/,""))}<button type="button" class="mdel" data-act="mdel" aria-label="메모 삭제">${mdelArm===k?'지울까요? 한 번 더':'✕ 삭제'}</button></small>`:''}
     ${editing===k?`<div class="memoEdit"><input id="memoIn" value="${esc(x.memo||'')}" placeholder="메모 입력" aria-label="메모"><button type="button" class="btn pri" data-act="memosave">저장</button>${x.memo?'<button type="button" class="btn" data-act="mclear">삭제</button>':''}</div>`:''}</div>
     <span class="pat">${esc(x.pat)}분</span>${window.Tips&&Tips.count(x.no)?`<button type="button" class="tipBadge" data-act="tips">🔧 팁 ${Tips.count(x.no)}</button>`:''}<button type="button" class="btn ghost" data-act="memo">메모</button></div>`}).join('');
   if(editing){const el=$('#memoIn');if(el)el.focus()}
@@ -1497,6 +1509,14 @@ function renderPat(){const q=$('#q').value.trim().toLowerCase();
 $('#q').addEventListener('input',()=>{pPage=0;renderPat();clearTimeout(renderPat.ah);if($('#q').value.trim().length>1)renderPat.ah=setTimeout(()=>KACT('psearch'),1500)});
 $('#pSort').addEventListener('change',()=>{pPage=0;renderPat()});$('#pMemo').addEventListener('change',()=>{pPage=0;renderPat()});
 $('#pPager').addEventListener('click',e=>{const b=e.target.closest('button[data-pg]');if(!b||b.disabled)return;pPage=+b.dataset.pg;editing=null;renderPat();$('#q').scrollIntoView({block:'start',behavior:'smooth'})});
+$('#pPick').addEventListener('click',()=>{pickOn=!pickOn;if(!pickOn)picked.clear();editing=null;renderPat();pickUi();if(pickOn)toast('Tip을 같이 걸 제품들을 체크하세요')});
+$('#pickClr').addEventListener('click',()=>{picked.clear();renderPat();pickUi()});
+$('#pickGo').addEventListener('click',()=>{if(!picked.size)return;const list=[...picked.values()];pickOn=false;picked.clear();renderPat();pickUi();
+  KACT('ptipmulti');Tips.write(list)});
+// 고르기 모드: 줄 아무 곳이나 눌러도 체크 (버튼·입력칸은 제외)
+$('#patList').addEventListener('click',e=>{if(!pickOn)return;const row=e.target.closest('.item');if(!row||e.target.closest('button,input:not(.pkBox),a'))return;
+  const k=row.dataset.k,x=pats().find(p=>pkey(p)===k);if(!x)return;if(picked.has(k))picked.delete(k);else picked.set(k,{no:x.no,name:x.name});
+  row.classList.toggle('picked',picked.has(k));const cb=row.querySelector('.pkBox');if(cb)cb.checked=picked.has(k);pickUi()});
 $('#patList').addEventListener('click',async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const k=b.closest('.item').dataset.k;
   if(b.dataset.act==='tips'){const x=pats().find(p=>pkey(p)===k);if(x)Tips.open(x.no);return}
   if(b.dataset.act==='memo'){editing=editing===k?null:k;renderPat()}
