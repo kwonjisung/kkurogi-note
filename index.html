@@ -247,6 +247,13 @@ ul.plain{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}ul.pl
 .ri .memo{flex:1 1 160px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:16px}#askModal{z-index:30}
 .modal[hidden]{display:none}
+.ntBar{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#2a2620;border:1px solid #5a4a2a;font-size:13px}.ntBar[hidden]{display:none}.ntBar.hot{background:#3a1f1f;border-color:#a33}
+.ntRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ntRow b{font-size:14px}.ntWhen{color:var(--warn);font-weight:600}.ntBar.hot .ntWhen{color:#ff7a7a}
+.ntX{margin-left:auto;background:none;border:0;color:var(--mute);font-size:16px;padding:2px 4px;cursor:pointer}
+.ntAct{display:flex;align-items:center;justify-content:space-between;margin-top:6px;color:var(--mute)}.ntAct label{display:flex;align-items:center;gap:5px;cursor:pointer}
+.ntMore{background:var(--acc);color:#1a1205;border:0;border-radius:999px;padding:5px 12px;font-weight:700;font-size:13px;cursor:pointer}
+#ntBody h3{font-size:14px;margin:14px 0 4px}#ntBody ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.6}.ntDue{color:var(--warn);font-weight:700;margin:0}.ntFine{color:var(--mute);font-size:12px;margin-top:14px}
+
 .mbox{background:var(--card);border:1px solid var(--warn);border-radius:16px;width:100%;max-width:520px;max-height:80vh;overflow:auto;padding:18px}
 .mbox h2{font-size:18px;color:var(--warn);margin:0 0 4px}
 .mrow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -402,7 +409,8 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 </div>
 
 <div class="wrap">
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.42 · 2026.12.23</span>
+<div class="ntBar" id="ntBar" hidden role="status"></div>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.43 · 2026.12.27</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk sneak" data-n="5"><img src="img/peek-e.webp" width="200" height="196" alt="" data-who="e"></div>
@@ -550,6 +558,9 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <div class="kinds load" id="load" hidden></div>
   <div class="tot"><span class="tl"><span class="line" id="sumLine">오더 0건</span><span>예상 매출</span></span><strong id="total">0원</strong></div>
 </div></div>
+<div class="modal" id="ntModal" hidden role="dialog" aria-modal="true" aria-labelledby="ntTitle">
+  <div class="mbox"><div class="sHd"><h2 id="ntTitle">안내</h2><button type="button" class="btn ghost" data-close aria-label="닫기">닫기</button></div><div id="ntBody"></div></div>
+</div>
 <div class="modal" id="chgModal" hidden role="dialog" aria-modal="true" aria-labelledby="chgTitle">
   <div class="mbox">
     <h2 id="chgTitle">PAT가 변경되었어요</h2>
@@ -685,6 +696,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 <script src="js/gsheet.js"></script>
 <script src="js/vault.js"></script>
 <script src="js/tips.js"></script>
+<script src="js/notice.js"></script>
 <script type="module" src="js/intro3d.js"></script>
 <script>
 {
