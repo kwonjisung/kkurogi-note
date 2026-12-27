@@ -22,7 +22,8 @@
     box.classList.toggle('hot', today >= n.start && left <= 3);
     box.hidden = false;
     document.getElementById('ntTitle').textContent = `${n.icon} ${n.title} 안내`;
-    document.getElementById('ntBody').innerHTML = `<p class="ntDue">${esc(when)}</p>` + n.sections.map(([h, list]) =>
+    document.getElementById('ntDue').textContent = when;
+    document.getElementById('ntBody').innerHTML = n.sections.map(([h, list]) =>
       `<h3>${esc(h)}</h3><ul>${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('') +
       `<p class="ntFine">간단 안내예요. 정확한 내용은 국세청 홈택스 공지나 세무사에게 꼭 확인하세요.</p>`;
     box.querySelector('#ntWeek').addEventListener('change', e => { if (!e.target.checked) return;

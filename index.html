@@ -253,7 +253,7 @@ ul.plain{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}ul.pl
 .ntX{margin-left:auto;background:none;border:0;color:var(--mute);font-size:16px;padding:2px 4px;cursor:pointer}
 .ntAct{display:flex;align-items:center;justify-content:space-between;margin-top:6px;color:var(--mute)}.ntAct label{display:flex;align-items:center;gap:5px;cursor:pointer}
 .ntMore{background:var(--acc);color:#1a1205;border:0;border-radius:999px;padding:5px 12px;font-weight:700;font-size:13px;cursor:pointer}
-#ntBody h3{font-size:14px;margin:14px 0 4px}#ntBody ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.6}.ntDue{color:var(--warn);font-weight:700;margin:0}.ntFine{color:var(--mute);font-size:12px;margin-top:14px}
+.mbox.ntBox{display:flex;flex-direction:column;overflow:hidden;padding:0}.ntHead{flex:none;padding:18px 18px 10px;border-bottom:1px solid var(--line)}#ntBody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px 18px 18px}#ntBody h3{font-size:14px;margin:14px 0 4px}#ntBody ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.6}.ntDue{color:var(--warn);font-weight:700;margin:0}.ntFine{color:var(--mute);font-size:12px;margin-top:14px}
 
 .mbox{background:var(--card);border:1px solid var(--warn);border-radius:16px;width:100%;max-width:520px;max-height:80vh;overflow:auto;padding:18px}
 .mbox h2{font-size:18px;color:var(--warn);margin:0 0 4px}
@@ -411,7 +411,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 
 <div class="wrap">
 <div class="ntBar" id="ntBar" hidden role="status"></div>
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.44 · 2026.12.27</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.45 · 2026.12.27</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk sneak" data-n="5"><img src="img/peek-e.webp" width="200" height="196" alt="" data-who="e"></div>
@@ -560,7 +560,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
   <div class="tot"><span class="tl"><span class="line" id="sumLine">오더 0건</span><span>예상 매출</span></span><strong id="total">0원</strong></div>
 </div></div>
 <div class="modal" id="ntModal" hidden role="dialog" aria-modal="true" aria-labelledby="ntTitle">
-  <div class="mbox"><div class="sHd"><h2 id="ntTitle">안내</h2><button type="button" class="btn ghost" data-close aria-label="닫기">닫기</button></div><div id="ntBody"></div></div>
+  <div class="mbox ntBox"><div class="ntHead"><div class="sHd"><h2 id="ntTitle">안내</h2><button type="button" class="btn ghost" data-close aria-label="닫기">닫기</button></div><p class="ntDue" id="ntDue"></p></div><div id="ntBody"></div></div>
 </div>
 <div class="modal" id="chgModal" hidden role="dialog" aria-modal="true" aria-labelledby="chgTitle">
   <div class="mbox">
@@ -1797,7 +1797,7 @@ get('data/config.json').then(c=>{GSheet.init(c);GSheet.ui()}).catch(()=>{});
  const load=async()=>{body.innerHTML=`<div class="ldBox"><div class="pbar" role="progressbar" aria-label="불러오는 중"><i></i></div><p class="sub">${src==='vault'?'🔑 비밀키':'📄 구글시트'}에서 불러오는 중…</p></div>`;
    try{data=src==='vault'?await Vault.read():await GSheet.read();render()}catch(e){body.innerHTML=`<p class="sub" style="color:#ff9d9d">${esc(e.message)}</p>`;show()}};
  // 창이 열려 있는 동안 뒤 화면은 스크롤 안 되게
- new MutationObserver(()=>document.documentElement.classList.toggle('noScroll',!m.hidden)).observe(m,{attributes:true,attributeFilter:['hidden']});
+ /* 팝업이 하나라도 열려 있으면 아래 메인 화면은 고정 — 전역 감시(아래)로 옮김 */
  badge.addEventListener('pointerdown',()=>GSheet.preload());
  window.openSales=w=>{if(w)src=w;KACT(src==='sheet'?'ssheet':'svault');show();if(w)src=w;m.querySelectorAll('.sSrc button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.src===src)));$('#salesOpen').hidden=src!=='sheet';$('#salesExport').hidden=src!=='vault';
    m.hidden=false;m.querySelector('[data-close]').focus();data=null;load()};
@@ -1846,5 +1846,7 @@ Promise.all([get('data/fees.json'),get('data/pat.json').catch(()=>[])]).then(([f
 }).catch(()=>{$('#v-calc').insertAdjacentHTML('afterbegin','<div class="card empty">비용 데이터(data/fees.json)를 불러오지 못했어요.</div>')});
 }
 </script>
+<script>/* 모든 팝업: 열려 있는 동안 아래 메인 화면 스크롤 고정 */(()=>{const L=()=>[...document.querySelectorAll('[role="dialog"]')].some(d=>{if(d.hidden)return false;const c=getComputedStyle(d);return c.display!=='none'&&c.position==='fixed'});
+const f=()=>document.documentElement.classList.toggle('noScroll',L());new MutationObserver(f).observe(document.body,{attributes:true,attributeFilter:['hidden'],subtree:true,childList:true});f()})();</script>
 </body>
 </html>
