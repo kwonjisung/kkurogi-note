@@ -20,7 +20,9 @@ const done = (() => { let gone = false; return () => {
 
 const FREEZE = (() => { const v = new URLSearchParams(location.search).get('introAt'); return v == null ? null : +v; })(); // 테스트용: ?introAt=초
 let seen = false;
-try { seen = sessionStorage.getItem('kk_intro') === '1'; } catch (e) {}
+// 인트로는 하루 한 번만 (한국 날짜 기준)
+const TODAY = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+try { seen = sessionStorage.getItem('kk_intro') === '1' || localStorage.getItem('kk_intro_day') === TODAY; } catch (e) {}
 if (FREEZE != null) seen = false;
 // '인트로 다시 보기' 버튼: ?intro=1 로 다시 열면 한 번 더 재생하고 주소에서 표시를 지움
 const replay = new URLSearchParams(location.search).get('intro') === '1';
@@ -30,7 +32,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (!el) { /* 인트로 없음 */ }
 else if (seen || reduce) { el.remove(); window.dispatchEvent(new Event('kk:intro-end')); }
 else {
-  try { sessionStorage.setItem('kk_intro', '1'); } catch (e) {}
+  try { sessionStorage.setItem('kk_intro', '1'); localStorage.setItem('kk_intro_day', TODAY); } catch (e) {}
   el.addEventListener('click', done);
   const giveUp = setTimeout(done, 2500);
   import('./vendor/three.module.min.js').then(T => { clearTimeout(giveUp); run(T); }).catch(done);

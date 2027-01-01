@@ -411,7 +411,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 
 <div class="wrap">
 <div class="ntBar" id="ntBar" hidden role="status"></div>
-<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.45 · 2026.12.27</span>
+<div class="hd"><h1>꾸러기 수첩 <span class="ver" title="3번 누르면 업데이트 기록">v2.46 · 2027.01.02</span>
   <button type="button" class="gsBadge" id="gsBadge" hidden aria-haspopup="dialog"><i></i><span id="gsBadgeTx">시트 연결됨 · 매출 보기</span></button></h1>
   <div class="crew" aria-hidden="true">
     <div class="pk sneak" data-n="5"><img src="img/peek-e.webp" width="200" height="196" alt="" data-who="e"></div>
@@ -698,6 +698,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;border
 <script src="js/vault.js"></script>
 <script src="js/tips.js"></script>
 <script src="js/notice.js"></script>
+<script src="js/resume.js"></script>
 <script type="module" src="js/intro3d.js"></script>
 <script>
 {
@@ -922,7 +923,7 @@ async function loadVaultList(){const box=$('#vaultBody');box.innerHTML='<div cla
 {let bip=null;const b=$('#addHome'),ua=navigator.userAgent;
  const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
  const kakao=/KAKAOTALK/i.test(ua),ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/Android/.test(ua),samsung=/SamsungBrowser/.test(ua),naver=/NAVER/i.test(ua);
- if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname)&&window.self===window.top)navigator.serviceWorker.register('/sw.js').catch(()=>{});
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e});
  addEventListener('appinstalled',()=>{bip=null;KLOG.add('info','바탕화면 바로가기 설치됨');toast('바탕화면에 바로가기를 만들었어요');b.hidden=true});
  if(standalone())b.closest('.foot').hidden=true;   // 이미 바로가기로 연 경우엔 숨김
